@@ -59,6 +59,14 @@ export default function ProfilePage() {
 
   const [status, setStatus] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setInitialMountLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
   const [profileData, setProfileData] = useState<any>(null);
   const [completion, setCompletion] = useState<number>(0);
   const [missingSections, setMissingSections] = useState<string[]>([]);
@@ -247,66 +255,62 @@ export default function ProfilePage() {
     }
   };
 
-  if (isAuthLoading || (loading && !profileData)) {
+  if (isAuthLoading || loading || initialMountLoading) {
     return <ExpertPageSkeleton variant="profile" />;
   }
 
   return (
-    <div className="sidebar-main-card relative w-full rounded-2xl border border-blue-200/80 bg-gradient-to-b from-[#DCEBFF] via-[#F4F8FF] to-white p-3.5 sm:p-5 md:p-6 shadow-[0_8px_32px_-12px_rgba(7,85,232,0.08)] overflow-hidden font-sans text-left space-y-4 animate-in fade-in duration-200">
-      {/* Decorative ambient blue lighting - Vivid & clearly visible */}
-      <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-blue-400/35 via-indigo-300/25 to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-gradient-to-br from-sky-400/25 via-blue-200/20 to-transparent blur-2xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-blue-200/30 via-blue-100/10 to-transparent pointer-events-none" />
-
-      {/* Content Layer */}
-      <div className="relative z-10 space-y-4">
+    <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
       {/* 1. Page Title & Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+      <div className="relative overflow-hidden bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Top Hairline Accent */}
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent pointer-events-none" />
+
+        <div className="space-y-1">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               Expert Profile &amp; Mentorship Hub
             </h1>
-            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold shadow-2xs border ${
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold shadow-2xs border ${
               isApproved
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200/90"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-300/80"
                 : isUnderReview
-                ? "bg-blue-50 text-[#0755E8] border-blue-200/90"
-                : "bg-amber-50 text-amber-700 border-amber-200/90"
+                ? "bg-blue-50 text-[#0755E8] border-blue-200"
+                : "bg-amber-50 text-amber-700 border-amber-300/80"
             }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${isApproved ? "bg-emerald-500 animate-pulse" : isUnderReview ? "bg-blue-500 animate-pulse" : "bg-amber-500"}`} />
+              <span className={`w-1.5 h-1.5 rounded-full ${isApproved ? "bg-emerald-500 animate-pulse" : isUnderReview ? "bg-[#0755E8] animate-pulse" : "bg-amber-500"}`} />
               {isApproved ? "Approved Mentor" : isUnderReview ? "Waiting for Admin Approval" : `${completion}% Complete`}
             </span>
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
+          <p className="text-xs sm:text-[13px] text-slate-500 font-medium">
             Manage your executive credentials, coaching tracks, hourly pricing, and verified background details.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 shrink-0">
           {user?.id && (
             <button
               onClick={() => window.open(`/expert-profile/${user.id}`, "_blank")}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-blue-50/80 border border-blue-200/90 text-[#0755E8] text-xs font-bold rounded-lg transition-all shadow-2xs cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border border-slate-300 hover:border-blue-300 text-[#0755E8] text-xs font-bold rounded-xl hover:bg-blue-50/70 transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
               title="Preview how candidates view your profile"
             >
               <ExternalLink className="w-3.5 h-3.5 text-[#0755E8]" />
-              Preview Public Profile
+              <span>Preview Public Profile</span>
             </button>
           )}
         </div>
       </div>
 
       {/* 2. Main Executive 2-Column Layout */}
-      <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 items-start">
+      <div className="flex flex-col lg:flex-row gap-5 sm:gap-6 items-start">
         {/* Left Navigation Card */}
-        <aside className="w-full lg:w-52 shrink-0 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-3 flex flex-col justify-between space-y-2.5">
-          <div className="space-y-2 lg:space-y-3">
+        <aside className="w-full lg:w-60 shrink-0 bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-3.5 space-y-3.5 sticky top-[80px] self-start font-sans">
+          <div className="space-y-2.5">
             <div className="px-2 pt-1 pb-2 border-b border-slate-100 flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                 PROFILE SECTIONS
               </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-[#0755E8] border border-blue-100">
+              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-blue-50 text-[#0755E8] border border-blue-200/80">
                 {TABS.length} MODULES
               </span>
             </div>
@@ -321,24 +325,24 @@ export default function ProfilePage() {
                   <button
                     key={tab.id}
                     onClick={() => handleTabSelect(tab.id)}
-                    className={`flex items-center gap-2 lg:gap-3 px-3 sm:px-3.5 py-2 lg:py-2.5 text-xs sm:text-sm font-bold rounded-xl lg:rounded-2xl transition-all cursor-pointer text-left shrink-0 lg:w-full ${
+                    className={`flex items-center gap-2.5 px-3.5 py-2.5 text-xs sm:text-[13px] font-bold rounded-xl transition-all cursor-pointer text-left shrink-0 lg:w-full ${
                       isActive
-                        ? "bg-[#0755E8] text-white shadow-sm shadow-[#0755E8]/25"
-                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-slate-200/60 lg:border-transparent"
+                        ? "bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 shadow-2xs"
+                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border border-transparent"
                     }`}
                   >
-                    <tab.icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
+                    <tab.icon className={`w-4 h-4 shrink-0 stroke-[2.2] ${isActive ? "text-[#0755E8]" : "text-slate-400"}`} />
                     <span className="whitespace-nowrap lg:truncate flex-1">{tab.label}</span>
 
                     <div className="shrink-0">
                       {isIncomplete ? (
                         <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                          isActive ? "bg-white/20 text-white" : "bg-amber-50 text-amber-700 border border-amber-200"
+                          isActive ? "bg-[#0755E8] text-white" : "bg-amber-50 text-amber-700 border border-amber-200"
                         }`}>
                           Setup
                         </span>
                       ) : (
-                        <CheckCircle2 className={`w-3.5 h-3.5 lg:w-4 lg:h-4 ${isActive ? "text-emerald-200" : "text-emerald-500"}`} />
+                        <CheckCircle2 className={`w-3.5 h-3.5 ${isActive ? "text-[#0755E8]" : "text-emerald-500"}`} />
                       )}
                     </div>
                   </button>
@@ -350,7 +354,7 @@ export default function ProfilePage() {
           {/* Bottom Mentor Status Card */}
           <div className="pt-3 border-t border-slate-100">
             {isApproved ? (
-              <div className="bg-gradient-to-br from-emerald-50/90 to-teal-50/50 border border-emerald-200/90 rounded-2xl p-3.5 space-y-2">
+              <div className="bg-gradient-to-br from-emerald-50/90 to-teal-50/50 border border-emerald-300/80 rounded-2xl p-3.5 space-y-2 shadow-2xs">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
                     <ShieldCheck className="w-4 h-4" />
@@ -360,13 +364,13 @@ export default function ProfilePage() {
                     <p className="text-[11px] text-emerald-700 font-medium">100% Discoverable</p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-emerald-200/60 font-semibold text-emerald-800">
+                <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-emerald-200/60 font-semibold text-emerald-800">
                   <span>MNC Credentials Live</span>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
               </div>
             ) : isUnderReview ? (
-              <div className="bg-gradient-to-br from-blue-50/90 to-indigo-50/50 border border-blue-200/90 rounded-2xl p-3.5 space-y-2 text-left">
+              <div className="bg-gradient-to-br from-blue-50/90 to-indigo-50/50 border border-blue-200/90 rounded-2xl p-3.5 space-y-2 text-left shadow-2xs">
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-2xs">
                     <Clock className="w-4 h-4" />
@@ -376,13 +380,13 @@ export default function ProfilePage() {
                     <p className="text-[11px] text-[#0755E8] font-medium">100% Profile Complete</p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-blue-200/60 font-semibold text-blue-800">
+                <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-blue-200/60 font-semibold text-blue-800">
                   <span>Waiting for Approval</span>
                   <span className="w-2 h-2 rounded-full bg-[#0755E8] animate-pulse" />
                 </div>
               </div>
             ) : (
-              <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 sm:p-3.5 space-y-2.5 text-left">
+              <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3 sm:p-3.5 space-y-2.5 text-left shadow-2xs">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-800">
                   <span>Profile Progress</span>
                   <div className="flex items-center gap-1">
@@ -475,13 +479,14 @@ export default function ProfilePage() {
           {active === "overview" ? (
             renderContent()
           ) : (
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 animate-in fade-in duration-150">
+            <div className="relative overflow-hidden bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-6 sm:p-7 space-y-6 animate-in fade-in duration-150">
+              {/* Top Hairline Accent */}
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent pointer-events-none" />
               {renderContent()}
             </div>
           )}
         </main>
       </div>
     </div>
-  </div>
   );
 }

@@ -229,14 +229,40 @@ export default function TipsPage() {
           </button>
         </div>
 
-        {/* Loading state */}
+        {/* Loading state: Pure Neutral Wireframe Skeleton */}
         {loading && (
-          <div className="relative bg-gradient-to-b from-[#f0f5ff]/60 via-white to-white border border-slate-200/80 rounded-[28px] p-8 md:p-12 shadow-sm overflow-hidden text-center flex flex-col items-center justify-center gap-4">
-            <div className="w-12 h-12 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm font-bold text-gray-700">Generating your tips...</p>
-            <p className="text-[10px] text-gray-500 font-medium">
-              Preparing category-based process, technical focus, and do’s & don’ts
-            </p>
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6 text-left animate-in fade-in duration-150">
+            {/* Header row */}
+            <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+              <div className="w-10 h-10 rounded-xl bg-slate-200 animate-pulse shrink-0" />
+              <div className="space-y-1.5 flex-1">
+                <div className="h-5 w-48 rounded bg-slate-200 animate-pulse" />
+                <div className="h-3.5 w-72 rounded bg-slate-100 animate-pulse" />
+              </div>
+            </div>
+
+            {/* 3 Divided Sections with bullet shimmers */}
+            <div className="space-y-5">
+              {[1, 2, 3].map((section) => (
+                <div key={section} className="space-y-3 pt-3 border-t border-slate-100 first:border-t-0 first:pt-0">
+                  <div className="h-4 w-40 rounded bg-slate-200 animate-pulse" />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-slate-300 animate-pulse shrink-0" />
+                      <div className="h-3.5 w-full rounded bg-slate-100 animate-pulse" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-slate-300 animate-pulse shrink-0" />
+                      <div className="h-3.5 w-5/6 rounded bg-slate-100 animate-pulse" />
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-slate-300 animate-pulse shrink-0" />
+                      <div className="h-3.5 w-4/6 rounded bg-slate-100 animate-pulse" />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 

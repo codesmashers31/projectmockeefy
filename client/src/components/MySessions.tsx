@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
+import { useSkeleton } from "../context/SkeletonContext";
 import {
   Calendar,
   ChevronRight,
@@ -298,115 +299,141 @@ const SessionCard: React.FC<{
   const dateStr = session.startTime ? new Date(session.startTime).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }) : '—';
   const expertProfileUrl = session.expertId ? `/expert-profile/${session.expertId}` : `/book-session?expertId=${session.expertId || ""}`;
 
+  const displayTopic =
+    session.topic && session.topic.trim().toLowerCase() !== (session.category || "").toLowerCase()
+      ? session.topic
+      : `${session.category || "Technical"} 1-on-1 Mock Interview`;
+
   return (
-    <article className="group relative bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 hover:border-[#0755E8]/60 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_24px_-4px_rgba(7,85,232,0.12)] transition-all duration-300 ease-out hover:-translate-y-0.5 p-4.5 sm:p-5 flex flex-col justify-between h-full w-full text-left box-border">
-      <div className="space-y-3.5 flex-1 flex flex-col">
-        {/* 1. Header: Avatar + Expert Name & Role/Company + Status Badge */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0 flex-1">
-            {/* Clickable Expert Avatar */}
-            <div
-              onClick={() => session.expertId && navigate(expertProfileUrl)}
-              className="w-11 h-11 min-w-[44px] min-h-[44px] sm:w-12 sm:h-12 sm:min-w-[48px] sm:min-h-[48px] rounded-xl bg-slate-100 border border-slate-200/70 group-hover:border-[#0755E8]/60 shadow-2xs overflow-hidden shrink-0 flex items-center justify-center cursor-pointer transition-colors"
-              title={`View ${session.expert}'s profile`}
-            >
-              <SessionAvatar name={session.expert} profileImage={session.profileImage} />
+    <article className="group relative bg-white rounded-2xl border border-slate-200/90 hover:border-[#0755E8]/55 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(7,85,232,0.14)] hover:-translate-y-0.5 transition-all duration-200 p-3.5 sm:p-5 flex flex-col justify-between h-full w-full text-left box-border animate-saved-card">
+      <div className="space-y-2.5 sm:space-y-3 flex-1 flex flex-col">
+        {/* 1. Header: Avatar + Expert Name & Top Status Pill */}
+        <div className="space-y-2">
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              {/* Clickable Expert Avatar Frame with Signature Spark Accents */}
+              <div
+                onClick={() => session.expertId && navigate(expertProfileUrl)}
+                className="relative shrink-0 cursor-pointer"
+                title={`View ${session.expert}'s profile`}
+              >
+                {/* Three blue spark rays on top-left of avatar container */}
+                <div className="absolute -top-1 -left-1 w-3.5 h-3.5 pointer-events-none select-none text-[#2563EB]">
+                  <svg viewBox="0 0 16 16" fill="none" className="w-full h-full stroke-current" strokeWidth="2.4" strokeLinecap="round">
+                    <line x1="2" y1="9" x2="0.5" y2="9" />
+                    <line x1="3.5" y1="4.5" x2="1.5" y2="2.5" />
+                    <line x1="9" y1="2" x2="9" y2="0.5" />
+                  </svg>
+                </div>
+
+                {/* Light-blue double border wrapper with rounded square corners */}
+                <div className="p-0.5 rounded-[14px] sm:rounded-[15px] border-2 border-[#D3E4FF] bg-white shadow-2xs group-hover:border-[#0755E8]/50 transition-colors">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] rounded-[11px] sm:rounded-[12px] bg-slate-100 overflow-hidden flex items-center justify-center">
+                    <SessionAvatar name={session.expert} profileImage={session.profileImage} />
+                  </div>
+                </div>
+
+                {/* Status Indicator Dot */}
+                <span className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white shadow-xs ${
+                  displayStatus === 'Completed' ? 'bg-emerald-500' :
+                  displayStatus === 'Live' ? 'bg-emerald-500 animate-pulse' :
+                  displayStatus === 'Cancelled' ? 'bg-rose-500' : 'bg-blue-500'
+                }`} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3
+                    onClick={() => session.expertId && navigate(expertProfileUrl)}
+                    className="font-extrabold text-slate-900 text-[15px] sm:text-base truncate group-hover:text-[#0755E8] transition-colors leading-tight cursor-pointer capitalize"
+                    title={session.expert}
+                  >
+                    {formatDisplayName(session.expert)}
+                  </h3>
+                  <span title="Verified Interview Expert" className="inline-flex items-center shrink-0">
+                    <BadgeCheck className="w-4 h-4 text-[#0755E8] fill-[#0755E8]/15" />
+                  </span>
+                </div>
+
+                <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-medium truncate mt-1">
+                  {session.company && (
+                    <>
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800 text-[11px] shrink-0 border border-slate-200/70 shadow-2xs">
+                        {session.company}
+                      </span>
+                      <span className="text-slate-300">•</span>
+                    </>
+                  )}
+                  <span className="truncate">{session.role || "Technical Expert"}</span>
+                </div>
+              </div>
             </div>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <h3
-                  onClick={() => session.expertId && navigate(expertProfileUrl)}
-                  className="font-extrabold text-slate-900 text-[15px] sm:text-base truncate group-hover:text-[#0755E8] transition-colors leading-tight cursor-pointer capitalize"
-                  title={session.expert}
-                >
-                  {formatDisplayName(session.expert)}
-                </h3>
-                <span title="Verified Interview Expert" className="inline-flex items-center shrink-0">
-                  <BadgeCheck className="w-4 h-4 text-[#0755E8] fill-[#0755E8]/15" />
+            {/* Status or Countdown Badge (Top Right) */}
+            <div className="shrink-0 pt-0.5 whitespace-nowrap">
+              {joinable ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300/80 text-[10.5px] sm:text-[11px] font-bold tracking-tight shadow-2xs">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
+                  <span>Live Now</span>
                 </span>
-              </div>
-
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium truncate mt-0.5">
-                {session.company && (
-                  <>
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800 text-[11px] shrink-0 border border-slate-200/60 shadow-2xs">
-                      {session.company}
-                    </span>
-                    <span className="text-slate-300">•</span>
-                  </>
-                )}
-                <span className="truncate">{session.role || "Technical Expert"}</span>
-              </div>
+              ) : countdown ? (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EAF2FF] text-[#0755E8] border border-[#93B8FF]/80 text-[10.5px] sm:text-[11px] font-bold tracking-tight shadow-2xs">
+                  <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#0755E8]" />
+                  <span>{countdown}</span>
+                </span>
+              ) : (
+                <StatusBadge status={displayStatus} />
+              )}
             </div>
           </div>
 
-          {/* Status or Countdown Badge (Top Right) */}
-          <div className="shrink-0 pt-0.5">
-            {joinable ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold tracking-tight shadow-2xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>Live Now</span>
+          {/* Mobile full-width Company + Role line (prevents "Se..." awkward cutoffs next to top-right badge) */}
+          <div className="sm:hidden flex items-center gap-1.5 text-[11.5px] text-slate-600 font-medium min-w-0">
+            {session.company && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800 text-[10.5px] shrink-0 border border-slate-200/80">
+                {session.company}
               </span>
-            ) : countdown ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF2FF] text-[#0755E8] border border-[#93B8FF]/70 text-xs font-bold tracking-tight shadow-2xs">
-                <Clock className="w-3.5 h-3.5 text-[#0755E8]" />
-                <span>{countdown}</span>
-              </span>
-            ) : (
-              <StatusBadge status={displayStatus} />
             )}
+            <span className="truncate">{session.role || "Technical Expert"}</span>
           </div>
         </div>
 
-        {/* 2. Integrated Schedule & Session Details Box */}
-        <div className="bg-slate-50/80 group-hover:bg-[#F9FBFF]/80 border border-slate-200/70 group-hover:border-[#93B8FF]/40 rounded-2xl p-3.5 sm:p-4 space-y-3 mt-1 transition-colors duration-200">
-          {/* Date, Time & Domain Category */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-slate-900 font-bold text-xs shadow-2xs">
-                <Calendar className="w-3.5 h-3.5 text-[#0755E8]" />
-                <span>{dateStr}</span>
-              </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200/80 text-slate-700 font-semibold text-xs shadow-2xs">
-                <Clock className="w-3.5 h-3.5 text-slate-400" />
-                <span>{timeLabel}</span>
-              </div>
-            </div>
-
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-blue-50 text-[#0755E8] border border-blue-200/70 text-[11px] font-black uppercase tracking-wider">
-              <Briefcase className="w-3 h-3 text-[#0755E8]" />
-              <span>{session.category || "IT"}</span>
+        {/* 2. Schedule & Session Focus Details */}
+        <div className="bg-[#F8FAFF] rounded-xl border border-slate-200/85 p-2.5 sm:p-3.5 space-y-2">
+          {/* Clean Single-Row Schedule Bar */}
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 whitespace-nowrap">
+              <Calendar className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
+              <span>{dateStr}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200/80 text-[11px] font-semibold text-slate-600 whitespace-nowrap shrink-0 tabular-nums shadow-2xs">
+              <Clock className="w-3 h-3 text-[#0755E8] shrink-0" />
+              <span>{timeLabel}</span>
             </span>
           </div>
 
-          {/* Session Topic */}
-          <div className="pt-2.5 border-t border-slate-200/60">
-            <div className="flex items-start gap-2.5">
-              <div className="w-6 h-6 rounded-lg bg-blue-100/70 text-[#0755E8] flex items-center justify-center shrink-0 mt-0.5">
-                <Sparkles className="w-3.5 h-3.5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <h4 className="text-xs font-bold text-slate-900 truncate">
-                  {session.topic && session.topic.trim().toLowerCase() !== (session.category || "").toLowerCase()
-                    ? session.topic
-                    : `${session.category || "Technical"} 1-on-1 Mock Interview & Live Review`}
-                </h4>
-                <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
-                  1:1 Live Practice • Technical Problem Solving • Comprehensive Evaluation
-                </p>
-              </div>
+          {/* Track Pill + Concise Focus Title */}
+          <div className="pt-2 border-t border-slate-200/70 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#EAF2FF] text-[#0755E8] border border-blue-200/80 text-[10.5px] font-bold max-w-full">
+                <Briefcase className="w-3 h-3 text-[#0755E8] shrink-0" />
+                <span className="truncate">{session.category || "General Track"}</span>
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11.5px] sm:text-xs text-slate-700 font-medium min-w-0">
+              <Sparkles className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
+              <span className="truncate font-semibold text-slate-800">{displayTopic}</span>
             </div>
           </div>
         </div>
       </div>
 
       {/* 3. Action Row */}
-      <div className="w-full pt-3.5 mt-3.5 border-t border-slate-100">
+      <div className="w-full pt-3 mt-3 border-t border-slate-200/80">
         {displayStatus === 'Completed' ? (
-          <div className="space-y-2.5 w-full">
-            {/* Clean 2-Column Action Grid for Completed Sessions */}
-            <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2 w-full min-w-0">
+          <div className="space-y-2 w-full">
+            {/* Clean Always-2-Column Action Grid for Completed Sessions */}
+            <div className="grid grid-cols-2 gap-2 w-full min-w-0">
               {/* Row 1, Col 1: Reviewed / Rate Expert */}
               {!session.candidateReview ? (
                 <button
@@ -415,19 +442,19 @@ const SessionCard: React.FC<{
                     e.stopPropagation();
                     handleOpenReviewModal(session);
                   }}
-                  className="group/rate w-full h-9.5 px-2.5 sm:px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/80 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0"
+                  className="group/rate w-full h-9 px-2 sm:px-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300/90 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0"
                 >
                   <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 group-hover/rate:scale-110 transition-transform shrink-0" />
                   <span className="truncate">Rate Expert</span>
                 </button>
               ) : (
                 <div
-                  className="w-full h-9.5 px-2.5 sm:px-3 bg-emerald-50 text-emerald-800 border border-emerald-200/90 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-2xs min-w-0"
+                  className="w-full h-9 px-2 sm:px-3 bg-emerald-50 text-emerald-800 border border-emerald-300/90 rounded-xl text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs min-w-0"
                   title={session.candidateReview.feedback ? `Your feedback: ${session.candidateReview.feedback}` : "Review submitted"}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span className="truncate">
-                    Reviewed {session.candidateReview.overallRating ? `(${formatScoreDisplay(session.candidateReview.overallRating)}★)` : ""}
+                    Rated {session.candidateReview.overallRating ? `${formatScoreDisplay(session.candidateReview.overallRating)}★` : ""}
                   </span>
                 </div>
               )}
@@ -437,10 +464,11 @@ const SessionCard: React.FC<{
                 <button
                   type="button"
                   onClick={() => setCertificateModalSession(session)}
-                  className="group/view w-full h-9.5 px-2.5 sm:px-3 bg-[#EAF2FF] hover:bg-[#D9E8FF] text-[#0755E8] border border-[#93B8FF]/80 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0"
+                  className="group/view w-full h-9 px-2 sm:px-3 bg-[#EAF2FF] hover:bg-[#D9E8FF] text-[#0755E8] border border-[#93B8FF]/90 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[#0755E8] group-hover/view:scale-110 transition-transform shrink-0" />
-                  <span className="truncate">View Feedback</span>
+                  <span className="sm:hidden truncate">Feedback</span>
+                  <span className="hidden sm:inline truncate">View Feedback</span>
                 </button>
               ) : (() => {
                 const reqCount = session.feedbackRequestCount ?? (session.feedbackRequested ? 1 : 0);
@@ -461,10 +489,11 @@ const SessionCard: React.FC<{
                       type="button"
                       disabled={requestingFeedbackId === session.sessionId}
                       onClick={() => handleRequestFeedback(session.sessionId)}
-                      className="group/req w-full h-9.5 px-2.5 sm:px-3 bg-[#EAF2FF] hover:bg-[#D9E8FF] text-[#0755E8] border border-[#93B8FF]/80 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="group/req w-full h-9 px-2 sm:px-3 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0755E8] border border-slate-300 hover:border-[#0755E8]/40 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {requestingFeedbackId === session.sessionId ? <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0755E8] shrink-0" /> : <Send className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />}
-                      <span className="truncate">{requestingFeedbackId === session.sessionId ? "Requesting..." : "Request Feedback"}</span>
+                      <span className="sm:hidden truncate">{requestingFeedbackId === session.sessionId ? "Sending..." : "Get Feedback"}</span>
+                      <span className="hidden sm:inline truncate">{requestingFeedbackId === session.sessionId ? "Requesting..." : "Request Feedback"}</span>
                     </button>
                   );
                 }
@@ -483,7 +512,7 @@ const SessionCard: React.FC<{
                       <button
                         disabled
                         title={`You can send another reminder in ${remH}h ${remM}m`}
-                        className="w-full h-9.5 px-2 sm:px-2.5 bg-slate-50 border border-slate-200/80 text-slate-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed min-w-0"
+                        className="w-full h-9 px-2 sm:px-2.5 bg-slate-50 border border-slate-300 text-slate-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed min-w-0"
                       >
                         <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                         <span className="truncate text-[11px]">Reminder in {timeStr}</span>
@@ -496,7 +525,7 @@ const SessionCard: React.FC<{
                         type="button"
                         disabled={requestingFeedbackId === session.sessionId}
                         onClick={() => handleRequestFeedback(session.sessionId)}
-                        className="group/rem w-full h-9.5 px-2.5 sm:px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="group/rem w-full h-9 px-2.5 sm:px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs hover:shadow-xs cursor-pointer active:scale-95 min-w-0 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {requestingFeedbackId === session.sessionId ? <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600 shrink-0" /> : <Bell className="w-3.5 h-3.5 text-amber-600 shrink-0 group-hover/rem:scale-110 transition-transform" />}
                         <span className="truncate">{requestingFeedbackId === session.sessionId ? "Sending..." : "Send Reminder"}</span>
@@ -515,7 +544,7 @@ const SessionCard: React.FC<{
                   <button
                     disabled
                     title={`Max 2 requests per 24 hours. Resets in ${rem24H}h ${rem24M}m`}
-                    className="w-full h-9.5 px-2 sm:px-2.5 bg-slate-50 border border-slate-200/80 text-slate-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed min-w-0"
+                    className="w-full h-9 px-2 sm:px-2.5 bg-slate-50 border border-slate-300 text-slate-400 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-not-allowed min-w-0"
                   >
                     <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span className="truncate text-[11px]">Feedback Requested</span>
@@ -606,10 +635,10 @@ const SessionCard: React.FC<{
                     });
                   }
                 }}
-                className={`w-full h-9.5 px-2.5 sm:px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs min-w-0 ${
+                className={`w-full h-9 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 sm:gap-1.5 shadow-2xs min-w-0 ${
                   session.allocatedCertificateId
-                    ? "bg-indigo-50/80 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/90 cursor-pointer active:scale-95"
-                    : "bg-slate-50 hover:bg-slate-100 text-slate-500 border border-slate-200/80 cursor-pointer"
+                    ? "bg-gradient-to-r from-indigo-50 to-blue-50 hover:from-indigo-100 hover:to-blue-100 text-indigo-700 border border-indigo-300 shadow-2xs cursor-pointer active:scale-95"
+                    : "bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 cursor-pointer"
                 }`}
                 title={
                   session.allocatedCertificateId
@@ -617,18 +646,18 @@ const SessionCard: React.FC<{
                     : "Certificate not yet issued for this session"
                 }
               >
-                <Award className={`w-3.5 h-3.5 shrink-0 ${session.allocatedCertificateId ? "text-indigo-600" : "text-slate-400"}`} />
+                <Award className={`w-3.5 h-3.5 shrink-0 ${session.allocatedCertificateId ? "text-indigo-600" : "text-slate-500"}`} />
                 <span className="truncate">{session.allocatedCertificateId ? "Certificate" : "Not Issued"}</span>
               </button>
 
-              {/* Row 2, Col 2: Book Again */}
+              {/* Row 2, Col 2: Book Again (Primary Action Button) */}
               <button
                 type="button"
                 onClick={() => session.expertId ? navigate(`/book-session?expertId=${session.expertId}`) : navigate('/find-mentor')}
-                className="group/book w-full h-9.5 px-2.5 sm:px-3 bg-slate-50 hover:bg-[#EAF2FF] text-slate-700 hover:text-[#0755E8] border border-slate-200/80 hover:border-[#93B8FF] rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-2xs cursor-pointer active:scale-95 min-w-0"
+                className="group/book w-full h-9 px-2 sm:px-3 bg-gradient-to-r from-[#0755E8] to-[#0A47B8] hover:from-[#0645C7] hover:to-[#083CA3] text-white rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-[0_2px_8px_rgba(7,85,232,0.25)] hover:shadow-[0_4px_12px_rgba(7,85,232,0.32)] cursor-pointer active:scale-95 min-w-0"
               >
                 <span className="truncate">Book Again</span>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/book:text-[#0755E8] group-hover/book:translate-x-0.5 transition-all shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 text-white/90 group-hover/book:translate-x-0.5 transition-all shrink-0 stroke-[2.5]" />
               </button>
             </div>
 
@@ -672,7 +701,7 @@ const SessionCard: React.FC<{
           <button
             type="button"
             onClick={() => session.expertId ? navigate(`/book-session?expertId=${session.expertId}`) : navigate('/find-mentor')}
-            className="w-full h-9.5 px-4 bg-slate-50 hover:bg-[#EAF2FF] text-slate-700 hover:text-[#0755E8] border border-slate-200 hover:border-[#93B8FF] rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
+            className="w-full h-9 px-4 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0755E8] border border-slate-300 hover:border-[#0755E8]/40 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
           >
             <span>Book Another Interview Expert</span>
             <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -681,25 +710,25 @@ const SessionCard: React.FC<{
           <button
             type="button"
             onClick={() => handleJoin(session)}
-            className="w-full h-11 px-5 bg-gradient-to-r from-[#0755E8] to-[#0645C7] hover:from-[#0645C7] hover:to-[#0538A8] text-white rounded-xl text-xs sm:text-sm font-black transition-all shadow-md shadow-[#0755E8]/20 flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
+            className="w-full h-10 px-5 bg-gradient-to-r from-[#0755E8] to-[#0645C7] hover:from-[#0645C7] hover:to-[#0538A8] text-white rounded-xl text-xs sm:text-sm font-black transition-all shadow-md shadow-[#0755E8]/20 flex items-center justify-center gap-2 active:scale-98 cursor-pointer"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-white animate-ping" />
             <span>Join Live Interview Meeting</span>
             <ChevronRight className="w-4 h-4 stroke-[3]" />
           </button>
         ) : countdown ? (
-          <div className="w-full flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-medium text-slate-600 min-w-0">
+          <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200/90 text-[11.5px] sm:text-xs font-medium text-slate-600 min-w-0">
               <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
               </span>
-              <span className="truncate">Meeting link activates at start time</span>
+              <span className="truncate">Link activates at start time</span>
             </div>
             <button
               type="button"
               onClick={() => session.expertId && navigate(expertProfileUrl)}
-              className="group/exp h-9.5 px-4 bg-[#EAF2FF] hover:bg-[#0755E8] active:bg-[#0645C7] text-[#0755E8] hover:text-white border border-[#93B8FF]/80 hover:border-[#0755E8] rounded-xl text-xs font-bold transition-all duration-200 shrink-0 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95 flex items-center gap-1.5"
+              className="group/exp h-9 px-3.5 sm:px-4 bg-[#EAF2FF] hover:bg-[#0755E8] active:bg-[#0645C7] text-[#0755E8] hover:text-white border border-[#93B8FF]/90 hover:border-[#0755E8] rounded-xl text-xs font-bold transition-all duration-200 shrink-0 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95 flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
               <span>View Expert</span>
               <ChevronRight className="w-3.5 h-3.5 text-[#0755E8] group-hover/exp:text-white group-hover/exp:translate-x-0.5 transition-all duration-200 stroke-[2.5]" />
@@ -748,9 +777,20 @@ const MySessions = ({
   const [activeView, setActiveView] = useState(initialView);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading] = useState(true);
+  const [initialMountLoading, setInitialMountLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [requestingFeedbackId, setRequestingFeedbackId] = useState<string | null>(null);
   const [joiningSessionId, setJoiningSessionId] = useState<string | null>(null);
+
+  const { showSkeletons: contextShowSkeletons } = useSkeleton();
+
+  useEffect(() => {
+    setInitialMountLoading(true);
+    const timer = setTimeout(() => {
+      setInitialMountLoading(false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (initialViewOverride) {
@@ -1327,48 +1367,59 @@ const MySessions = ({
     }
   };
 
-  const isPageLoading = (propShowSkeletons ?? false) || (loading && sessions.length === 0);
+  const isPageLoading = (propShowSkeletons ?? false) || contextShowSkeletons || loading || initialMountLoading;
 
-  if (isPageLoading && activeView === 'overview') {
+  if (isPageLoading) {
     return <MySessionsSkeleton />;
   }
 
   return (
-    <div className="sidebar-main-card relative w-full rounded-2xl sm:rounded-[28px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-3.5 sm:p-6 md:p-8 overflow-hidden pb-12 font-sans text-left">
-      {/* Decorative ambient blue lighting */}
-      <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
-      <div className="w-full space-y-5 sm:space-y-6 relative z-10">
-
-        {/* EXECUTIVE DASHBOARD PANEL - OVERVIEW */}
-        {activeView === 'overview' && (
-          <div className="space-y-5 sm:space-y-6">
-            {/* Clean Executive Header for Bookings Hub */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200/80 flex items-center justify-center text-[#0755E8] shadow-xs shrink-0">
-                  <Sparkles className="w-5 h-5 text-[#0755E8]" />
+    <div className="w-full space-y-6 font-sans text-left">
+      {/* EXECUTIVE DASHBOARD PANEL - OVERVIEW */}
+      {activeView === 'overview' && (
+        <div className="space-y-3.5 sm:space-y-5">
+          {/* Clean Executive Header for Bookings Hub */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 rounded-2xl border border-blue-200/70 p-3.5 sm:p-5.5 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
+            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] shrink-0">
+                  <Calendar className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white" />
                 </div>
-                <div>
-                  <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight">
+                <div className="min-w-0">
+                  <h1 className="text-[16px] sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight m-0 truncate">
                     My Bookings
                   </h1>
-                  <p className="text-xs text-slate-500 font-normal mt-0.5">
-                    Real-time sessions, countdowns, and expert feedback
+                  <p className="text-[11.5px] sm:text-[13px] text-slate-500 font-medium mt-0.5 leading-snug">
+                    Real-time sessions, countdowns &amp; expert feedback
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-full bg-[#EAF2FF] border border-[#93B8FF]/70 text-[#0755E8] font-black text-[10.5px] tracking-wider uppercase shadow-2xs">
-                  BOOKINGS
-                </span>
-                <span className="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-800 font-bold text-xs shadow-2xs">
-                  Total: {sessions.length}
-                </span>
+              <div className="flex items-center justify-between sm:justify-end gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-blue-100/80 flex-wrap shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                  {upcomingCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] sm:text-xs shadow-2xs whitespace-nowrap">
+                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                      <span>{upcomingCount} Upcoming</span>
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-[#EAF2FF] border border-blue-200 text-[#0755E8] font-extrabold text-[11px] sm:text-xs tracking-wide uppercase shadow-2xs whitespace-nowrap">
+                    {sessions.length} Total
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/find-mentor')}
+                  className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] border border-blue-200/90 text-[11px] sm:text-xs font-bold shadow-2xs transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                >
+                  <span>+ Book New</span>
+                  <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                </button>
               </div>
             </div>
+          </div>
 
             {/* Identity Verification Alert Banner before 3rd Qualifying Interview */}
             {verificationData?.confirmationRequired && (
@@ -1397,9 +1448,9 @@ const MySessions = ({
             )}
 
             {/* Filter Tabs & Quick Search Control Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-0.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-0.5">
               {/* Status Filter Tabs - Modern Segmented Control */}
-              <div className="flex items-center gap-2 overflow-x-auto py-1 px-0.5 no-scrollbar touch-pan-x">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 pr-2 no-scrollbar touch-pan-x">
                 {[
                   {
                     id: 'all',
@@ -1429,10 +1480,10 @@ const MySessions = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setStatusFilter(tab.id as any)}
-                      className={`group inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
+                      className={`group inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 active:scale-95 ${
                         isActive
-                          ? 'bg-[#0755E8] text-white shadow-[0_2px_10px_-2px_rgba(7,85,232,0.35)]'
-                          : 'bg-white hover:bg-blue-50/50 text-slate-700 hover:text-[#0755E8] border border-slate-200/90 hover:border-blue-300 shadow-2xs'
+                          ? 'bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white shadow-[0_3px_12px_rgba(7,85,232,0.28)]'
+                          : 'bg-white hover:bg-blue-50/50 text-slate-700 hover:text-[#0755E8] border border-slate-300 hover:border-blue-300 shadow-2xs'
                       }`}
                     >
                       {tab.hasDot && (
@@ -1465,7 +1516,7 @@ const MySessions = ({
                   value={liveSearchQuery}
                   onChange={(e) => setLiveSearchQuery(e.target.value)}
                   placeholder="Filter sessions..."
-                  className="w-full h-9.5 pl-8.5 pr-7 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/25 shadow-2xs transition-all"
+                  className="w-full h-9.5 pl-8.5 pr-7 text-xs bg-white border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/25 shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition-all"
                 />
                 {liveSearchQuery && (
                   <button
@@ -1569,28 +1620,28 @@ const MySessions = ({
 
             {/* Pagination footer */}
             {!loading && filteredSessions.length > 0 && (
-              <div className="flex items-center justify-between px-2 py-4 mt-4 border-t border-slate-200">
-                <div className="text-[10px] font-bold text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-3.5 mt-3 border-t border-slate-200">
+                <div className="text-[11px] font-bold text-slate-500">
                   Showing <span className="text-slate-700 tabular-nums">{pageStartIdx + 1}</span>–<span className="text-slate-700 tabular-nums">{pageEndIdx}</span> of{" "}
                   <span className="text-slate-700 tabular-nums">{filteredSessions.length}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => handlePageChange(page - 1)}
                     disabled={page <= 1}
-                    className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[10px] font-black hover:border-[#0755E8] hover:text-[#0755E8] disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:text-slate-600 transition-all cursor-pointer bg-white"
+                    className="px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 text-slate-600 text-[11px] font-black hover:border-[#0755E8] hover:text-[#0755E8] disabled:opacity-45 disabled:hover:border-slate-200 disabled:hover:text-slate-600 transition-all cursor-pointer bg-white"
                   >
                     Prev
                   </button>
-                  <div className="px-3 py-2 rounded-xl bg-white border border-slate-200 text-[10px] font-black text-slate-700 tabular-nums">
-                    Page {page} / {totalPages}
+                  <div className="px-3 py-1.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-[11px] font-black text-slate-700 tabular-nums">
+                    {page} / {totalPages}
                   </div>
                   <button
                     type="button"
                     onClick={() => handlePageChange(page + 1)}
                     disabled={page >= totalPages}
-                    className="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-[10px] font-black hover:border-[#0755E8] hover:text-[#0755E8] disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:text-slate-600 transition-all cursor-pointer bg-white"
+                    className="px-3 py-1.5 sm:py-2 rounded-xl border border-slate-200 text-slate-600 text-[11px] font-black hover:border-[#0755E8] hover:text-[#0755E8] disabled:opacity-45 disabled:hover:border-slate-200 disabled:hover:text-slate-600 transition-all cursor-pointer bg-white"
                   >
                     Next
                   </button>
@@ -1602,52 +1653,75 @@ const MySessions = ({
 
         {/* SAVED EXPERTS VIEW */}
         {activeView === 'saved' && (
-          <div className="space-y-5 sm:space-y-6">
+          <div className="space-y-3.5 sm:space-y-5">
             {/* Clean Executive Header for Saved Shortlist */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200/80 flex items-center justify-center text-[#0755E8] shadow-xs shrink-0">
-                  <Bookmark className="w-5 h-5 fill-current text-[#0755E8]" />
+            <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 rounded-2xl border border-blue-200/70 p-3.5 sm:p-5.5 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
+              <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                  <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] shrink-0">
+                    <Bookmark className="w-4.5 h-4.5 sm:w-5 sm:h-5 fill-current text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <h1 className="text-[16px] sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight m-0 truncate">
+                      Saved Interview Experts
+                    </h1>
+                    <p className="text-[11.5px] sm:text-[13px] text-slate-500 font-medium mt-0.5 leading-snug">
+                      Shortlisted mentors ready for 1:1 mock interviews
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight">
-                    Saved Interview Experts
-                  </h1>
-                  <p className="text-xs text-slate-500 font-normal mt-0.5">
-                    Your shortlisted interview experts. Book a session or view profile anytime.
-                  </p>
-                </div>
-              </div>
 
-              <div className="flex items-center gap-2">
-                {availableNowCount > 0 && (
-                  <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/90 font-bold text-xs shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>{availableNowCount} Ready</span>
-                  </span>
-                )}
-                <span className="px-3 py-1 rounded-full bg-[#EAF2FF] border border-[#93B8FF]/70 text-[#0755E8] font-black text-[11px] tracking-wide uppercase shadow-2xs">
-                  {savedExperts.length} SAVED
-                </span>
+                <div className="flex items-center justify-between sm:justify-end gap-2 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-blue-100/80 flex-wrap shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    {availableNowCount > 0 && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px] sm:text-xs shadow-2xs whitespace-nowrap">
+                        <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                        <span>{availableNowCount} Ready to Book</span>
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1 rounded-full bg-[#EAF2FF] border border-blue-200 text-[#0755E8] font-extrabold text-[11px] sm:text-xs tracking-wide uppercase shadow-2xs whitespace-nowrap">
+                      {savedExperts.length} SAVED
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate('/find-mentor')}
+                    className="sm:hidden inline-flex items-center gap-1 text-[11px] font-bold text-[#0755E8] hover:underline cursor-pointer whitespace-nowrap"
+                  >
+                    <span>+ Browse</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate('/find-mentor')}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] border border-blue-200/90 text-xs font-bold shadow-2xs transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
+                  >
+                    <span>Browse Experts</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Filter Pills, Search & Sort Control Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-0.5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3 pt-0.5">
               {/* Left: Domain / Track Filter Pills */}
-              <div className="flex items-center gap-2 overflow-x-auto py-1 px-0.5 no-scrollbar touch-pan-x">
+              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1 pr-2 no-scrollbar touch-pan-x">
                 <button
                   type="button"
                   onClick={() => setSavedCategoryFilter("All")}
-                  className={`group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
+                  className={`group inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 active:scale-95 ${
                     savedCategoryFilter === "All"
-                      ? "bg-[#0755E8] text-white shadow-[0_2px_10px_-2px_rgba(7,85,232,0.35)]"
-                      : "bg-white border border-slate-200/90 text-slate-700 hover:border-blue-300 hover:bg-blue-50/40 hover:text-[#0755E8] shadow-2xs"
+                      ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white shadow-[0_3px_12px_rgba(7,85,232,0.28)] font-bold"
+                      : "bg-white border border-slate-300 text-slate-700 hover:border-[#0755E8]/40 hover:text-[#0755E8] font-semibold shadow-2xs"
                   }`}
                 >
                   <span>All Tracks</span>
                   <span
-                    className={`text-[10.5px] px-2 py-0.5 rounded-full font-black tabular-nums transition-colors ${
+                    className={`text-[10px] sm:text-[10.5px] px-1.5 sm:px-2 py-0.5 rounded-full font-black tabular-nums transition-colors ${
                       savedCategoryFilter === "All"
                         ? "bg-white/20 text-white"
                         : "bg-slate-100 text-slate-600 group-hover:bg-blue-100/70 group-hover:text-[#0755E8]"
@@ -1664,15 +1738,15 @@ const MySessions = ({
                       key={category}
                       type="button"
                       onClick={() => setSavedCategoryFilter(category)}
-                      className={`group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
+                      className={`group inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 active:scale-95 max-w-[205px] sm:max-w-none ${
                         isSelected
-                          ? "bg-[#0755E8] text-white shadow-[0_2px_10px_-2px_rgba(7,85,232,0.35)]"
-                          : "bg-white border border-slate-200/90 text-slate-700 hover:border-blue-300 hover:bg-blue-50/40 hover:text-[#0755E8] shadow-2xs"
+                          ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white shadow-[0_3px_12px_rgba(7,85,232,0.28)] font-bold"
+                          : "bg-white border border-slate-300 text-slate-700 hover:border-[#0755E8]/40 hover:text-[#0755E8] font-semibold shadow-2xs"
                       }`}
                     >
-                      <span>{category}</span>
+                      <span className="truncate">{category}</span>
                       <span
-                        className={`text-[10.5px] px-2 py-0.5 rounded-full font-black tabular-nums transition-colors ${
+                        className={`text-[10px] sm:text-[10.5px] px-1.5 sm:px-2 py-0.5 rounded-full font-black tabular-nums transition-colors shrink-0 ${
                           isSelected
                             ? "bg-white/20 text-white"
                             : "bg-slate-100 text-slate-600 group-hover:bg-blue-100/70 group-hover:text-[#0755E8]"
@@ -1686,16 +1760,16 @@ const MySessions = ({
               </div>
 
               {/* Right: Search & Sort Bar */}
-              <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto">
+              <div className="grid grid-cols-[1.2fr_0.8fr] sm:flex items-center gap-2 sm:gap-2.5 shrink-0 w-full lg:w-auto">
                 {/* In-page search input */}
-                <div className="relative flex-1 md:w-56">
+                <div className="relative min-w-0 sm:flex-1 lg:w-56">
                   <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={localSavedSearch}
                     onChange={(e) => setLocalSavedSearch(e.target.value)}
-                    placeholder="Search shortlisted experts..."
-                    className="w-full h-9.5 pl-8.5 pr-7 text-xs bg-white border border-slate-200/90 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/25 shadow-2xs transition-all"
+                    placeholder="Search experts..."
+                    className="w-full h-9.5 pl-8.5 pr-7 text-xs bg-white border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/25 shadow-2xs transition-all"
                   />
                   {localSavedSearch && (
                     <button
@@ -1709,30 +1783,30 @@ const MySessions = ({
                 </div>
 
                 {/* Sort Dropdown */}
-                <div className="relative shrink-0">
+                <div className="relative min-w-0 shrink-0">
                   <select
                     value={savedSortBy}
                     onChange={(e) => setSavedSortBy(e.target.value)}
                     aria-label="Sort saved interview experts"
-                    className="h-9.5 text-xs font-bold bg-white border border-slate-200/90 rounded-xl pl-3 pr-8 text-slate-700 hover:border-slate-300 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/25 cursor-pointer shadow-2xs appearance-none transition-all"
+                    className="w-full h-9.5 text-[11.5px] sm:text-xs font-bold bg-white border border-slate-300 rounded-xl pl-2.5 sm:pl-3 pr-7 sm:pr-8 text-slate-700 hover:border-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/25 cursor-pointer shadow-2xs appearance-none transition-all truncate"
                   >
-                    <option value="default">Sort: Recently Saved</option>
-                    <option value="rating">Sort: Highest Rating</option>
-                    <option value="price-low">Sort: Price: Low to High</option>
-                    <option value="price-high">Sort: Price: High to Low</option>
-                    <option value="experience">Sort: Most Experience</option>
+                    <option value="default">Sort: Recent</option>
+                    <option value="rating">Top Rated</option>
+                    <option value="price-low">Price: Low–High</option>
+                    <option value="price-high">Price: High–Low</option>
+                    <option value="experience">Most Experience</option>
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
             </div>
 
             {/* If search or category filter active, show active filter bar */}
             {(effectiveSavedSearch || savedCategoryFilter !== "All") && (
-              <div className="flex items-center justify-between bg-blue-50/70 border border-blue-200/80 rounded-xl px-3.5 py-2 text-xs">
-                <div className="flex items-center gap-2 text-slate-700">
-                  <Filter className="w-3.5 h-3.5 text-[#0755E8]" />
-                  <span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-blue-50/70 border border-blue-200/80 rounded-xl px-3.5 py-2.5 text-xs">
+                <div className="flex items-center gap-2 text-slate-700 min-w-0">
+                  <Filter className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
+                  <span className="leading-snug">
                     Showing{" "}
                     <strong className="text-slate-900 font-bold">{filteredSavedExperts.length}</strong> of{" "}
                     <strong className="text-slate-900 font-bold">{savedExperts.length}</strong> saved experts
@@ -1761,7 +1835,7 @@ const MySessions = ({
                       navigate(queryStr ? `${location.pathname}?${queryStr}` : location.pathname);
                     }
                   }}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0755E8] hover:text-[#0645C7] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0755E8] hover:text-[#0645C7] cursor-pointer whitespace-nowrap self-start sm:self-center shrink-0"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Reset filters</span>
@@ -1849,23 +1923,37 @@ const MySessions = ({
                 </button>
               </div>
             ) : (
-              <div className="space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4.5">
-                  {filteredSavedExperts.map((expert) => (
-                    <div key={expert.expertID || expert.id} className="flex animate-in fade-in duration-300">
-                      <MentorJobCard mentor={expert} />
+              <div className="space-y-4 sm:space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4.5">
+                  {filteredSavedExperts.map((expert, idx) => (
+                    <div
+                      key={`${savedCategoryFilter}-${savedSortBy}-${expert.expertID || expert.id}`}
+                      style={{ animationDelay: `${Math.min(idx, 8) * 65}ms` }}
+                      className="flex animate-saved-card transition-transform duration-200 active:scale-[0.985]"
+                    >
+                      <MentorJobCard mentor={expert} isActive={idx === 0} />
                     </div>
                   ))}
                 </div>
 
                 {/* Pro-Tip Ribbon below the grid */}
-                <div className="rounded-2xl p-4 bg-gradient-to-r from-blue-50/80 via-indigo-50/50 to-white border border-blue-200/70 shadow-2xs flex items-center gap-3 text-left">
-                  <div className="w-9 h-9 rounded-xl bg-white text-[#0755E8] flex items-center justify-center shrink-0 border border-blue-200/80 shadow-2xs">
-                    <Sparkles className="w-4 h-4 text-[#0755E8]" />
+                <div className="rounded-2xl p-3.5 sm:p-4.5 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] border border-blue-200/70 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left animate-in fade-in duration-500">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#EAF2FF] text-[#0755E8] flex items-center justify-center shrink-0 border border-blue-200/80 shadow-2xs">
+                      <Sparkles className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#0755E8]" />
+                    </div>
+                    <div className="flex-1 text-xs text-slate-600 leading-relaxed min-w-0">
+                      <strong className="text-slate-900 font-bold">Mockeefy Shortlist Tip:</strong> Candidates who schedule mock interviews across both technical problem solving and system architecture have an <strong className="text-[#0755E8] font-bold">84% higher placement rate</strong> at tier-1 MNCs.
+                    </div>
                   </div>
-                  <div className="flex-1 text-xs text-slate-700">
-                    <strong className="text-slate-900 font-bold">Mockeefy Shortlist Tip:</strong> Candidates who schedule mock interviews across both technical problem solving and system architecture have an <strong className="text-[#0755E8] font-bold">84% higher placement rate</strong> at tier-1 MNCs.
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/find-mentor')}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] border border-blue-200/90 text-xs font-bold shadow-2xs transition-all cursor-pointer active:scale-95 whitespace-nowrap shrink-0 self-start sm:self-center"
+                  >
+                    <span>Explore All Experts</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
             )}
@@ -1900,8 +1988,17 @@ const MySessions = ({
                         <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Date Issued</p>
                         <p className="text-xs font-bold text-gray-700 mt-0.5">{new Date(session.startTime!).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}</p>
                       </div>
-                      <button className="px-4 py-2 border border-slate-200 hover:border-blue-600 hover:text-blue-600 text-slate-600 rounded-xl text-xs font-black transition-all flex items-center gap-1 bg-white cursor-pointer shadow-sm">
-                        <span>Download PDF</span>
+                      <button 
+                        onClick={() => {
+                          if (session.allocatedCertificateId) {
+                            navigate(`/certificates?certId=${encodeURIComponent(session.allocatedCertificateId)}&sessionId=${encodeURIComponent(session.id || (session as any)._id)}`);
+                          } else {
+                            navigate("/certificates");
+                          }
+                        }}
+                        className="px-4 py-2 border border-slate-200 hover:border-blue-600 hover:text-blue-600 text-slate-600 rounded-xl text-xs font-black transition-all flex items-center gap-1 bg-white cursor-pointer shadow-sm active:scale-95"
+                      >
+                        <span>View Certificate</span>
                         <ChevronRight size={13} strokeWidth={3} />
                       </button>
                     </div>
@@ -2100,91 +2197,188 @@ const MySessions = ({
         {/* View Certificate Modal — expert feedback (marks) and certificate details - Rendered via React Portal */}
         {certificateModalSession && typeof document !== "undefined" && createPortal(
           <div
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
+            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-y-auto"
             onClick={() => setCertificateModalSession(null)}
           >
             <div
-              className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden max-h-[calc(100dvh-32px)] flex flex-col my-auto border border-slate-200/80"
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden max-h-[calc(100dvh-32px)] flex flex-col my-auto border border-slate-200/80"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-white shrink-0">
-                <h3 className="font-bold text-slate-900 flex items-center gap-2"><Award size={20} className="text-[#0755E8]" /> Certificate details</h3>
+                <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                  <Award size={20} className="text-[#0755E8]" />
+                  <span>Session Evaluation & Feedback</span>
+                </h3>
                 <button
                   type="button"
                   onClick={() => setCertificateModalSession(null)}
-                  className="shrink-0 px-3.5 py-1.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm shadow-red-500/20 cursor-pointer"
-                  aria-label="Close certificate details modal"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  aria-label="Close modal"
                 >
-                  <X size={15} />
-                  <span>Close</span>
+                  <X size={18} />
                 </button>
               </div>
               <div className="p-6 space-y-4 overflow-y-auto flex-1">
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="w-12 h-12 rounded-xl bg-[#EAF2FF] flex items-center justify-center"><Award className="w-6 h-6 text-[#0755E8]" /></div>
-                  <div>
-                    <p className="font-bold text-slate-900">Session with {certificateModalSession.expert}</p>
-                    <p className="text-xs text-slate-500">{certificateModalSession.category} · {certificateModalSession.startTime ? new Date(certificateModalSession.startTime).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }) : ""}</p>
+                  <div className="w-12 h-12 rounded-xl bg-[#EAF2FF] flex items-center justify-center shrink-0">
+                    <Award className="w-6 h-6 text-[#0755E8]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-900 truncate">
+                      Session with {certificateModalSession.expert || certificateModalSession.expertDetails?.name || "Interview Expert"}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {certificateModalSession.category || certificateModalSession.categoryNameSnapshot || "Technical Track"} · {certificateModalSession.startTime ? new Date(certificateModalSession.startTime).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' }) : ""}
+                    </p>
                   </div>
                 </div>
+
                 {certificateModalSession.expertReview ? (
                   <>
-                    <div>
-                      <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Expert feedback & marks</p>
-                      <div className="flex flex-wrap gap-3 mb-2">
-                        <span className="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-sm font-bold">Overall: {formatScoreDisplay(certificateModalSession.expertReview.overallRating)}/5</span>
-                        {certificateModalSession.expertReview.technicalRating != null && <span className="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium">Technical: {formatScoreDisplay(certificateModalSession.expertReview.technicalRating)}/5</span>}
-                        {certificateModalSession.expertReview.communicationRating != null && <span className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-sm font-medium">Communication: {formatScoreDisplay(certificateModalSession.expertReview.communicationRating)}/5</span>}
-                        {certificateModalSession.expertReview.problemSolvingRating != null && certificateModalSession.expertReview.problemSolvingRating > 0 && <span className="px-2 py-1 rounded-lg bg-violet-50 text-violet-700 text-sm font-medium">Problem Solving: {formatScoreDisplay(certificateModalSession.expertReview.problemSolvingRating)}/5</span>}
-                        {certificateModalSession.expertReview.designRating != null && certificateModalSession.expertReview.designRating > 0 && <span className="px-2 py-1 rounded-lg bg-cyan-50 text-cyan-700 text-sm font-medium">System Design: {formatScoreDisplay(certificateModalSession.expertReview.designRating)}/5</span>}
-                        {certificateModalSession.expertReview.behavioralRating != null && certificateModalSession.expertReview.behavioralRating > 0 && <span className="px-2 py-1 rounded-lg bg-pink-50 text-pink-700 text-sm font-medium">Behavioral: {formatScoreDisplay(certificateModalSession.expertReview.behavioralRating)}/5</span>}
+                    <div className="space-y-3">
+                      {/* Overall Rating Header Card */}
+                      {certificateModalSession.expertReview.overallRating != null && (
+                        <div className="flex items-center justify-between p-3.5 rounded-xl bg-gradient-to-r from-blue-50/80 to-indigo-50/50 border border-blue-200/80">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-9 h-9 rounded-lg bg-white shadow-2xs border border-blue-100 flex items-center justify-center shrink-0">
+                              <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-slate-800">Overall Interview Score</p>
+                              <p className="text-[11px] text-slate-500">Comprehensive evaluation score</p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <span className="text-lg font-black text-[#0755E8]">
+                              {formatScoreDisplay(certificateModalSession.expertReview.overallRating)}
+                              <span className="text-xs font-semibold text-slate-400">/5</span>
+                            </span>
+                            {certificateModalSession.expertReview.recommendation && (
+                              <span className="block text-[10px] font-bold text-emerald-700 uppercase tracking-wider">
+                                {certificateModalSession.expertReview.recommendation}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Dimension Ratings Grid */}
+                      <div>
+                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Detailed Rubric Marks</p>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          {certificateModalSession.expertReview.technicalRating != null && (
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-blue-50/60 border border-blue-100">
+                              <span className="text-slate-600 font-medium">Technical</span>
+                              <span className="font-bold text-blue-700">{formatScoreDisplay(certificateModalSession.expertReview.technicalRating)}/5</span>
+                            </div>
+                          )}
+                          {certificateModalSession.expertReview.communicationRating != null && (
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-emerald-50/60 border border-emerald-100">
+                              <span className="text-slate-600 font-medium">Communication</span>
+                              <span className="font-bold text-emerald-700">{formatScoreDisplay(certificateModalSession.expertReview.communicationRating)}/5</span>
+                            </div>
+                          )}
+                          {certificateModalSession.expertReview.problemSolvingRating != null && certificateModalSession.expertReview.problemSolvingRating > 0 && (
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-violet-50/60 border border-violet-100">
+                              <span className="text-slate-600 font-medium">Problem Solving</span>
+                              <span className="font-bold text-violet-700">{formatScoreDisplay(certificateModalSession.expertReview.problemSolvingRating)}/5</span>
+                            </div>
+                          )}
+                          {certificateModalSession.expertReview.designRating != null && certificateModalSession.expertReview.designRating > 0 && (
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-cyan-50/60 border border-cyan-100">
+                              <span className="text-slate-600 font-medium">System Design</span>
+                              <span className="font-bold text-cyan-700">{formatScoreDisplay(certificateModalSession.expertReview.designRating)}/5</span>
+                            </div>
+                          )}
+                          {certificateModalSession.expertReview.behavioralRating != null && certificateModalSession.expertReview.behavioralRating > 0 && (
+                            <div className="flex items-center justify-between p-2 rounded-lg bg-pink-50/60 border border-pink-100">
+                              <span className="text-slate-600 font-medium">Behavioral</span>
+                              <span className="font-bold text-pink-700">{formatScoreDisplay(certificateModalSession.expertReview.behavioralRating)}/5</span>
+                            </div>
+                          )}
+                        </div>
                       </div>
+
+                      {/* Detailed Feedback */}
                       {certificateModalSession.expertReview.feedback && (
-                        <div className="mt-2">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase">Detailed Feedback</p>
-                          <p className="text-sm text-slate-700 mt-0.5">{certificateModalSession.expertReview.feedback}</p>
+                        <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Detailed Feedback</p>
+                          <p className="text-sm text-slate-700">{certificateModalSession.expertReview.feedback}</p>
                         </div>
                       )}
+
+                      {/* Suggestions / Key Recommendations */}
                       {certificateModalSession.expertReview.suggestions && (
-                        <div className="mt-3 bg-[#EAF2FF]/50 border border-[#93B8FF] p-3 rounded-xl">
+                        <div className="p-3 bg-[#EAF2FF]/50 border border-[#93B8FF] rounded-xl space-y-1">
                           <p className="text-[10px] font-bold text-[#0755E8] uppercase tracking-wider">Key Recommendations & Suggestions</p>
-                          <p className="text-sm text-slate-700 mt-1">{certificateModalSession.expertReview.suggestions}</p>
+                          <p className="text-sm text-slate-700">{certificateModalSession.expertReview.suggestions}</p>
                         </div>
                       )}
+
+                      {/* Strengths & Weaknesses */}
                       {(certificateModalSession.expertReview.strengths?.length || certificateModalSession.expertReview.weaknesses?.length) ? (
-                        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
-                          {certificateModalSession.expertReview.strengths?.length ? <p className="text-xs text-slate-600"><strong>Strengths:</strong> {certificateModalSession.expertReview.strengths.join(", ")}</p> : null}
-                          {certificateModalSession.expertReview.weaknesses?.length ? <p className="text-xs text-slate-600"><strong>Areas to improve:</strong> {certificateModalSession.expertReview.weaknesses.join(", ")}</p> : null}
+                        <div className="p-3 bg-white border border-slate-200/80 rounded-xl space-y-2">
+                          {certificateModalSession.expertReview.strengths?.length ? (
+                            <div>
+                              <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-1">Strengths</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {certificateModalSession.expertReview.strengths.map((str: string, i: number) => (
+                                  <span key={i} className="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-medium">
+                                    {str}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
+                          {certificateModalSession.expertReview.weaknesses?.length ? (
+                            <div className="pt-2 border-t border-slate-100">
+                              <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">Areas to Improve</p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {certificateModalSession.expertReview.weaknesses.map((w: string, i: number) => (
+                                  <span key={i} className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-medium">
+                                    {w}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>
-                    <div className="mt-4 p-3 bg-[#EAF2FF] border border-[#93B8FF] rounded-xl text-xs text-[#0755E8] flex items-start gap-2">
-                      <Award className="w-4 h-4 text-[#0755E8] shrink-0 mt-0.5" />
-                      <div>
-                        <span>This session is completed and verified. You can download or share this certificate from the </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setCertificateModalSession(null);
-                            setActiveView('certificates');
-                          }}
-                          className="font-bold underline text-blue-800 hover:text-blue-900 transition-colors"
-                        >
-                          Certificates tab
-                        </button>
-                        <span>.</span>
+
+                    {/* Certificate Callout Card */}
+                    <div className="mt-4 p-3.5 bg-gradient-to-r from-[#EAF2FF] to-blue-50/60 border border-[#93B8FF] rounded-xl flex items-center justify-between gap-3">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <Award className="w-5 h-5 text-[#0755E8] shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-xs font-bold text-slate-800">Session Verified & Completed</p>
+                          <p className="text-[11px] text-slate-600">This interview contributes to your Mockeefy Certificate.</p>
+                        </div>
                       </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCertificateModalSession(null);
+                          navigate("/certificates");
+                        }}
+                        className="shrink-0 px-3 py-1.5 bg-[#0755E8] hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-all shadow-2xs cursor-pointer active:scale-95"
+                      >
+                        View Certificate
+                      </button>
                     </div>
                   </>
                 ) : (
-                  <p className="text-sm text-slate-500">Expert feedback is not available yet for this session.</p>
+                  <div className="py-8 text-center space-y-2">
+                    <p className="text-sm font-semibold text-slate-700">Expert Feedback Pending</p>
+                    <p className="text-xs text-slate-500">The expert will submit detailed marks and written evaluation shortly.</p>
+                  </div>
                 )}
               </div>
               <div className="px-6 py-4 border-t border-slate-100 flex justify-end shrink-0 bg-slate-50/70">
                 <button
                   type="button"
                   onClick={() => setCertificateModalSession(null)}
-                  className="px-4 py-2 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm shadow-red-500/20 cursor-pointer"
+                  className="px-4 py-2 bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl text-xs transition-colors cursor-pointer"
                 >
                   Close
                 </button>
@@ -2193,7 +2387,6 @@ const MySessions = ({
           </div>,
           document.body
         )}
-      </div>
     </div>
   );
 };

@@ -1,5 +1,7 @@
-import { useState, useMemo } from "react";
-import { Link } from "react-router-dom";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useSkeleton } from "../context/SkeletonContext";
 import {
   HelpCircle,
   Search,
@@ -16,6 +18,17 @@ import {
   MessageSquare,
   Sparkles,
   Ticket,
+  Mic,
+  Camera,
+  RefreshCw,
+  Lock,
+  AlertCircle,
+  ExternalLink,
+  Check,
+  Volume2,
+  Monitor,
+  ShieldCheck,
+  Radio,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import axios from "../lib/axios";
@@ -106,6 +119,17 @@ export default function HelpSupportPage() {
   const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
   const [isSent, setIsSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const location = useLocation();
+  const { showSkeletons: contextShowSkeletons } = useSkeleton();
+  const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+  useEffect(() => {
+    setInitialMountLoading(true);
+    const timer = setTimeout(() => {
+      setInitialMountLoading(false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
 
   // Filter FAQs based on search and category
   const filteredFaqs = useMemo(() => {
@@ -176,139 +200,319 @@ export default function HelpSupportPage() {
     }
   };
 
+  // Camera & Mic Tips / Diagnostic Modal States
+  const [isCameraModalOpen, setIsCameraModalOpen] = useState(false);
+  const [cameraTestState, setCameraTestState] = useState<"idle" | "testing" | "success" | "error">("idle");
+  const [cameraErrorMessage, setCameraErrorMessage] = useState("");
+  const [activeBrowserTab, setActiveBrowserTab] = useState<"chrome" | "edge" | "safari" | "firefox">("chrome");
+  const activeStreamRef = useRef<MediaStream | null>(null);
+  const videoPreviewRef = useRef<HTMLVideoElement | null>(null);
+
+  const openCameraTipsModal = () => {
+    setIsCameraModalOpen(true);
+    setCameraTestState("idle");
+    setCameraErrorMessage("");
+  };
+
+  const closeCameraTipsModal = () => {
+    if (activeStreamRef.current) {
+      activeStreamRef.current.getTracks().forEach((track) => track.stop());
+      activeStreamRef.current = null;
+    }
+    setCameraTestState("idle");
+    setIsCameraModalOpen(false);
+  };
+
+  const handleTestCameraAndMic = async () => {
+    setCameraTestState("testing");
+    setCameraErrorMessage("");
+    if (activeStreamRef.current) {
+      activeStreamRef.current.getTracks().forEach((track) => track.stop());
+      activeStreamRef.current = null;
+    }
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("MediaDevices API is not supported in this browser context.");
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 360 } },
+        audio: true,
+      });
+      activeStreamRef.current = stream;
+      setCameraTestState("success");
+      setTimeout(() => {
+        if (videoPreviewRef.current) {
+          videoPreviewRef.current.srcObject = stream;
+          videoPreviewRef.current.play().catch(() => {});
+        }
+      }, 100);
+      toast.success("Camera & Microphone accessed successfully!");
+    } catch (err: any) {
+      console.warn("Camera/Mic test error:", err);
+      setCameraTestState("error");
+      const name = err.name || "DeviceError";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        setCameraErrorMessage("Permission Denied: Camera or microphone access was blocked by your browser. Follow the unlock instructions below.");
+      } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setCameraErrorMessage("No Camera/Microphone Found: Make sure your webcam or headset is plugged in and recognized.");
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        setCameraErrorMessage("Device in Use: Another app (Zoom, Teams, Meet) is using your webcam. Please close it and test again.");
+      } else {
+        setCameraErrorMessage(err.message || "Failed to access camera or microphone.");
+      }
+    }
+  };
+
+  useEffect(() => {
+    if (!isCameraModalOpen) return;
+    const origBody = document.body.style.overflow;
+    const origHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCameraTipsModal();
+    };
+    window.addEventListener("keydown", handleEsc);
+
+    return () => {
+      document.body.style.overflow = origBody;
+      document.documentElement.style.overflow = origHtml;
+      window.removeEventListener("keydown", handleEsc);
+      if (activeStreamRef.current) {
+        activeStreamRef.current.getTracks().forEach((t) => t.stop());
+        activeStreamRef.current = null;
+      }
+    };
+  }, [isCameraModalOpen]);
+
+  if (initialMountLoading || contextShowSkeletons) {
+    return (
+      <div className="w-full max-w-4xl mx-auto space-y-6 pb-12 font-sans text-left animate-in fade-in duration-150">
+        {/* Header & Search Bar Skeleton */}
+        <div className="bg-white rounded-3xl border border-slate-300/80 p-6 sm:p-8 space-y-4 shadow-xs">
+          <div className="space-y-2">
+            <div className="h-7 w-56 rounded-lg bg-slate-200 animate-pulse" />
+            <div className="h-4 w-80 max-w-full rounded bg-slate-100 animate-pulse" />
+          </div>
+          <div className="h-11 w-full rounded-2xl bg-slate-50 border border-slate-200/80 animate-pulse" />
+        </div>
+
+        {/* 4 Quick Help Cards Grid Skeleton */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-white rounded-2xl border border-slate-300/80 p-5 space-y-3 shadow-xs">
+              <div className="w-9 h-9 rounded-xl bg-slate-200 animate-pulse" />
+              <div className="space-y-1.5">
+                <div className="h-4 w-32 rounded bg-slate-200 animate-pulse" />
+                <div className="h-3 w-40 rounded bg-slate-100 animate-pulse" />
+              </div>
+              <div className="pt-2 border-t border-slate-100">
+                <div className="h-3.5 w-24 rounded bg-slate-200 animate-pulse" />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* FAQ Accordion Skeleton Card */}
+        <div className="bg-white rounded-3xl border border-slate-300/80 p-6 space-y-4 shadow-xs">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="h-5 w-48 rounded bg-slate-200 animate-pulse" />
+            <div className="h-7 w-28 rounded-lg bg-slate-100 animate-pulse" />
+          </div>
+          <div className="divide-y divide-slate-100">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="py-4 flex items-center justify-between">
+                <div className="h-4 w-3/4 rounded bg-slate-200 animate-pulse" />
+                <div className="w-5 h-5 rounded-md bg-slate-100 animate-pulse" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 pb-12 font-sans text-left">
+    <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-4 sm:pb-6 font-sans text-left">
       {/* ========================================================= */}
       {/* 1. FRIENDLY HEADER & SEARCH                               */}
       {/* ========================================================= */}
-      <section className="bg-gradient-to-br from-[#EAF2FF] via-white to-blue-50/50 border border-blue-200/80 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#0755E8] text-white flex items-center justify-center shadow-sm shrink-0">
-            <HelpCircle size={24} />
+      <section className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 border border-blue-200/70 rounded-2xl p-4 sm:p-7 space-y-4 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
+        <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+        {/* Subtle decorative background gradient accent */}
+        <div 
+          className="absolute -right-20 -top-20 w-64 h-64 rounded-full pointer-events-none opacity-40 blur-3xl"
+          style={{
+            background: "radial-gradient(circle, rgba(7, 85, 232, 0.25), transparent 70%)"
+          }}
+        />
+
+        <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 relative z-10">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0755E8] via-[#0947c6] to-[#032C82] text-white flex items-center justify-center shadow-md shadow-blue-500/25 shrink-0 ring-2 sm:ring-4 ring-blue-50">
+            <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              How can we help you?
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[18px] sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+              How can we{" "}
+              <span className="bg-gradient-to-r from-[#0755E8] via-[#0A47B8] to-[#032C82] bg-clip-text text-transparent">
+                help you?
+              </span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-              Quick answers and easy support for your mock interviews and certificates.
+            <p className="text-[11.5px] sm:text-sm text-slate-500 font-medium mt-0.5 leading-snug">
+              Quick answers &amp; instant support for interviews and certificates.
             </p>
           </div>
         </div>
 
-        {/* Clean, Simple Search Input */}
-        <div className="relative max-w-xl pt-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Type your question (e.g. interviewer late, certificate, refund)..."
-            className="w-full h-11 pl-10 pr-9 text-xs sm:text-sm bg-white border border-slate-200 rounded-2xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/10 shadow-2xs transition-all"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
-            >
-              <X size={15} />
-            </button>
-          )}
+        {/* Clean, Simple Search Input + Quick Topic Chips */}
+        <div className="space-y-2.5 relative z-10 max-w-xl">
+          <div className="relative">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search refunds, certificates, camera..."
+              className="w-full h-10 sm:h-11 pl-10 pr-9 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl sm:rounded-2xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-4 focus:ring-[#0755E8]/10 shadow-2xs transition-all font-medium"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mr-0.5">Popular:</span>
+            {[
+              { label: "Refunds", q: "refund" },
+              { label: "Certificate", q: "certificate" },
+              { label: "Reschedule", q: "reschedule" },
+              { label: "Camera", q: "camera" },
+            ].map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => setSearchQuery(chip.q)}
+                className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold transition-all cursor-pointer border active:scale-95 ${
+                  searchQuery.toLowerCase() === chip.q
+                    ? "bg-[#0755E8] text-white border-[#0755E8]"
+                    : "bg-white/90 hover:bg-blue-50 text-slate-600 hover:text-[#0755E8] border-slate-200/90"
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* ========================================================= */}
       {/* 2. FOUR EASY 1-CLICK RESOLUTION CARDS                     */}
       {/* ========================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         {/* Card 1: Interviewer Issue */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 space-y-2.5 hover:border-blue-300 hover:shadow-xs transition-all flex flex-col justify-between">
-          <div className="space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200/60 flex items-center justify-center">
-              <Users size={16} />
+        <div className="bg-white border border-slate-200/90 hover:border-rose-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(244,63,94,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:60ms]">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
+              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-rose-50 to-pink-100/70 text-rose-600 border border-rose-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <Users size={16} />
+              </div>
+              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-rose-950 transition-colors leading-snug">
+                Interviewer didn&apos;t join or left early?
+              </h2>
             </div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Interviewer didn't join or left early?
-            </h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              If an interviewer is 10 minutes late, you automatically receive a 100% full refund to your wallet to re-book anytime.
+            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
+              If an interviewer is 10 minutes late, you automatically receive a 100% wallet refund to re-book anytime.
             </p>
           </div>
           <button
             type="button"
             onClick={() => handleQuickTopic("Interviewer Issue or No-Show", "faq-1")}
-            className="text-xs font-bold text-[#0755E8] hover:underline flex items-center gap-1 pt-1 text-left cursor-pointer"
+            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 text-left cursor-pointer transition-colors"
           >
             <span>Report interviewer &amp; get help</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
 
         {/* Card 2: Certificate Status */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 space-y-2.5 hover:border-blue-300 hover:shadow-xs transition-all flex flex-col justify-between">
-          <div className="space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0755E8] border border-blue-200/60 flex items-center justify-center">
-              <Award size={16} />
+        <div className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(7,85,232,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:110ms]">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
+              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100/70 text-[#0755E8] border border-blue-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <Award size={16} />
+              </div>
+              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-[#032C82] transition-colors leading-snug">
+                Where is my certificate?
+              </h2>
             </div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Where is my certificate?
-            </h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
+            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
               You receive an official certificate after completing 3 mock interviews in the same category.
             </p>
           </div>
           <Link
             to="/certificates"
-            className="text-xs font-bold text-[#0755E8] hover:underline flex items-center gap-1 pt-1"
+            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 transition-colors"
           >
             <span>Check certificate progress</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
         {/* Card 3: Reschedule or Cancel */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 space-y-2.5 hover:border-blue-300 hover:shadow-xs transition-all flex flex-col justify-between">
-          <div className="space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center">
-              <Calendar size={16} />
+        <div className="bg-white border border-slate-200/90 hover:border-emerald-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(16,185,129,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:160ms]">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
+              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100/70 text-emerald-600 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <Calendar size={16} />
+              </div>
+              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-emerald-950 transition-colors leading-snug">
+                Need to reschedule or cancel?
+              </h2>
             </div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Need to reschedule or cancel?
-            </h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              You can reschedule or cancel your session for free up to 4 hours before your start time.
+            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
+              Reschedule or cancel your session for free up to 4 hours before your start time.
             </p>
           </div>
           <Link
             to="/my-sessions"
-            className="text-xs font-bold text-[#0755E8] hover:underline flex items-center gap-1 pt-1"
+            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 transition-colors"
           >
-            <span>Go to My Sessions</span>
-            <ArrowRight size={13} />
+            <span>Go to My Bookings</span>
+            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
         {/* Card 4: Audio / Video Help */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4.5 space-y-2.5 hover:border-blue-300 hover:shadow-xs transition-all flex flex-col justify-between">
-          <div className="space-y-1.5">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 border border-purple-200/60 flex items-center justify-center">
-              <Video size={16} />
+        <div className="bg-white border border-slate-200/90 hover:border-purple-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(147,51,234,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:210ms]">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
+              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-100/70 text-purple-600 border border-purple-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <Video size={16} />
+              </div>
+              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-purple-950 transition-colors leading-snug">
+                Camera or mic not working?
+              </h2>
             </div>
-            <h2 className="text-sm font-bold text-slate-900">
-              Camera or mic not working?
-            </h2>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Click the lock icon in your address bar and make sure Camera and Mic are set to 'Allow'.
+            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
+              Click the lock icon in your address bar and make sure Camera and Mic permissions are set to &apos;Allow&apos;.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setOpenFaq("faq-6")}
-            className="text-xs font-bold text-[#0755E8] hover:underline flex items-center gap-1 pt-1 text-left cursor-pointer"
+            onClick={openCameraTipsModal}
+            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 text-left cursor-pointer transition-colors"
+            title="Open camera & microphone troubleshooting diagnostic"
           >
             <span>See quick camera tips</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
           </button>
         </div>
       </div>
@@ -316,14 +520,19 @@ export default function HelpSupportPage() {
       {/* ========================================================= */}
       {/* 3. SIMPLE, EXPANDABLE QUESTIONS                           */}
       {/* ========================================================= */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <h2 className="text-base font-bold text-slate-900">
-            Frequently Asked Questions
-          </h2>
+      <section className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] animate-saved-card [animation-delay:240ms]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5 sm:pb-4">
+          <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+            <h2 className="text-[15px] sm:text-lg font-black text-slate-900 tracking-tight truncate">
+              Frequently Asked Questions
+            </h2>
+            <span className="text-[10px] sm:text-[10.5px] font-black uppercase tracking-wider text-[#0755E8] bg-[#EAF2FF] border border-blue-200/70 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+              {filteredFaqs.length} Guides
+            </span>
+          </div>
 
           {/* Category Filter Buttons */}
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {[
               { id: "all", label: "All" },
               { id: "interviews", label: "Interviews" },
@@ -335,10 +544,10 @@ export default function HelpSupportPage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-3 py-1 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                   activeCategory === cat.id
-                    ? "bg-[#0755E8] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white shadow-xs"
+                    : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 border border-slate-200/70"
                 }`}
               >
                 {cat.label}
@@ -349,44 +558,48 @@ export default function HelpSupportPage() {
 
         {/* FAQs list */}
         {filteredFaqs.length > 0 ? (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {filteredFaqs.map((faq) => {
               const isOpen = openFaq === faq.id;
               return (
                 <div
                   key={faq.id}
-                  className={`border rounded-2xl transition-all overflow-hidden ${
+                  id={`${faq.id}-container`}
+                  className={`border rounded-2xl transition-all duration-150 overflow-hidden ${
                     isOpen
-                      ? "border-blue-200 bg-blue-50/20"
-                      : "border-slate-100 hover:border-slate-200 bg-white"
+                      ? "border-blue-200 bg-gradient-to-b from-blue-50/40 via-white to-white shadow-xs"
+                      : "border-slate-200/90 hover:border-slate-300 bg-white"
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : faq.id)}
-                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                    className="w-full px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left cursor-pointer"
                   >
-                    <span className="text-xs sm:text-sm font-bold text-slate-800">
+                    <span className={`text-[12.5px] sm:text-sm font-bold leading-snug transition-colors ${
+                      isOpen ? "text-[#0755E8]" : "text-slate-800"
+                    }`}>
                       {faq.question}
                     </span>
-                    <ChevronDown
-                      size={16}
-                      className={`text-slate-400 shrink-0 transition-transform ${
-                        isOpen ? "rotate-180 text-[#0755E8]" : ""
-                      }`}
-                    />
+                    <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-all ${
+                      isOpen ? "bg-blue-100/70 text-[#0755E8] rotate-180" : "bg-slate-100 text-slate-400"
+                    }`}>
+                      <ChevronDown size={15} />
+                    </div>
                   </button>
 
                   {isOpen && (
-                    <div className="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100/80 space-y-2 animate-in fade-in duration-150">
+                    <div className="px-3.5 pb-4 pt-2 sm:px-5 sm:pb-5 sm:pt-2 text-[11.5px] sm:text-xs text-slate-600 leading-relaxed border-t border-slate-100/90 space-y-2.5 animate-in fade-in duration-150 font-medium">
                       <p>{faq.answer}</p>
                       {faq.actionUrl && (
-                        <Link
-                          to={faq.actionUrl}
-                          className="inline-block font-bold text-[#0755E8] hover:underline"
-                        >
-                          {faq.actionText}
-                        </Link>
+                        <div>
+                          <Link
+                            to={faq.actionUrl}
+                            className="inline-flex items-center gap-1 font-bold text-[#0755E8] hover:text-[#032C82] hover:underline"
+                          >
+                            <span>{faq.actionText}</span>
+                          </Link>
+                        </div>
                       )}
                     </div>
                   )}
@@ -395,10 +608,10 @@ export default function HelpSupportPage() {
             })}
           </div>
         ) : (
-          <div className="text-center py-6 space-y-1">
+          <div className="text-center py-8 space-y-1.5 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
             <p className="text-xs font-bold text-slate-700">No matching answers found</p>
             <p className="text-xs text-slate-400">
-              Send us a message below and we will help you immediately!
+              Send us a message below and our support team will help you immediately!
             </p>
           </div>
         )}
@@ -409,26 +622,28 @@ export default function HelpSupportPage() {
       {/* ========================================================= */}
       <section
         id="contact-support-box"
-        className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4"
+        className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] relative overflow-hidden"
       >
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0755E8] flex items-center justify-center shrink-0">
-            <MessageSquare size={16} />
+        <div className="flex items-start sm:items-center gap-3">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100/70 border border-blue-200/80 text-[#0755E8] flex items-center justify-center shrink-0 shadow-xs">
+            <MessageSquare size={17} />
           </div>
-          <div>
-            <h2 className="text-base font-bold text-slate-900 leading-tight">
+          <div className="min-w-0">
+            <h2 className="text-[15px] sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
               Still need help? Send us a message
             </h2>
-            <p className="text-xs text-slate-500">
-              Tell us what happened and our support team will help you within 2 hours.
+            <p className="text-[11.5px] sm:text-xs text-slate-500 font-medium mt-0.5 leading-snug">
+              Tell us what happened and our team will reply within 2 hours.
             </p>
           </div>
         </div>
 
         {isSent ? (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center space-y-3 animate-in fade-in duration-200">
-            <CheckCircle2 size={32} className="text-emerald-600 mx-auto" />
-            <h3 className="text-base font-bold text-emerald-950">
+          <div className="bg-gradient-to-b from-emerald-50/70 via-emerald-50/40 to-white border border-emerald-300 rounded-2xl p-6 text-center space-y-3.5 animate-in fade-in duration-200 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center mx-auto shadow-md shadow-emerald-500/25">
+              <CheckCircle2 size={28} />
+            </div>
+            <h3 className="text-base font-black text-emerald-950">
               Message Delivered to Admin!
             </h3>
             {submittedTicketId && (
@@ -437,7 +652,7 @@ export default function HelpSupportPage() {
                 Ticket #{submittedTicketId}
               </div>
             )}
-            <p className="text-xs text-emerald-800 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-emerald-800 max-w-md mx-auto leading-relaxed font-medium">
               Our support team has logged your ticket and is actively reviewing it. We will reach out to{" "}
               <strong>{user?.email || guestEmail || "your email"}</strong> shortly.
             </p>
@@ -455,15 +670,15 @@ export default function HelpSupportPage() {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSendMessage} className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <form onSubmit={handleSendMessage} className="space-y-3.5 sm:space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
               {/* Topic */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700">What is your issue about?</label>
                 <select
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#0755E8] focus:bg-white"
+                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
                 >
                   <option value="Interviewer Issue or No-Show">Interviewer Issue or No-Show</option>
                   <option value="Certificate Did Not Come">Certificate Did Not Come</option>
@@ -474,7 +689,7 @@ export default function HelpSupportPage() {
               </div>
 
               {/* Session ID */}
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700">
                   Session ID <span className="text-slate-400 font-normal">(optional)</span>
                 </label>
@@ -483,14 +698,14 @@ export default function HelpSupportPage() {
                   placeholder="Paste session ID if applicable"
                   value={sessionId}
                   onChange={(e) => setSessionId(e.target.value)}
-                  className="w-full h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#0755E8] focus:bg-white"
+                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
                 />
               </div>
             </div>
 
             {/* If user is not logged in, ask for their email */}
             {!user && (
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-[11px] font-bold text-slate-700">Your Email Address *</label>
                 <input
                   type="email"
@@ -498,39 +713,39 @@ export default function HelpSupportPage() {
                   placeholder="Enter your email to receive our reply"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full h-9 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#0755E8] focus:bg-white"
+                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
                 />
               </div>
             )}
 
             {/* Message */}
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-slate-700">How can we help? *</label>
               <textarea
                 required
                 rows={3}
-                placeholder="Explain what happened briefly (e.g. interviewer didn't show up, or I completed 3 sessions and need my certificate)..."
+                placeholder="Briefly describe what happened (e.g. mentor did not join, or certificate request)..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full p-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#0755E8] focus:bg-white leading-relaxed"
+                className="w-full p-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 leading-relaxed transition-all"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-1">
-              <p className="text-[11px] text-slate-400">
-                Replying to: <span className="font-semibold text-slate-600">{user?.email || guestEmail || "your email"}</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
+              <p className="text-[11px] text-slate-500 font-medium truncate">
+                Replying to: <span className="font-bold text-slate-700">{user?.email || guestEmail || "your email"}</span>
               </p>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95 disabled:opacity-50"
+                className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-[#0755E8] via-[#0947c6] to-[#032C82] hover:from-[#0645c7] hover:to-[#022163] text-white rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 hover:shadow-lg hover:shadow-blue-500/35 active:scale-98 disabled:opacity-50 whitespace-nowrap"
               >
                 {isSubmitting ? (
-                  <span>Sending...</span>
+                  <span>Sending message...</span>
                 ) : (
                   <>
-                    <Send size={12} />
+                    <Send size={13} />
                     <span>Send Message</span>
                   </>
                 )}
@@ -543,23 +758,312 @@ export default function HelpSupportPage() {
       {/* ========================================================= */}
       {/* 5. QUICK DIRECT EMAIL CONTACT                             */}
       {/* ========================================================= */}
-      <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-        <div className="flex items-center gap-2.5">
-          <Mail size={16} className="text-[#0755E8]" />
-          <span className="text-xs text-slate-600">
-            Prefer direct email? Reach our support team anytime at{" "}
+      <div className="bg-gradient-to-r from-white via-[#F8FAFF] to-[#EAF2FF]/80 border border-blue-200/70 rounded-2xl p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-left shadow-2xs">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-[#EAF2FF] border border-blue-200/80 text-[#0755E8] flex items-center justify-center shrink-0 shadow-2xs">
+            <Mail size={16} />
+          </div>
+          <div className="text-xs text-slate-600 font-medium leading-snug min-w-0">
+            <span>Prefer direct email? Reach us at </span>
             <a
               href="mailto:support@mockeefy.com"
-              className="font-bold text-[#0755E8] hover:underline"
+              className="font-bold text-[#0755E8] hover:text-[#032C82] hover:underline inline-block whitespace-nowrap"
             >
               support@mockeefy.com
             </a>
-          </span>
+          </div>
         </div>
-        <span className="text-[11px] font-bold px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-slate-500">
-          Response time: &lt; 2 hrs
-        </span>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200/90 rounded-full text-[11px] font-bold text-slate-700 shadow-2xs self-start sm:self-center whitespace-nowrap shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <span>Response: &lt; 2 hrs</span>
+        </div>
       </div>
+
+      {/* ========================================================= */}
+      {/* 6. CAMERA & MICROPHONE QUICK DIAGNOSTIC & SETUP MODAL     */}
+      {/* ========================================================= */}
+      {isCameraModalOpen && typeof document !== "undefined" && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-150 overflow-y-auto overscroll-contain select-none"
+          onClick={closeCameraTipsModal}
+        >
+          <div
+            className="w-full max-w-xl bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(15,23,42,0.3)] border border-slate-300 overflow-hidden flex flex-col my-auto max-h-[92vh] animate-in zoom-in-95 duration-200 relative select-text"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-200 bg-gradient-to-r from-purple-50/70 via-white to-blue-50/50 shrink-0">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-600 to-indigo-700 text-white flex items-center justify-center shadow-[0_4px_12px_rgba(147,51,234,0.28)] border border-purple-500/30 shrink-0">
+                  <Video className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                    <span>Camera &amp; Microphone Tips</span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100/70 border border-purple-200 px-2 py-0.5 rounded-full">
+                      Troubleshooter
+                    </span>
+                  </h3>
+                  <p className="text-xs text-slate-500 font-medium">
+                    Test hardware access and fix browser permissions for mock interviews
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeCameraTipsModal}
+                className="w-8 h-8 rounded-full hover:bg-slate-200/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 border border-transparent hover:border-slate-300"
+                aria-label="Close camera tips modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 sm:p-6 space-y-5 overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+              {/* 1. Interactive Device Test Card */}
+              <div className="bg-gradient-to-br from-slate-50 via-white to-purple-50/30 border border-slate-200/90 rounded-2xl p-4.5 space-y-3.5 shadow-2xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div>
+                    <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                      <Radio className="w-3.5 h-3.5 text-purple-600 animate-pulse" />
+                      <span>Live Hardware Diagnostic</span>
+                    </h4>
+                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                      Verify that your browser can stream video and audio before your session
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={cameraTestState === "success" ? closeCameraTipsModal : handleTestCameraAndMic}
+                    disabled={cameraTestState === "testing"}
+                    className="h-9 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 shadow-xs active:scale-95 transition-all cursor-pointer inline-flex items-center justify-center gap-2 shrink-0 disabled:opacity-60"
+                  >
+                    {cameraTestState === "testing" ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Requesting Access...</span>
+                      </>
+                    ) : cameraTestState === "success" ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Stop Camera Test</span>
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>Test Camera &amp; Mic Now</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {/* Video Preview or Diagnostic Output */}
+                {cameraTestState === "success" && (
+                  <div className="space-y-2 pt-1 animate-in fade-in duration-200">
+                    <div className="relative aspect-video max-h-48 w-full bg-slate-900 rounded-xl overflow-hidden shadow-inner border border-slate-800 flex items-center justify-center">
+                      <video
+                        ref={videoPreviewRef}
+                        autoPlay
+                        playsInline
+                        muted
+                        className="w-full h-full object-cover scale-x-[-1]"
+                      />
+                      <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-emerald-500/90 text-white text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-xs shadow-xs">
+                        <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+                        <span>Camera Active</span>
+                      </div>
+                      <div className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/60 text-white text-[11px] font-bold flex items-center gap-1.5 backdrop-blur-xs">
+                        <Mic className="w-3 h-3 text-emerald-400" />
+                        <span>Mic Connected</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-semibold text-emerald-800">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>Success! Both your webcam and microphone are working and authorized.</span>
+                    </div>
+                  </div>
+                )}
+
+                {cameraTestState === "error" && (
+                  <div className="p-3.5 bg-amber-50 border border-amber-200/90 rounded-xl space-y-1.5 text-xs text-amber-900 animate-in fade-in duration-150">
+                    <div className="flex items-center gap-2 font-bold text-amber-800">
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>Device Access Blocked</span>
+                    </div>
+                    <p className="font-medium text-amber-950 leading-relaxed">
+                      {cameraErrorMessage}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* 2. Step-by-Step Browser Permissions Guide */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5 text-[#0755E8]" />
+                    <span>How to Allow Camera &amp; Mic in Your Browser</span>
+                  </h4>
+                </div>
+
+                {/* Browser Select Tabs */}
+                <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
+                  {[
+                    { id: "chrome", label: "Chrome / Brave" },
+                    { id: "edge", label: "MS Edge" },
+                    { id: "safari", label: "Safari" },
+                    { id: "firefox", label: "Firefox" },
+                  ].map((b) => (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => setActiveBrowserTab(b.id as any)}
+                      className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer text-center ${
+                        activeBrowserTab === b.id
+                          ? "bg-white text-[#0755E8] shadow-xs border border-slate-200/60"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {b.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Instructions Box per Browser */}
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs text-slate-700">
+                  {activeBrowserTab === "chrome" && (
+                    <ol className="space-y-2 list-decimal list-inside font-medium leading-relaxed">
+                      <li>
+                        Look at the <strong className="text-slate-900">address bar</strong> at the top of your browser (next to <code className="bg-slate-200/70 px-1 rounded text-[11px]">localhost</code> or <code className="bg-slate-200/70 px-1 rounded text-[11px]">mockeefy.com</code>).
+                      </li>
+                      <li>
+                        Click the <strong className="text-slate-900">Tune / Padlock icon</strong> (<Lock className="inline w-3 h-3 text-[#0755E8]" />) to open site settings.
+                      </li>
+                      <li>
+                        Toggle <strong className="text-slate-900">Camera</strong> and <strong className="text-slate-900">Microphone</strong> switches to <strong className="text-emerald-700">Allow / On</strong>.
+                      </li>
+                      <li>
+                        Click the <strong className="text-[#0755E8]">Reload Page</strong> button below to apply changes.
+                      </li>
+                    </ol>
+                  )}
+
+                  {activeBrowserTab === "edge" && (
+                    <ol className="space-y-2 list-decimal list-inside font-medium leading-relaxed">
+                      <li>
+                        Click the <strong className="text-slate-900">Lock icon</strong> (<Lock className="inline w-3 h-3 text-[#0755E8]" />) immediately to the left of the URL address bar.
+                      </li>
+                      <li>
+                        In the dropdown panel, find <strong className="text-slate-900">Permissions for this site</strong>.
+                      </li>
+                      <li>
+                        Change both <strong className="text-slate-900">Camera</strong> and <strong className="text-slate-900">Microphone</strong> to <strong className="text-emerald-700">Allow</strong>.
+                      </li>
+                      <li>
+                        Refresh this tab to activate your video stream.
+                      </li>
+                    </ol>
+                  )}
+
+                  {activeBrowserTab === "safari" && (
+                    <ol className="space-y-2 list-decimal list-inside font-medium leading-relaxed">
+                      <li>
+                        In the top macOS menu bar, click <strong className="text-slate-900">Safari</strong> and select <strong className="text-slate-900">Settings for This Website...</strong>
+                      </li>
+                      <li>
+                        Find <strong className="text-slate-900">Camera</strong> and <strong className="text-slate-900">Microphone</strong> and select <strong className="text-emerald-700">Allow</strong>.
+                      </li>
+                      <li>
+                        If prompted with a permission popup on page refresh, click <strong className="text-slate-900">Allow</strong>.
+                      </li>
+                    </ol>
+                  )}
+
+                  {activeBrowserTab === "firefox" && (
+                    <ol className="space-y-2 list-decimal list-inside font-medium leading-relaxed">
+                      <li>
+                        Click the <strong className="text-slate-900">permissions shield / camera icon</strong> next to the address bar.
+                      </li>
+                      <li>
+                        Click the <strong className="text-rose-600">X</strong> icon next to &quot;Blocked Temporarily&quot; or &quot;Blocked&quot;.
+                      </li>
+                      <li>
+                        Reload the page and select &quot;Remember this decision&quot; when the browser prompts you.
+                      </li>
+                    </ol>
+                  )}
+                </div>
+              </div>
+
+              {/* 3. Quick Checklist Box */}
+              <div className="p-3.5 bg-blue-50/60 border border-blue-200/70 rounded-2xl space-y-1.5 text-xs text-slate-700">
+                <p className="font-bold text-[#0755E8] flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Important System Checklist:</span>
+                </p>
+                <ul className="space-y-1 text-slate-600 font-medium pl-4 list-disc">
+                  <li>Close Zoom, Microsoft Teams, Skype, or Discord so they do not hold an exclusive lock on your webcam.</li>
+                  <li>In Windows Settings: go to <em>Privacy &amp; security &rarr; Camera</em> and ensure &quot;Let desktop apps access your camera&quot; is turned On.</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Modal Footer Actions */}
+            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeCameraTipsModal();
+                    setActiveCategory("tech");
+                    setOpenFaq("faq-6");
+                    setTimeout(() => {
+                      const el = document.getElementById("faq-6-container");
+                      if (el) el.scrollIntoView({ behavior: "smooth" });
+                    }, 150);
+                  }}
+                  className="text-xs font-bold text-[#0755E8] hover:text-[#032C82] underline cursor-pointer"
+                >
+                  View FAQ Guide
+                </button>
+                <span className="text-slate-300">•</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeCameraTipsModal();
+                    handleQuickTopic("Technical Issue - Camera or Microphone", "faq-6");
+                  }}
+                  className="text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                >
+                  Message Support
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="h-9 px-3.5 rounded-xl border border-slate-300 hover:border-slate-400 bg-white text-slate-700 text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs hover:bg-slate-50 transition-all cursor-pointer active:scale-95"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Reload Page</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={closeCameraTipsModal}
+                  className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#0755E8] to-[#0A47B8] hover:from-[#0645C7] hover:to-[#083CA3] text-white text-xs font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

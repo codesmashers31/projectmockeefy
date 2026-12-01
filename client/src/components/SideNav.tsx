@@ -477,15 +477,10 @@ export default function SideNav({ isOpen = false, onClose, className = "" }: Sid
               {/* Mobile Header with Logo & Close button */}
               <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 mb-3">
                 <div className="flex items-center gap-2.5">
-                  <MockeefyLogo className="h-8 w-8" variant="brand" />
-                  <div className="flex flex-col justify-center">
-                    <span className="text-[19px] font-sans font-extrabold tracking-tight text-[#0755E8] leading-none mb-0.5">
-                      Mockeefy
-                    </span>
-                    <p className="text-[9px] text-slate-400 tracking-wider font-bold uppercase leading-none">
-                      Expert Terminal
-                    </p>
-                  </div>
+                  <MockeefyLogo className="h-8.5 w-8.5" variant="brand" />
+                  <span className="text-[19px] sm:text-[20px] font-sans font-extrabold tracking-tight text-[#0755E8]">
+                    Mockeefy
+                  </span>
                 </div>
                 <button
                   onClick={onClose}
@@ -725,5 +720,47 @@ export default function SideNav({ isOpen = false, onClose, className = "" }: Sid
         </div>
       </div>
     </>
+  );
+}
+
+export function ExpertSideNavSkeleton() {
+  return (
+    <aside
+      aria-label="Expert Sidebar Loading"
+      className="hidden lg:block w-[240px] shrink-0 sticky top-[76px] self-start rounded-2xl border border-slate-200/80 bg-white p-3.5 space-y-4 shadow-xs font-sans text-left"
+    >
+      <div className="space-y-1.5 pb-2 border-b border-slate-100">
+        <div className="h-4 w-28 rounded bg-slate-200 animate-pulse" />
+        <div className="h-3 w-36 rounded bg-slate-100 animate-pulse" />
+      </div>
+
+      <div className="space-y-1.5">
+        {[1, 2, 3, 4, 5, 6].map((i) => (
+          <div
+            key={i}
+            className={`h-9 w-full rounded-xl border flex items-center px-3 gap-2.5 ${
+              i === 1 ? "bg-slate-100 border-slate-200" : "bg-slate-50/60 border-slate-100"
+            }`}
+          >
+            <div className="w-4 h-4 rounded bg-slate-200 animate-pulse shrink-0" />
+            <div className="h-3.5 w-24 rounded bg-slate-200 animate-pulse" />
+          </div>
+        ))}
+      </div>
+
+      <div className="pt-3 border-t border-slate-100 space-y-2">
+        <div className="h-16 w-full rounded-xl bg-slate-50 border border-slate-100 animate-pulse" />
+      </div>
+
+      <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-full bg-slate-200 animate-pulse shrink-0" />
+          <div className="space-y-1">
+            <div className="h-3 w-20 rounded bg-slate-200 animate-pulse" />
+            <div className="h-2.5 w-24 rounded bg-slate-100 animate-pulse" />
+          </div>
+        </div>
+      </div>
+    </aside>
   );
 }

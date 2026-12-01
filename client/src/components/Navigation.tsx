@@ -450,84 +450,60 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
       <nav
         ref={menuRef}
         aria-label="Main Navigation"
-        className="bg-white border-b border-slate-200/80 sticky top-0 z-50 w-full h-16 shadow-[0_1px_2px_rgba(0,0,0,0.02)] font-sans"
+        className="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 w-full h-16 shadow-[0_1px_3px_rgba(15,23,42,0.05)] font-sans"
       >
         <div className="max-w-7xl px-4 sm:px-6 lg:px-8 mx-auto h-full flex items-center justify-between gap-3 sm:gap-4 lg:gap-0">
           {/* ========================================================= */}
           {/* LEFT: Mockeefy Logo aligned with the 250px Side Nav       */}
           {/* ========================================================= */}
           <div className="flex items-center justify-start lg:justify-center lg:w-[250px] shrink-0 h-full">
-            {showSkeletons ? (
-              <div className="flex items-center gap-2.5">
-                <div className="h-8.5 w-8.5 sm:h-9 sm:w-9 rounded-xl bg-slate-100 border border-slate-200/50 shimmer-shining shrink-0" />
-                <div className="h-5 sm:h-6 w-24 rounded-lg bg-slate-100 border border-slate-200/50 shimmer-shining" />
-              </div>
-            ) : (
-              <Link
-                to="/"
-                className="flex items-center gap-2.5 group active:scale-95 transition-transform"
-                onClick={closeAllDropdowns}
-              >
-                <MockeefyLogo className="h-8.5 w-8.5 sm:h-9 sm:w-9" variant="brand" />
-                <span className="text-[19px] sm:text-[20px] font-sans font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
-                  Mockeefy
-                </span>
-              </Link>
-            )}
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 group active:scale-95 transition-transform"
+              onClick={closeAllDropdowns}
+            >
+              <MockeefyLogo className="h-8.5 w-8.5 sm:h-9 sm:w-9" variant="brand" />
+              <span className="text-[19px] sm:text-[20px] font-sans font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
+                Mockeefy
+              </span>
+            </Link>
           </div>
 
           {/* ========================================================================= */}
           {/* CENTER EXPERTS ZONE: Nav Links start where the center experts section starts */}
           {/* ========================================================================= */}
-          {showSkeletons ? (
-            <div className="hidden lg:flex items-center justify-start gap-6 lg:gap-7 flex-1 h-full pl-3 lg:pl-7 xl:pl-8 pr-4">
-              <div className="h-4 w-20 rounded-md bg-slate-100 shimmer-shining" />
-              <div className="h-4 w-32 rounded-md bg-slate-100 shimmer-shining" />
-              <div className="h-4 w-28 rounded-md bg-slate-100 shimmer-shining" />
-            </div>
-          ) : (
-            <div className="hidden lg:flex items-center justify-start gap-6 lg:gap-7 flex-1 h-full pl-3 lg:pl-7 xl:pl-8 pr-4">
-              {navItems.map((item) => {
-                const active = isLinkActive(item.href);
-                return (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className={`relative h-full flex items-center text-[14px] lg:text-[14.5px] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#0755E8] ${
-                      active
-                        ? "text-[#0755E8] font-bold"
-                        : "text-slate-600 hover:text-[#0755E8] font-medium"
-                    }`}
-                    onClick={closeAllDropdowns}
-                  >
-                    <span>{item.name}</span>
-                    {item.href === "/wallet" && walletBalance !== null && walletBalance > 0 && (
-                      <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                        ₹{walletBalance}
-                      </span>
-                    )}
-                    {active && (
-                      <span className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#0755E8] rounded-t-full" />
-                    )}
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          <div className="hidden lg:flex items-center justify-start gap-6 lg:gap-7 flex-1 h-full pl-3 lg:pl-7 xl:pl-8 pr-4">
+            {navItems.map((item) => {
+              const active = isLinkActive(item.href);
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`relative h-full flex items-center text-[14px] lg:text-[14.5px] transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:text-[#0755E8] ${
+                    active
+                      ? "text-[#0755E8] font-bold"
+                      : "text-slate-600 hover:text-[#0755E8] font-medium"
+                  }`}
+                  onClick={closeAllDropdowns}
+                >
+                  <span>{item.name}</span>
+                  {item.href === "/wallet" && walletBalance !== null && walletBalance > 0 && (
+                    <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                      ₹{walletBalance}
+                    </span>
+                  )}
+                  {active && (
+                    <span className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#0755E8] rounded-t-full" />
+                  )}
+                </Link>
+              );
+            })}
+          </div>
 
           {/* ========================================================= */}
           {/* RIGHT GROUP: Small Search Bar + Notifications + Profile   */}
           {/* ========================================================= */}
-          {showSkeletons ? (
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <div className="hidden lg:flex items-center">
-                <div className="h-8 w-36 sm:w-40 md:w-44 lg:w-48 rounded-full bg-slate-100 shimmer-shining" />
-              </div>
-              <div className="w-8.5 h-8.5 rounded-full bg-slate-100 shimmer-shining shrink-0" />
-              <div className="w-8.5 h-8.5 rounded-full bg-slate-100 shimmer-shining shrink-0" />
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Small Compact Search Bar */}
             <div className="hidden lg:flex items-center">
               <form onSubmit={handleSearchSubmit} className="relative w-44 lg:w-60 focus-within:w-64 transition-all duration-200">
@@ -628,39 +604,40 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
 
                   {/* Notifications Popover */}
                   {isNotificationOpen && (
-                    <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[68px] sm:top-full sm:right-0 sm:-translate-x-3 sm:mt-2.5 w-auto sm:w-[380px] max-w-sm mx-auto sm:max-w-none bg-white border border-slate-200/90 rounded-2xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex justify-between items-center">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">
+                    <div className="fixed inset-x-2.5 sm:inset-x-auto sm:absolute top-[64px] sm:top-full sm:right-0 sm:-translate-x-3 sm:mt-2.5 w-auto sm:w-[390px] max-w-md mx-auto sm:max-w-none bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.28)] z-[9999] overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+                      <div className="px-3.5 py-3 sm:px-4 border-b border-slate-100 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] flex justify-between items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                          <h3 className="font-extrabold text-slate-900 text-xs sm:text-sm tracking-tight truncate">
                             Notifications
                           </h3>
                           {unreadCount > 0 && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF2FF] text-[#0755E8]">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF2FF] text-[#0755E8] border border-blue-200/70 whitespace-nowrap shrink-0">
                               {unreadCount} new
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                           {unreadCount > 0 && (
                             <button
                               onClick={markAllRead}
-                              className="text-[11px] text-[#0755E8] hover:text-[#0645C7] font-semibold cursor-pointer hover:underline flex items-center gap-1 active:scale-95 transition-transform"
+                              className="text-[11px] text-[#0755E8] hover:text-[#0645C7] bg-white hover:bg-blue-50 px-2 py-1 rounded-lg border border-blue-200/70 font-bold cursor-pointer flex items-center gap-1 active:scale-95 transition-all whitespace-nowrap"
                             >
-                              <CheckCheck size={13} />
-                              <span>Mark all read</span>
+                              <CheckCheck size={12} />
+                              <span className="sm:hidden">Mark read</span>
+                              <span className="hidden sm:inline">Mark all read</span>
                             </button>
                           )}
                           <button
                             onClick={() => setIsNotificationOpen(false)}
-                            className="sm:hidden p-1 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-200/50 cursor-pointer"
+                            className="sm:hidden w-7 h-7 flex items-center justify-center text-slate-500 hover:text-slate-800 bg-white border border-slate-200/90 rounded-lg cursor-pointer shadow-2xs"
                             aria-label="Close notifications"
                           >
-                            <X size={15} />
+                            <X size={14} className="stroke-[2.5]" />
                           </button>
                         </div>
                       </div>
 
-                      <div className="max-h-[min(65vh,380px)] overflow-y-auto divide-y divide-slate-100 overscroll-contain">
+                      <div className="max-h-[min(65vh,390px)] overflow-y-auto divide-y divide-slate-100 overscroll-contain thin-scrollbar">
                         {notifications.length === 0 ? (
                           <div className="p-8 text-center">
                             <div className="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center mx-auto mb-2 text-slate-300">
@@ -677,8 +654,8 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
                           notifications.map((notification) => (
                             <div
                               key={notification._id}
-                              className={`px-4 py-3 hover:bg-slate-50/90 active:bg-slate-100/80 cursor-pointer transition-colors flex items-start gap-3 relative group ${
-                                !notification.isRead ? "bg-[#F5F8FF]/80" : ""
+                              className={`px-3.5 py-2.5 sm:px-4 sm:py-3 hover:bg-slate-50/90 active:bg-slate-100/80 cursor-pointer transition-colors flex items-start gap-2.5 sm:gap-3 relative group ${
+                                !notification.isRead ? "bg-[#F5F8FF]/85" : ""
                               }`}
                               onClick={() => handleNotificationClick(notification)}
                             >
@@ -686,9 +663,9 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
                                 {getNotificationIcon(notification.type, notification.title)}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-start justify-between gap-2">
                                   <p
-                                    className={`text-xs truncate ${
+                                    className={`text-[12px] sm:text-xs leading-snug line-clamp-1 ${
                                       !notification.isRead
                                         ? "font-bold text-slate-900"
                                         : "font-medium text-slate-700"
@@ -696,42 +673,31 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
                                   >
                                     {notification.title}
                                   </p>
-                                  {notification.createdAt && (
-                                    <span className="text-[10px] text-slate-400 shrink-0 font-normal">
-                                      {formatRelativeTime(notification.createdAt)}
-                                    </span>
-                                  )}
+                                  <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+                                    {notification.createdAt && (
+                                      <span className="text-[10px] text-slate-400 font-semibold whitespace-nowrap">
+                                        {formatRelativeTime(notification.createdAt)}
+                                      </span>
+                                    )}
+                                    {!notification.isRead && (
+                                      <span className="w-2 h-2 rounded-full bg-[#0755E8] ring-2 ring-[#0755E8]/15 shrink-0" />
+                                    )}
+                                  </div>
                                 </div>
                                 <p className="text-slate-500 text-[11px] mt-0.5 line-clamp-2 leading-relaxed">
                                   {notification.message}
                                 </p>
                               </div>
-                              {!notification.isRead && (
-                                <div className="flex items-center gap-1.5 shrink-0 mt-1 self-start">
-                                  <button
-                                    type="button"
-                                    title="Mark as read"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      markAsRead(notification._id);
-                                    }}
-                                    className="p-1 rounded-full text-slate-400 hover:text-[#0755E8] hover:bg-blue-50 transition-colors cursor-pointer"
-                                  >
-                                    <CheckCheck size={13} />
-                                  </button>
-                                  <span className="w-2 h-2 rounded-full bg-[#0755E8] ring-4 ring-[#0755E8]/10" />
-                                </div>
-                              )}
                             </div>
                           ))
                         )}
                       </div>
 
-                      <div className="p-2 border-t border-slate-100 bg-slate-50/50">
+                      <div className="p-2 border-t border-slate-100 bg-slate-50/70">
                         <Link
                           to="/notifications"
                           onClick={closeAllDropdowns}
-                          className="w-full py-1.5 px-3 text-center text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] hover:bg-[#EAF2FF]/60 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                          className="w-full py-2 px-3 text-center text-xs font-bold text-[#0755E8] hover:text-[#0645C7] bg-white hover:bg-[#EAF2FF]/70 border border-blue-200/70 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer shadow-2xs"
                         >
                           <span>See all notifications</span>
                           <ChevronRight size={13} />
@@ -953,145 +919,167 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
               </button>
             </div>
           </div>
-        )}
-      </div>
+        </div>
 
         {/* ========================================================= */}
         {/* MOBILE DRAWER (For screen < lg)                            */}
         {/* ========================================================= */}
         {isMenuOpen && (
-          <div className="lg:hidden absolute top-16 left-0 w-full bg-white border-b border-slate-200 shadow-xl z-50 animate-in slide-in-from-top-2 duration-200">
-            <div className="p-4 space-y-3">
-              {/* Mobile Search Input */}
-              <form onSubmit={handleSearchSubmit} className="relative w-full">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder={searchPlaceholder}
-                  className="w-full h-10 pl-4 pr-16 text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8]"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={handleClearSearch}
-                    className="absolute right-10 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
-                    title="Clear search"
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  aria-label="Search"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-[#0755E8] text-white flex items-center justify-center cursor-pointer shadow-xs"
-                >
-                  <Search size={14} />
-                </button>
-              </form>
-
-              {/* Mobile Nav Links */}
-              <div className="space-y-1 pt-1">
-                {navItems.map((item) => {
-                  const active = isLinkActive(item.href);
-                  return (
-                    <Link
-                      key={item.name}
-                      to={item.href}
-                      className={`flex items-center px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-                        active
-                          ? "bg-[#EAF2FF] text-[#0755E8]"
-                          : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-                      }`}
-                      onClick={closeAllDropdowns}
-                    >
-                      <span>{item.name}</span>
-                      {item.href === "/wallet" && walletBalance !== null && walletBalance > 0 && (
-                        <span className="ml-auto px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                          ₹{walletBalance}
-                        </span>
-                      )}
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Extra Items */}
-              <div className="border-t border-slate-100 pt-2 space-y-1">
-                <p className="px-3.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                  Quick Access
+          <div className="lg:hidden absolute top-16 left-0 w-full bg-white rounded-b-3xl border-b border-slate-200/90 shadow-[0_24px_48px_-12px_rgba(15,23,42,0.18)] z-50 max-h-[calc(100dvh-76px)] overflow-y-auto thin-scrollbar animate-in slide-in-from-top-2 duration-200">
+            <div className="px-3.5 py-3.5 sm:p-4 space-y-3">
+              {/* Quick Explore Grid (2x2) */}
+              <div className="space-y-1.5">
+                <p className="px-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                  {isExpert ? "Workspace" : "Explore"}
                 </p>
-                {moreItems.map((item) => (
-                  <Link
-                    key={item.name}
-                    to={item.href}
-                    className="flex items-center gap-3 px-3.5 py-2 text-xs font-medium text-slate-600 hover:text-[#0755E8] hover:bg-slate-50 rounded-xl transition-colors"
-                    onClick={closeAllDropdowns}
-                  >
-                    <span className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-100 text-slate-400 flex items-center justify-center shrink-0">
-                      {item.icon}
-                    </span>
-                    <span className="font-semibold text-slate-700">{item.name}</span>
-                  </Link>
-                ))}
+                <div className="grid grid-cols-2 gap-2">
+                  {(isExpert
+                    ? [
+                        { name: "Dashboard", href: "/dashboard", icon: Compass, color: "text-[#0755E8] bg-blue-50 border-blue-100" },
+                        { name: "Sessions", href: "/dashboard/sessions", icon: Calendar, color: "text-emerald-600 bg-emerald-50 border-emerald-100" },
+                        { name: "Availability", href: "/dashboard/availability", icon: Clock, color: "text-violet-600 bg-violet-50 border-violet-100" },
+                        { name: "Payouts", href: "/dashboard/withdraw", icon: Wallet, color: "text-amber-600 bg-amber-50 border-amber-100" },
+                      ]
+                    : [
+                        { name: "Find Experts", href: "/mentors", icon: Compass, color: "text-[#0755E8] bg-blue-50 border-blue-100" },
+                        { name: "Saved Experts", href: "/saved-experts", icon: Bookmark, color: "text-indigo-600 bg-indigo-50 border-indigo-100" },
+                        { name: "My Sessions", href: "/my-sessions", icon: Calendar, color: "text-emerald-600 bg-emerald-50 border-emerald-100" },
+                        { name: "Certificates", href: "/certificates", icon: Award, color: "text-amber-600 bg-amber-50 border-amber-100" },
+                      ]
+                  ).map((item) => {
+                    const active = isLinkActive(item.href);
+                    const IconComp = item.icon;
+                    return (
+                      <Link
+                        key={item.name}
+                        to={item.href}
+                        onClick={closeAllDropdowns}
+                        className={`flex items-center gap-2 px-2.5 py-2.5 rounded-xl border transition-all active:scale-[0.98] min-w-0 ${
+                          active
+                            ? "bg-[#EAF2FF]/80 border-[#93B8FF] text-[#0755E8] shadow-2xs"
+                            : "bg-slate-50/70 hover:bg-white border-slate-200/80 text-slate-800 hover:border-slate-300"
+                        }`}
+                      >
+                        <span className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${item.color}`}>
+                          <IconComp size={14} />
+                        </span>
+                        <span className="text-[11.5px] sm:text-xs font-bold leading-tight whitespace-nowrap truncate">{item.name}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Auth Controls in Mobile */}
-              <div className="border-t border-slate-100 pt-3">
-                {user ? (
-                  <div className="space-y-2">
+              {/* Account & Support Grouped List */}
+              <div className="space-y-1.5">
+                <p className="px-1 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                  Account & Support
+                </p>
+                <div className="bg-slate-50/60 border border-slate-200/80 rounded-2xl divide-y divide-slate-200/70 overflow-hidden">
+                  {(isExpert
+                    ? [
+                        { name: "Expert Profile", href: "/dashboard/profile", icon: User },
+                        { name: "Expert Settings", href: "/dashboard/settings", icon: Sparkles },
+                        { name: "Help & Support", href: "/dashboard/help", icon: HelpCircle },
+                      ]
+                    : [
+                        { name: "Candidate Wallet", href: "/wallet", icon: Wallet, badge: walletBalance !== null ? `₹${walletBalance}` : null },
+                        { name: "Subscription Plans", href: "/plans", icon: CreditCard, badge: user?.isPremium ? "Active" : "Free" },
+                        { name: "Profile & Settings", href: "/profile", icon: User },
+                        { name: "Help & Support", href: "/help", icon: HelpCircle },
+                      ]
+                  ).map((item: any) => {
+                    const active = isLinkActive(item.href);
+                    const IconComp = item.icon;
+                    return (
+                      <Link
+                        key={item.name}
+                        to={item.href}
+                        onClick={closeAllDropdowns}
+                        className={`flex items-center justify-between px-3 py-2.5 transition-colors ${
+                          active
+                            ? "bg-[#EAF2FF]/70 text-[#0755E8]"
+                            : "text-slate-700 hover:bg-white"
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                            active ? "bg-white text-[#0755E8] shadow-2xs" : "bg-white border border-slate-200/80 text-slate-500"
+                          }`}>
+                            <IconComp size={14} />
+                          </span>
+                          <span className="text-[12.5px] sm:text-[13px] font-semibold truncate">{item.name}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {item.badge && (
+                            <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-bold border ${
+                              item.href === "/wallet"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                                : "bg-white text-slate-600 border-slate-200"
+                            }`}>
+                              {item.badge}
+                            </span>
+                          )}
+                          <ChevronRight size={14} className="text-slate-400" />
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Auth Controls / Plan Highlight in Mobile */}
+              {user ? (
+                <div className="space-y-2 pt-0.5">
+                  {!isExpert && (
                     <Link
                       to="/plans"
-                      className="flex items-center justify-between px-3.5 py-2.5 bg-blue-50/70 border border-blue-100 text-xs font-semibold text-[#0755E8] rounded-xl"
                       onClick={closeAllDropdowns}
+                      className="flex items-center justify-between gap-2 px-3 py-2.5 bg-gradient-to-r from-[#EAF2FF] to-blue-50/70 border border-[#93B8FF]/80 text-xs font-bold text-[#0755E8] rounded-xl shadow-2xs active:scale-[0.99] transition-all"
                     >
-                      <div className="flex items-center gap-2">
-                        <Crown size={14} className="fill-current text-[#0755E8]" />
-                        <span>{user.isPremium ? `${user.premiumPlan === 'ultimate-419' ? 'Ultimate' : 'Pro'} Member` : 'Upgrade Plan'}</span>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="w-6 h-6 rounded-lg bg-white border border-blue-200/70 flex items-center justify-center shrink-0 shadow-2xs">
+                          <Crown size={13} className="fill-current text-[#0755E8]" />
+                        </span>
+                        <span className="truncate">{user.isPremium ? `${user.premiumPlan === 'ultimate-419' ? 'Ultimate' : 'Pro'} Member` : 'Upgrade to Pro'}</span>
                       </div>
-                      <span className="text-[10px] bg-white px-2 py-0.5 rounded-full font-bold border border-blue-200">
-                        {user.isPremium ? `${user.freeInterviewsCount || 0} mocks left` : 'View'}
+                      <span className="shrink-0 whitespace-nowrap text-[10.5px] bg-[#0755E8] text-white px-2.5 py-1 rounded-full font-bold shadow-2xs">
+                        {user.isPremium ? `${user.freeInterviewsCount || 0} left` : 'View Plans'}
                       </span>
                     </Link>
-                    <Link
-                      to={isExpert ? "/dashboard/profile" : "/profile"}
-                      className="flex items-center gap-3 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 rounded-xl"
-                      onClick={closeAllDropdowns}
-                    >
-                      <User size={16} className="text-slate-400" />
-                      <span>{isExpert ? "Expert Profile" : "Profile & Settings"}</span>
-                    </Link>
-                    <button
-                      onClick={() => {
-                        closeAllDropdowns();
-                        logout();
-                        navigate("/signin", { replace: true });
-                      }}
-                      className="flex w-full items-center gap-3 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl"
-                    >
-                      <LogOut size={16} />
-                      <span>Sign out</span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <Link
-                      to="/signin"
-                      onClick={closeAllDropdowns}
-                      className="h-10 border border-[#0755E8] text-[#0755E8] rounded-xl text-xs font-semibold flex items-center justify-center hover:bg-[#EAF2FF]"
-                    >
-                      Log in
-                    </Link>
-                    <Link
-                      to="/signup"
-                      onClick={closeAllDropdowns}
-                      className="h-10 bg-[#0755E8] text-white rounded-xl text-xs font-semibold flex items-center justify-center hover:bg-[#0645C7]"
-                    >
-                      Register
-                    </Link>
-                  </div>
-                )}
-              </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAllDropdowns();
+                      logout();
+                      navigate("/signin", { replace: true });
+                    }}
+                    className="flex w-full items-center justify-center gap-2 h-10 bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/70 text-xs font-bold text-rose-600 rounded-xl transition-colors cursor-pointer active:scale-[0.99]"
+                  >
+                    <LogOut size={15} />
+                    <span>Sign out</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <Link
+                    to="/signin"
+                    onClick={closeAllDropdowns}
+                    className="h-10 border border-[#0755E8] text-[#0755E8] rounded-xl text-xs font-bold flex items-center justify-center hover:bg-[#EAF2FF] transition-colors"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={closeAllDropdowns}
+                    className="h-10 bg-[#0755E8] text-white rounded-xl text-xs font-bold flex items-center justify-center hover:bg-[#0645C7] shadow-sm shadow-blue-500/20 transition-colors"
+                  >
+                    Register
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1100,7 +1088,7 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
       {/* Backdrop overlay for mobile menu */}
       {isMenuOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/20 backdrop-blur-xs z-40 md:hidden animate-in fade-in duration-200"
+          className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-200"
           onClick={() => setIsMenuOpen(false)}
         />
       )}

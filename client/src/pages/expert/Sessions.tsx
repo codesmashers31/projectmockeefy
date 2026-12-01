@@ -213,6 +213,14 @@ export default function Sessions() {
     const [loading, setLoading] = useState(false);
 
     const [loadingSessions, setLoadingSessions] = useState(true);
+    const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setInitialMountLoading(false);
+        }, 800);
+        return () => clearTimeout(timer);
+    }, []);
 
     const [currentTime, setCurrentTime] = useState(new Date());
 
@@ -1962,7 +1970,7 @@ export default function Sessions() {
 
 
 
-    if (isAuthLoading || (loadingSessions && allSessions.length === 0)) {
+    if (isAuthLoading || loadingSessions || initialMountLoading) {
 
         return <ExpertPageSkeleton variant="calendar" />;
 
@@ -1974,31 +1982,22 @@ export default function Sessions() {
 
     return (
 
-        <div className="sidebar-main-card relative w-full rounded-2xl border border-blue-200/80 bg-gradient-to-b from-[#DCEBFF] via-[#F4F8FF] to-white p-3.5 sm:p-5 md:p-6 shadow-[0_8px_32px_-12px_rgba(7,85,232,0.08)] overflow-hidden font-sans text-left space-y-4 animate-in fade-in duration-200">
-            {/* Decorative ambient blue lighting - Vivid & clearly visible */}
-            <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-blue-400/35 via-indigo-300/25 to-transparent blur-3xl pointer-events-none" />
-            <div className="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-gradient-to-br from-sky-400/25 via-blue-200/20 to-transparent blur-2xl pointer-events-none" />
-            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-blue-200/30 via-blue-100/10 to-transparent pointer-events-none" />
+        <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
 
-
-
-            <div className="relative z-10 space-y-4">
-
-                {/* ======================================================== */}
-
-                {/* --- 1. PAGE HEADER --- */}
-
-                {/* ======================================================== */}
-
-                <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2.5 border-b border-slate-200/70">
-                    <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200/80 flex items-center justify-center text-[#0755E8] shadow-2xs shrink-0">
-                            <CalendarDays className="w-4 h-4 stroke-[2.2]" />
+            {/* ======================================================== */}
+            {/* --- 1. EXECUTIVE PAGE HEADER CARD --- */}
+            {/* ======================================================== */}
+            <div className="bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden">
+                <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
+                <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-[#0755E8]/10 text-[#0755E8] flex items-center justify-center border border-[#0755E8]/20 shadow-2xs shrink-0">
+                            <CalendarDays className="w-5 h-5 stroke-[2.2]" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Interview Sessions</h1>
-                                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider bg-blue-50 text-[#0755E8] border border-blue-200/80">
+                                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Interview Sessions</h1>
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#0755E8]/10 text-[#0755E8] border border-[#0755E8]/20 shadow-2xs">
                                     Sessions
                                 </span>
                             </div>
@@ -2008,1249 +2007,747 @@ export default function Sessions() {
                         </div>
                     </div>
 
-
-
                     <div className="flex items-center gap-2.5 flex-wrap">
-
                         {liveSessionsCount > 0 && (
-
-                            <span className="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 flex items-center gap-2 shadow-2xs animate-pulse">
-
-                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-
+                            <span className="px-3.5 py-2 rounded-xl text-xs font-black bg-emerald-50 text-emerald-700 border border-emerald-300 flex items-center gap-2 shadow-2xs animate-pulse">
+                                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
                                 <span>{liveSessionsCount} Live Now</span>
-
                             </span>
-
                         )}
 
-
-
                         <button
-
                             onClick={() => navigate('/dashboard/availability')}
-
-                            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 transition-colors shadow-2xs text-xs font-semibold flex items-center gap-2 cursor-pointer"
-
+                            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0755E8] hover:border-[#0755E8]/40 transition-all shadow-2xs text-xs font-bold flex items-center gap-2 cursor-pointer active:scale-95"
                         >
-
                             <CalendarDays className="w-4 h-4 text-slate-500" />
-
                             <span>Set Availability</span>
-
                         </button>
-
-
 
                         <button
-
                             onClick={() => fetchSessions(true)}
-
                             disabled={loadingSessions}
-
-                            className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-blue-600 transition-colors shadow-2xs text-xs font-semibold flex items-center gap-2 cursor-pointer"
-
+                            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0755E8] hover:border-[#0755E8]/40 transition-all shadow-2xs text-xs font-bold flex items-center gap-2 cursor-pointer active:scale-95 disabled:opacity-50"
                             title="Sync with server"
-
                         >
-
                             <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loadingSessions ? 'animate-spin' : ''}`} />
-
                             <span>Sync</span>
-
                         </button>
+                    </div>
+                </header>
+            </div>
 
+            {/* Action Required: Google Meet Link Missing Alert Banner */}
+            {upcomingMissingMeetSessions.length > 0 && (
+                <div className="relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/60 border border-amber-400/90 rounded-2xl p-4 sm:p-5 shadow-[0_2px_8px_-2px_rgba(245,158,11,0.12)] animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
+
+                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                            <div className="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/30">
+                                <Video className="w-5 h-5 stroke-[2.2]" />
+                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white animate-ping" />
+                                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white flex items-center justify-center text-[8px] font-black text-white">!</span>
+                            </div>
+                            <div className="space-y-0.5 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <h3 className="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-1.5">
+                                        <span>Action Required: Google Meet Link Missing</span>
+                                        <span className="px-2 py-0.5 rounded-full bg-amber-200/80 border border-amber-300 text-amber-900 text-[10px] font-black uppercase tracking-wider">
+                                            {upcomingMissingMeetSessions.length} {upcomingMissingMeetSessions.length === 1 ? "Session" : "Sessions"}
+                                        </span>
+                                    </h3>
+                                </div>
+                                <p className="text-xs sm:text-[13px] text-amber-900/85 leading-snug">
+                                    You have {upcomingMissingMeetSessions.length === 1 ? "an upcoming interview booking" : `${upcomingMissingMeetSessions.length} upcoming interview bookings`} with no Google Meet link attached. Candidates cannot join until you attach a valid Google Meet link!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0 self-start md:self-center">
+                            <button
+                                onClick={() => openMeetModal(upcomingMissingMeetSessions[0])}
+                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-amber-600/30 cursor-pointer whitespace-nowrap active:scale-95"
+                            >
+                                <Video className="w-3.5 h-3.5" />
+                                <span>+ Add Meet Link Now</span>
+                            </button>
+
+                            <button
+                                onClick={() => navigate('/dashboard/availability')}
+                                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-amber-100/50 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
+                                title="Configure default link so future bookings automatically inherit it"
+                            >
+                                <span>Set Default Link</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ======================================================== */}
+            {/* --- 2. 4 BALANCED MODERN KPI CARDS (Full Width) --- */}
+            {/* ======================================================== */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full">
+                {/* Card 1: Upcoming Sessions */}
+                <div
+                    onClick={() => { setStatusFilter('upcoming'); setDateQuickFilter('all'); setCustomDateFilter(''); }}
+                    className={`relative overflow-hidden p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer select-none group active:scale-[0.99] ${
+                        statusFilter === 'upcoming'
+                            ? 'bg-blue-50/25 border-[#0755E8] shadow-md ring-2 ring-[#0755E8]/15'
+                            : 'bg-white border-slate-300 hover:border-slate-400 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_20px_-4px_rgba(15,23,42,0.12)]'
+                    }`}
+                >
+                    <div className="flex items-center justify-between mb-2 relative z-10">
+                        <div className="w-8 h-8 rounded-xl bg-[#0755E8] text-white flex items-center justify-center shadow-xs">
+                            <CalendarCheck className="w-4 h-4 stroke-[2.2]" />
+                        </div>
+                        <div className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200/80 flex items-center justify-center text-[#0755E8] group-hover:translate-x-0.5 transition-transform">
+                            <ChevronRight className="w-3 h-3 stroke-[2.5]" />
+                        </div>
                     </div>
 
-                </header>
+                    <div className="relative z-10 space-y-0.5">
+                        <span className="text-[11px] font-extrabold text-blue-700 uppercase tracking-wider block">Upcoming</span>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{upcomingSessionsCount}</span>
+                            <span className="text-xs text-slate-500 font-medium">Interviews</span>
+                        </div>
+                    </div>
 
-                {/* Action Required: Google Meet Link Missing Alert Banner */}
-                {upcomingMissingMeetSessions.length > 0 && (
-                    <div className="relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/60 border-2 border-amber-400/90 rounded-2xl p-4 sm:p-5 shadow-xs animate-in fade-in slide-in-from-top-2 duration-300">
-                        <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
+                    {/* Floating Undulating Wave */}
+                    <CardFloatingWave colorClass="text-blue-500/70" />
+                </div>
 
-                        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                                <div className="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/30">
-                                    <Video className="w-5 h-5 stroke-[2.2]" />
-                                    <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white animate-ping" />
-                                    <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white flex items-center justify-center text-[8px] font-black text-white">!</span>
-                                </div>
-                                <div className="space-y-0.5 min-w-0">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-1.5">
-                                            <span>Action Required: Google Meet Link Missing</span>
-                                            <span className="px-2 py-0.5 rounded-full bg-amber-200/80 border border-amber-300 text-amber-900 text-[10px] font-black uppercase tracking-wider">
-                                                {upcomingMissingMeetSessions.length} {upcomingMissingMeetSessions.length === 1 ? "Session" : "Sessions"}
+                {/* Card 2: Today's Agenda */}
+                <div
+                    onClick={() => { setDateQuickFilter('today'); setCustomDateFilter(''); }}
+                    className={`relative overflow-hidden p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer select-none group active:scale-[0.99] ${
+                        dateQuickFilter === 'today'
+                            ? 'bg-emerald-50/25 border-emerald-500 shadow-md ring-2 ring-emerald-500/15'
+                            : 'bg-white border-slate-300 hover:border-slate-400 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_20px_-4px_rgba(15,23,42,0.12)]'
+                    }`}
+                >
+                    <div className="flex items-center justify-between mb-2 relative z-10">
+                        <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-xs">
+                            <Clock className="w-4 h-4 stroke-[2.2]" />
+                        </div>
+                        <div className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600 group-hover:translate-x-0.5 transition-transform">
+                            <ChevronRight className="w-3 h-3 stroke-[2.5]" />
+                        </div>
+                    </div>
+
+                    <div className="relative z-10 space-y-0.5">
+                        <span className="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider block">Today's Agenda</span>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{todaySessionsCount}</span>
+                            <span className="text-xs text-slate-500 font-medium">Scheduled today</span>
+                        </div>
+                    </div>
+
+                    {/* Floating Undulating Wave */}
+                    <CardFloatingWave colorClass="text-emerald-500/70" />
+                </div>
+
+                {/* Card 3: Completed Sessions */}
+                <div
+                    onClick={() => { setStatusFilter('completed'); setDateQuickFilter('all'); setCustomDateFilter(''); }}
+                    className={`relative overflow-hidden p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer select-none group active:scale-[0.99] ${
+                        statusFilter === 'completed'
+                            ? 'bg-purple-50/25 border-purple-500 shadow-md ring-2 ring-purple-500/15'
+                            : 'bg-white border-slate-300 hover:border-slate-400 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_20px_-4px_rgba(15,23,42,0.12)]'
+                    }`}
+                >
+                    <div className="flex items-center justify-between mb-2 relative z-10">
+                        <div className="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-xs">
+                            <CheckCircle2 className="w-4 h-4 stroke-[2.2]" />
+                        </div>
+                        <div className="w-5 h-5 rounded-full bg-purple-50 border border-purple-200/80 flex items-center justify-center text-purple-600 group-hover:translate-x-0.5 transition-transform">
+                            <ChevronRight className="w-3 h-3 stroke-[2.5]" />
+                        </div>
+                    </div>
+
+                    <div className="relative z-10 space-y-0.5">
+                        <span className="text-[11px] font-extrabold text-purple-700 uppercase tracking-wider block">Completed</span>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{completedSessionsCount}</span>
+                            <span className="text-xs text-slate-500 font-medium">Total interviews</span>
+                        </div>
+                    </div>
+
+                    {/* Floating Undulating Wave */}
+                    <CardFloatingWave colorClass="text-purple-500/70" />
+                </div>
+
+                {/* Card 4: All Sessions */}
+                <div
+                    onClick={() => { setStatusFilter('all'); setDateQuickFilter('all'); setCustomDateFilter(''); }}
+                    className={`relative overflow-hidden p-4 sm:p-5 rounded-2xl border transition-all duration-200 cursor-pointer select-none group active:scale-[0.99] ${
+                        statusFilter === 'all' && dateQuickFilter === 'all'
+                            ? 'bg-amber-50/25 border-amber-500 shadow-md ring-2 ring-amber-500/15'
+                            : 'bg-white border-slate-300 hover:border-slate-400 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_20px_-4px_rgba(15,23,42,0.12)]'
+                    }`}
+                >
+                    <div className="flex items-center justify-between mb-2 relative z-10">
+                        <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
+                            <Award className="w-4 h-4 stroke-[2.2]" />
+                        </div>
+                        <div className="w-5 h-5 rounded-full bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600 group-hover:translate-x-0.5 transition-transform">
+                            <ChevronRight className="w-3 h-3 stroke-[2.5]" />
+                        </div>
+                    </div>
+
+                    <div className="relative z-10 space-y-0.5">
+                        <span className="text-[11px] font-extrabold text-amber-800 uppercase tracking-wider block">All Sessions</span>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{allSessions.length}</span>
+                            <span className="text-xs text-slate-500 font-medium">Total bookings</span>
+                        </div>
+                    </div>
+
+                    {/* Floating Undulating Wave */}
+                    <CardFloatingWave colorClass="text-amber-500/70" />
+                </div>
+            </div>
+
+            {/* ======================================================== */}
+            {/* --- 3. FILTER & SEARCH TOOLBAR --- */}
+            {/* ======================================================== */}
+            <div className="bg-white border border-slate-300 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden">
+                {/* Top Row: Status Tabs & Search */}
+                <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                    {/* Status Pills */}
+                    <div className="flex items-center gap-1.5 overflow-x-auto thin-scrollbar pb-1 md:pb-0">
+                        {[
+                            { id: 'upcoming', label: 'Upcoming', count: upcomingSessionsCount },
+                            { id: 'all', label: 'All Sessions', count: allSessions.length },
+                            { id: 'completed', label: 'Completed', count: completedSessionsCount },
+                            { id: 'cancelled', label: 'Cancelled', count: allSessions.filter(s => s.status?.toLowerCase() === 'cancelled').length }
+                        ].map(tab => {
+                            const active = statusFilter === tab.id;
+                            return (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => setStatusFilter(tab.id as StatusFilterType)}
+                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer active:scale-95 ${
+                                        active
+                                            ? 'bg-[#0755E8] text-white shadow-xs'
+                                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80 hover:text-slate-900 border border-slate-200/80'
+                                    }`}
+                                >
+                                    <span>{tab.label}</span>
+                                    <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${
+                                        active ? 'bg-white/20 text-white' : 'bg-white text-slate-700 border border-slate-200 shadow-2xs'
+                                    }`}>
+                                        {tab.count}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Search Input */}
+                    <div className="relative min-w-[240px]">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input
+                            type="text"
+                            placeholder="Search candidate, topic, or ID..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-2 focus:ring-[#0755E8]/15 text-slate-900 placeholder:text-slate-400 transition-all shadow-2xs"
+                        />
+                        {searchTerm && (
+                            <button
+                                onClick={() => setSearchTerm('')}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                {/* Bottom Row: Quick Date Filter Jumps */}
+                <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                        <span className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                            <CalendarIcon className="w-3.5 h-3.5 text-[#0755E8]" />
+                            Date View:
+                        </span>
+                        {[
+                            { id: 'all', label: 'All Dates' },
+                            { id: 'today', label: 'Today' },
+                            { id: 'tomorrow', label: 'Tomorrow' },
+                            { id: 'this_week', label: 'This Week' },
+                            { id: 'next_week', label: 'Next Week' }
+                        ].map(item => {
+                            const active = dateQuickFilter === item.id && !customDateFilter;
+                            return (
+                                <button
+                                    key={item.id}
+                                    onClick={() => {
+                                        setDateQuickFilter(item.id as DateQuickFilterType);
+                                        setCustomDateFilter('');
+                                    }}
+                                    className={`px-2.5 py-1 rounded-lg text-xs transition-all cursor-pointer ${
+                                        active
+                                            ? 'bg-[#0755E8]/10 text-[#0755E8] font-black border border-[#0755E8]/30 shadow-2xs'
+                                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-semibold border border-transparent'
+                                    }`}
+                                >
+                                    {item.label}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {/* Specific Date Picker / Filter reset */}
+                    <div className="flex items-center gap-2">
+                        <input
+                            type="date"
+                            value={customDateFilter}
+                            onChange={(e) => {
+                                setCustomDateFilter(e.target.value);
+                                setDateQuickFilter('all');
+                            }}
+                            className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-700 font-medium focus:outline-none focus:border-[#0755E8] focus:bg-white shadow-2xs"
+                            title="Filter by exact date"
+                        />
+                        {(customDateFilter || dateQuickFilter !== 'all' || searchTerm) && (
+                            <button
+                                onClick={() => {
+                                    setCustomDateFilter('');
+                                    setDateQuickFilter('all');
+                                    setSearchTerm('');
+                                }}
+                                className="text-xs text-[#0755E8] hover:underline font-bold cursor-pointer"
+                            >
+                                Reset filters
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* ======================================================== */}
+            {/* --- 4. DATE-BASED SESSION AGENDA STREAM --- */}
+            {/* ======================================================== */}
+            <div className="space-y-6">
+                {groupedDateSessions.length === 0 ? (
+                    /* Empty State Card */
+                    <div className="bg-white border border-slate-300 rounded-2xl p-8 sm:p-14 text-center space-y-4 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden">
+                        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
+                        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#0755E8]/10 border border-[#0755E8]/20 text-[#0755E8] flex items-center justify-center shadow-2xs">
+                            <CalendarDays className="w-7 h-7 stroke-[2.2]" />
+                        </div>
+                        <div className="max-w-md mx-auto space-y-1.5">
+                            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                {statusFilter === 'upcoming'
+                                    ? 'No Upcoming Interviews Scheduled'
+                                    : 'No Sessions Found'}
+                            </h3>
+                            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-medium">
+                                New candidate bookings matching your availability will appear here in chronological order.
+                            </p>
+                        </div>
+                        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                            <button
+                                onClick={() => navigate('/dashboard/availability')}
+                                className="px-5 py-2.5 rounded-xl bg-[#0755E8] hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-all active:scale-95 cursor-pointer"
+                            >
+                                Configure Availability Slots
+                            </button>
+                            {(statusFilter !== 'upcoming' || dateQuickFilter !== 'all' || searchTerm) && (
+                                <button
+                                    onClick={() => {
+                                        setStatusFilter('upcoming');
+                                        setDateQuickFilter('all');
+                                        setCustomDateFilter('');
+                                        setSearchTerm('');
+                                    }}
+                                    className="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer shadow-2xs active:scale-95"
+                                >
+                                    View All Upcoming
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    paginatedDateSessions.map(({ dateKey, date, sessions }) => {
+                        const isTodayDate = dateKey === todayKeyInTz;
+                        const isTomorrowDate = dateKey === tomorrowKeyInTz;
+                        const isYesterdayDate = dateKey === yesterdayKeyInTz;
+
+                        // Format exact header date in expert's configured timezone
+                        const formattedDate = formatDateHeadingInTz(date);
+
+                        return (
+                            <section key={dateKey} className="space-y-3">
+                                {/* Date Group Heading Banner */}
+                                <div className="flex items-center justify-between px-1">
+                                    <div className="flex items-center gap-2.5">
+                                        {isTodayDate ? (
+                                            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
+                                                TODAY
                                             </span>
-                                        </h3>
+                                        ) : isTomorrowDate ? (
+                                            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-blue-100 text-[#0755E8] border border-blue-300 shadow-2xs">
+                                                TOMORROW
+                                            </span>
+                                        ) : isYesterdayDate ? (
+                                            <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300 shadow-2xs">
+                                                YESTERDAY
+                                            </span>
+                                        ) : null}
+
+                                        <h2 className="text-sm sm:text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
+                                            <span>{formattedDate}</span>
+                                        </h2>
                                     </div>
-                                    <p className="text-xs sm:text-[13px] text-amber-900/85 leading-snug">
-                                        You have {upcomingMissingMeetSessions.length === 1 ? "an upcoming interview booking" : `${upcomingMissingMeetSessions.length} upcoming interview bookings`} with no Google Meet link attached. Candidates cannot join until you attach a valid Google Meet link!
-                                    </p>
+
+                                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs">
+                                        {sessions.length} {sessions.length === 1 ? 'Interview' : 'Interviews'}
+                                    </span>
                                 </div>
-                            </div>
 
-                            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0 self-start md:self-center">
-                                <button
-                                    onClick={() => openMeetModal(upcomingMissingMeetSessions[0])}
-                                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-amber-600/30 cursor-pointer whitespace-nowrap active:scale-95"
-                                >
-                                    <Video className="w-3.5 h-3.5" />
-                                    <span>+ Add Meet Link Now</span>
-                                </button>
+                                {/* Session Cards Grid / Vertical Stack */}
+                                <div className="space-y-3">
+                                    {sessions.map(session => {
+                                        const start = new Date(session.startTime);
+                                        const end = new Date(session.endTime);
+                                        const durationMinutes = Math.max(1, differenceInMinutes(end, start));
+                                        const statusBadge = getStatusBadge(session.status);
+                                        const countdown = getCountdownLabel(session);
+                                        const payout = getSessionPayoutAmount(session);
+                                        const activeNow = isSessionActive(session);
+                                        const ended = isSessionEnded(session);
+                                        const reviewed = isSessionReviewed(session);
+                                        const hasMeet = Boolean(session.meetingLink && isValidGoogleMeetUrl(session.meetingLink));
 
-                                <button
-                                    onClick={() => navigate('/dashboard/availability')}
-                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-amber-100/50 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
-                                    title="Configure default link so future bookings automatically inherit it"
-                                >
-                                    <span>Set Default Link</span>
-                                </button>
-                            </div>
+                                        // Exact start & end time strings (never rounded, exact source of truth)
+                                        const timeString = `${formatTimeInTz(start)} – ${formatTimeInTz(end)}`;
+
+                                        return (
+                                            <div
+                                                key={session.sessionId || session._id}
+                                                className={`group relative bg-white rounded-2xl border transition-all duration-200 p-4 sm:p-5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_20px_-4px_rgba(15,23,42,0.12)] overflow-hidden ${
+                                                    activeNow
+                                                        ? 'border-emerald-500 ring-2 ring-emerald-500/20'
+                                                        : !ended && !hasMeet
+                                                        ? 'border-amber-400 ring-1 ring-amber-400/40 hover:border-amber-500'
+                                                        : 'border-slate-300 hover:border-slate-400'
+                                                }`}
+                                            >
+                                                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                                    {/* Left: Time Block + Candidate Information */}
+                                                    <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 min-w-0">
+                                                        {/* Exact Time Column with Tabular Numerals */}
+                                                        <div className="flex flex-col justify-center sm:min-w-[190px] pr-2 sm:border-r sm:border-slate-200">
+                                                            <div className="flex items-center gap-1.5 text-sm sm:text-base font-black text-slate-900 tracking-tight font-mono tabular-nums">
+                                                                <Clock className={`w-4 h-4 shrink-0 ${activeNow ? 'text-emerald-600 animate-pulse' : 'text-[#0755E8]'}`} />
+                                                                <span>{timeString}</span>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+                                                                <span className="text-[11px] font-bold text-slate-600 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 shadow-2xs">
+                                                                    {durationMinutes} mins
+                                                                </span>
+
+                                                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${countdown.badgeClass}`}>
+                                                                    {countdown.text}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Candidate Identity & Topics */}
+                                                        <div className="flex items-start gap-3 min-w-0">
+                                                            {/* Avatar */}
+                                                            <div className="w-11 h-11 rounded-full bg-[#0755E8]/10 text-[#0755E8] border border-[#0755E8]/25 font-black text-sm flex items-center justify-center shadow-2xs shrink-0">
+                                                                {(session.candidateName || "CA").slice(0, 2).toUpperCase()}
+                                                            </div>
+
+                                                            {/* Details */}
+                                                            <div className="min-w-0 space-y-1">
+                                                                <div className="flex items-center gap-2 flex-wrap">
+                                                                    <h4
+                                                                        onClick={() => setSelectedCandidateProfile(session)}
+                                                                        className="font-bold text-slate-900 text-sm sm:text-base hover:text-[#0755E8] cursor-pointer truncate transition-colors capitalize"
+                                                                    >
+                                                                        {formatDisplayName(session.candidateName || "Candidate")}
+                                                                    </h4>
+
+                                                                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border shadow-2xs ${statusBadge.classes}`}>
+                                                                        {statusBadge.label}
+                                                                    </span>
+
+                                                                    {!ended && !hasMeet && (
+                                                                        <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1 animate-pulse shadow-2xs">
+                                                                            <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                                                                            <span>No Meet Link</span>
+                                                                        </span>
+                                                                    )}
+
+                                                                    {!ended && hasMeet && (
+                                                                        <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1 shadow-2xs">
+                                                                            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                                                                            <span>Meet Ready</span>
+                                                                        </span>
+                                                                    )}
+
+                                                                    {payout > 0 && (
+                                                                        <span className={`text-[11px] font-extrabold px-2.5 py-0.5 rounded-md border flex items-center gap-1 shadow-2xs ${
+                                                                            session.payoutCredited
+                                                                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                                                                : 'bg-amber-50 text-amber-800 border-amber-200'
+                                                                        }`}>
+                                                                            <Wallet className={`w-3 h-3 ${session.payoutCredited ? 'text-emerald-600' : 'text-amber-600'}`} />
+                                                                            ₹{payout} {session.payoutCredited ? 'Credited' : 'Pending Feedback'}
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+
+                                                                {/* Candidate Email / Identifier */}
+                                                                <p className="text-xs text-slate-500 flex items-center gap-1.5 truncate">
+                                                                    <Mail className="w-3 h-3 text-slate-400 shrink-0" />
+                                                                    <span className="truncate">{session.candidateDetails?.email || session.candidateId}</span>
+                                                                    <span className="text-slate-300">•</span>
+                                                                    <span className="font-mono text-[10px] text-slate-400">ID: {session.sessionId || session._id}</span>
+                                                                </p>
+
+                                                                {/* Topic Badges */}
+                                                                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                                                                    {(session.topics?.length ? session.topics : ['1:1 Technical Interview']).map((t, idx) => (
+                                                                        <span key={idx} className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-[#0755E8]/[0.06] text-[#0755E8] border border-[#0755E8]/20 shadow-2xs">
+                                                                            {t}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Right: Actions Container */}
+                                                    <div className="flex items-center gap-2 flex-wrap lg:justify-end shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+                                                        {session.status?.toLowerCase() === 'cancelled' ? (
+                                                            <span className="text-xs text-rose-600 font-bold px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 shadow-2xs">
+                                                                Cancelled
+                                                            </span>
+                                                        ) : session.status?.toLowerCase() === 'completed' || ended ? (
+                                                            /* Action: Concluded Session / Evaluation (Prioritized over Live) */
+                                                            reviewed ? (
+                                                                <button
+                                                                    onClick={() => setSelectedSessionModal(session)}
+                                                                    className="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs active:scale-95"
+                                                                >
+                                                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                                                    <span>Evaluation Completed</span>
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={() => openReviewModal(session)}
+                                                                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm cursor-pointer transition-all animate-pulse active:scale-95"
+                                                                >
+                                                                    <Star className="w-3.5 h-3.5 fill-current" />
+                                                                    <span>Review Candidate</span>
+                                                                </button>
+                                                            )
+                                                        ) : activeNow ? (
+                                                            /* Action: Live Meeting Room Join & Mark Absent */
+                                                            (() => {
+                                                                const cardStartMs = start.getTime();
+                                                                const cardGraceEndMs = cardStartMs + noShowGraceMinutes * 60 * 1000;
+                                                                const cardNowMs = currentTime.getTime();
+                                                                const cardGraceRemMs = Math.max(0, cardGraceEndMs - cardNowMs);
+                                                                const cardGraceRemMin = Math.floor(cardGraceRemMs / 60000);
+                                                                const cardGraceRemSec = Math.floor((cardGraceRemMs % 60000) / 1000);
+                                                                const hasCandidateJoinedCard = Boolean((session as any).candidateJoinedAt || (session as any).attendanceStatus === 'attended');
+                                                                const canMarkAbsentCard = canMarkNoShow(session);
+                                                                const isSessionConcludedCard = isSessionEnded(session);
+
+                                                                return (
+                                                                    <div className="flex flex-col items-end gap-1.5 w-full sm:w-auto">
+                                                                        <div className="flex items-center gap-2">
+                                                                            {!hasMeet ? (
+                                                                                <button
+                                                                                    onClick={() => openMeetModal(session)}
+                                                                                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-all animate-pulse active:scale-95"
+                                                                                >
+                                                                                    <Video className="w-4 h-4" />
+                                                                                    <span>+ Add Meet Link to Join</span>
+                                                                                </button>
+                                                                            ) : (
+                                                                                <div className="flex items-center gap-1.5">
+                                                                                    <button
+                                                                                        onClick={() => handleJoin(session)}
+                                                                                        disabled={loading}
+                                                                                        className="px-4 py-2 rounded-xl bg-[#0755E8] hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-all animate-pulse active:scale-95"
+                                                                                    >
+                                                                                        <Video className="w-4 h-4" />
+                                                                                        <span>Join Live Meeting</span>
+                                                                                    </button>
+                                                                                    <button
+                                                                                        onClick={() => openMeetModal(session)}
+                                                                                        className="p-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-[#0755E8] shadow-2xs transition-colors cursor-pointer"
+                                                                                        title="Edit Google Meet Link"
+                                                                                    >
+                                                                                        <Video className="w-3.5 h-3.5" />
+                                                                                    </button>
+                                                                                </div>
+                                                                            )}
+
+                                                                            {hasCandidateJoinedCard ? (
+                                                                                <span className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center gap-1.5 shadow-2xs">
+                                                                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                                                                    <span>Candidate Joined</span>
+                                                                                </span>
+                                                                            ) : canMarkAbsentCard ? (
+                                                                                <button
+                                                                                    onClick={() => setNoShowModalSession(session)}
+                                                                                    className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95"
+                                                                                >
+                                                                                    <UserX className="w-3.5 h-3.5 text-white" />
+                                                                                    <span>Mark Absent</span>
+                                                                                </button>
+                                                                            ) : isSessionConcludedCard ? (
+                                                                                <button
+                                                                                    disabled={true}
+                                                                                    className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1.5 cursor-not-allowed"
+                                                                                >
+                                                                                    <span>Session Concluded</span>
+                                                                                </button>
+                                                                            ) : (
+                                                                                <button
+                                                                                    disabled={true}
+                                                                                    title="Candidate has 15 minutes from the scheduled start time to join."
+                                                                                    className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1.5 cursor-not-allowed"
+                                                                                >
+                                                                                    <Lock className="w-3 h-3 text-slate-400" />
+                                                                                    <span>Mark Absent (Locked - {cardGraceRemMin}m {cardGraceRemSec.toString().padStart(2, '0')}s)</span>
+                                                                                </button>
+                                                                            )}
+                                                                        </div>
+
+                                                                        {!hasCandidateJoinedCard && (
+                                                                            <p className="text-[11px] text-slate-500 max-w-xs text-right leading-tight">
+                                                                                {canMarkAbsentCard
+                                                                                    ? "Candidate has not joined within the grace period. You may now mark them absent."
+                                                                                    : isSessionConcludedCard
+                                                                                    ? "Session concluded."
+                                                                                    : "Candidate has 15 minutes from the scheduled start time to join. You can mark them absent only after the grace period if they have not joined."}
+                                                                            </p>
+                                                                        )}
+                                                                    </div>
+                                                                );
+                                                            })()
+                                                        ) : !ended ? (
+                                                            /* Action: Upcoming Confirmed Meeting */
+                                                            <div className="flex items-center gap-1.5">
+                                                                {!hasMeet ? (
+                                                                    <button
+                                                                        onClick={() => openMeetModal(session)}
+                                                                        className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-amber-600/25 cursor-pointer transition-all active:scale-95"
+                                                                    >
+                                                                        <Video className="w-3.5 h-3.5" />
+                                                                        <span>+ Add Meet Link</span>
+                                                                    </button>
+                                                                ) : (
+                                                                    <>
+                                                                        <button
+                                                                            onClick={() => handleJoin(session)}
+                                                                            className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 hover:text-slate-900 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs border border-slate-200"
+                                                                            title={`Access activates at scheduled start time (${formatTimeInTz(start)})`}
+                                                                        >
+                                                                            <Video className="w-3.5 h-3.5 text-slate-400" />
+                                                                            <span>Join ({formatTimeInTz(start)})</span>
+                                                                        </button>
+                                                                        <button
+                                                                            onClick={() => openMeetModal(session)}
+                                                                            className="p-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-[#0755E8] shadow-2xs transition-colors cursor-pointer"
+                                                                            title="Edit Google Meet Link"
+                                                                        >
+                                                                            <Video className="w-3.5 h-3.5" />
+                                                                        </button>
+                                                                    </>
+                                                                )}
+
+                                                                {/* Quick Google Calendar Link */}
+                                                                <a
+                                                                    href={generateGoogleCalendarUrl(session)}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    className="p-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-[#0755E8] shadow-2xs transition-colors"
+                                                                    title="Add to Google Calendar"
+                                                                >
+                                                                    <CalendarIcon className="w-3.5 h-3.5" />
+                                                                </a>
+
+                                                                <button
+                                                                    onClick={() => downloadIcsFile(session)}
+                                                                    className="p-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
+                                                                    title="Download .ics Calendar Invite"
+                                                                >
+                                                                    <Download className="w-3.5 h-3.5" />
+                                                                </button>
+                                                            </div>
+                                                        ) : null}
+
+                                                        {/* Secondary Action: View Candidate Resume */}
+                                                        <button
+                                                            onClick={() => handleViewResume(session)}
+                                                            className="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 hover:border-slate-400 text-slate-700 font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95"
+                                                            title="Open candidate resume"
+                                                        >
+                                                            <FileText className="w-3.5 h-3.5 text-[#0755E8]" />
+                                                            <span className="hidden sm:inline">Resume</span>
+                                                        </button>
+
+                                                        {/* Secondary Action: Session Details Modal */}
+                                                        <button
+                                                            onClick={() => setSelectedSessionModal(session)}
+                                                            className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 hover:border-slate-400 text-slate-700 font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95"
+                                                        >
+                                                            <span>Details</span>
+                                                            <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        );
+                    })
+                )}
+
+                {/* Agenda Pagination Controls */}
+                {totalPages > 1 && (
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/90 pt-5 px-2">
+                        <p className="text-xs text-slate-500 font-medium">
+                            Showing page <span className="font-bold text-slate-800">{currentPage}</span> of <span className="font-bold text-slate-800">{totalPages}</span> ({groupedDateSessions.length} active {groupedDateSessions.length === 1 ? 'date' : 'dates'})
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                                disabled={currentPage === 1}
+                                className="px-3.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs active:scale-95"
+                            >
+                                Previous
+                            </button>
+                            <span className="text-xs font-black text-slate-700 px-2 font-mono">
+                                {currentPage} / {totalPages}
+                            </span>
+                            <button
+                                type="button"
+                                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                                disabled={currentPage === totalPages}
+                                className="px-3.5 py-1.5 text-xs font-bold rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs active:scale-95"
+                            >
+                                Next
+                            </button>
                         </div>
                     </div>
                 )}
-
-
-
-                {/* ======================================================== */}
-                {/* --- 2. 4 BALANCED MODERN KPI CARDS (Full Width, Zero Empty Space) --- */}
-                {/* ======================================================== */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 w-full">
-                    {/* Card 1: Upcoming Sessions */}
-                    <div
-                        onClick={() => { setStatusFilter('upcoming'); setDateQuickFilter('all'); setCustomDateFilter(''); }}
-                        className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
-                            statusFilter === 'upcoming'
-                                ? 'bg-gradient-to-b from-[#EBF3FF] via-white to-white border-blue-400 shadow-md ring-2 ring-blue-500/15'
-                                : 'bg-gradient-to-b from-[#F5F8FF] via-white to-white border-blue-100/90 hover:border-blue-300 shadow-2xs hover:shadow-xs'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between mb-1.5 relative z-10">
-                            <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs">
-                                <CalendarCheck className="w-3.5 h-3.5" />
-                            </div>
-                            <div className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200/80 flex items-center justify-center text-blue-600">
-                                <ChevronRight className="w-3 h-3" />
-                            </div>
-                        </div>
-
-                        <div className="relative z-10 space-y-0.5">
-                            <span className="text-[10.5px] font-bold text-blue-700 uppercase tracking-wider block">Upcoming</span>
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{upcomingSessionsCount}</span>
-                                <span className="text-[11px] text-slate-500 font-medium">Interviews</span>
-                            </div>
-                        </div>
-
-                        {/* Floating Undulating Wave */}
-                        <CardFloatingWave colorClass="text-blue-500/70" />
-                    </div>
-
-                    {/* Card 2: Today's Agenda */}
-                    <div
-                        onClick={() => { setDateQuickFilter('today'); setCustomDateFilter(''); }}
-                        className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
-                            dateQuickFilter === 'today'
-                                ? 'bg-gradient-to-b from-[#ECFDF5] via-white to-white border-emerald-400 shadow-md ring-2 ring-emerald-500/15'
-                                : 'bg-gradient-to-b from-[#F2FBF7] via-white to-white border-emerald-100/90 hover:border-emerald-300 shadow-2xs hover:shadow-xs'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between mb-1.5 relative z-10">
-                            <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                                <Clock className="w-3.5 h-3.5" />
-                            </div>
-                            <div className="w-5 h-5 rounded-full bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-600">
-                                <ChevronRight className="w-3 h-3" />
-                            </div>
-                        </div>
-
-                        <div className="relative z-10 space-y-0.5">
-                            <span className="text-[10.5px] font-bold text-emerald-700 uppercase tracking-wider block">Today's Agenda</span>
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{todaySessionsCount}</span>
-                                <span className="text-[11px] text-slate-500 font-medium">Scheduled today</span>
-                            </div>
-                        </div>
-
-                        {/* Floating Undulating Wave */}
-                        <CardFloatingWave colorClass="text-emerald-500/70" />
-                    </div>
-
-                    {/* Card 3: Completed Sessions */}
-                    <div
-                        onClick={() => { setStatusFilter('completed'); setDateQuickFilter('all'); setCustomDateFilter(''); }}
-                        className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
-                            statusFilter === 'completed'
-                                ? 'bg-gradient-to-b from-[#FAF5FF] via-white to-white border-purple-400 shadow-md ring-2 ring-purple-500/15'
-                                : 'bg-gradient-to-b from-[#FBF8FF] via-white to-white border-purple-100/90 hover:border-purple-300 shadow-2xs hover:shadow-xs'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between mb-1.5 relative z-10">
-                            <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-purple-600 text-white flex items-center justify-center shadow-xs">
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                            </div>
-                            <div className="w-5 h-5 rounded-full bg-purple-50 border border-purple-200/80 flex items-center justify-center text-purple-600">
-                                <ChevronRight className="w-3 h-3" />
-                            </div>
-                        </div>
-
-                        <div className="relative z-10 space-y-0.5">
-                            <span className="text-[10.5px] font-bold text-purple-700 uppercase tracking-wider block">Completed</span>
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{completedSessionsCount}</span>
-                                <span className="text-[11px] text-slate-500 font-medium">Total interviews</span>
-                            </div>
-                        </div>
-
-                        {/* Floating Undulating Wave */}
-                        <CardFloatingWave colorClass="text-purple-500/70" />
-                    </div>
-
-                    {/* Card 4: All Sessions (Fills the 4th column evenly, eliminating right whitespace) */}
-                    <div
-                        onClick={() => { setStatusFilter('all'); setDateQuickFilter('all'); setCustomDateFilter(''); }}
-                        className={`relative overflow-hidden p-3 sm:p-3.5 rounded-xl border transition-all cursor-pointer select-none ${
-                            statusFilter === 'all' && dateQuickFilter === 'all'
-                                ? 'bg-gradient-to-b from-[#FEF3C7] via-white to-white border-amber-400 shadow-md ring-2 ring-amber-500/15'
-                                : 'bg-gradient-to-b from-[#FFFBEB] via-white to-white border-amber-100/90 hover:border-amber-300 shadow-2xs hover:shadow-xs'
-                        }`}
-                    >
-                        <div className="flex items-center justify-between mb-1.5 relative z-10">
-                            <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-xs">
-                                <Award className="w-3.5 h-3.5" />
-                            </div>
-                            <div className="w-5 h-5 rounded-full bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-600">
-                                <ChevronRight className="w-3 h-3" />
-                            </div>
-                        </div>
-
-                        <div className="relative z-10 space-y-0.5">
-                            <span className="text-[10.5px] font-bold text-amber-800 uppercase tracking-wider block">All Sessions</span>
-                            <div className="flex items-baseline gap-1.5">
-                                <span className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{allSessions.length}</span>
-                                <span className="text-[11px] text-slate-500 font-medium">Total bookings</span>
-                            </div>
-                        </div>
-
-                        {/* Floating Undulating Wave */}
-                        <CardFloatingWave colorClass="text-amber-500/70" />
-                    </div>
-                </div>
-
-
-
-                {/* ======================================================== */}
-
-                {/* --- 3. FILTER & SEARCH TOOLBAR --- */}
-
-                {/* ======================================================== */}
-
-                <div className="bg-white rounded-3xl border border-slate-200/90 p-4 sm:p-5 space-y-3.5 shadow-xs">
-
-                    {/* Top Row: Status Tabs & Search */}
-
-                    <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-
-                        {/* Status Pills */}
-
-                        <div className="flex items-center gap-1.5 overflow-x-auto thin-scrollbar pb-1 md:pb-0">
-
-                            {[
-
-                                { id: 'upcoming', label: 'Upcoming', count: upcomingSessionsCount },
-
-                                { id: 'all', label: 'All Sessions', count: allSessions.length },
-
-                                { id: 'completed', label: 'Completed', count: completedSessionsCount },
-
-                                { id: 'cancelled', label: 'Cancelled', count: allSessions.filter(s => s.status?.toLowerCase() === 'cancelled').length }
-
-                            ].map(tab => {
-
-                                const active = statusFilter === tab.id;
-
-                                return (
-
-                                    <button
-
-                                        key={tab.id}
-
-                                        onClick={() => setStatusFilter(tab.id as StatusFilterType)}
-
-                                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${
-
-                                            active
-
-                                                ? 'bg-blue-600 text-white shadow-xs'
-
-                                                : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-
-                                        }`}
-
-                                    >
-
-                                        <span>{tab.label}</span>
-
-                                        <span className={`text-[10px] font-black px-1.5 py-0.2 rounded-full ${
-
-                                            active ? 'bg-white/20 text-white' : (tab.badgeColor || 'bg-white text-slate-700 border border-slate-200')
-
-                                        }`}>
-
-                                            {tab.count}
-
-                                        </span>
-
-                                    </button>
-
-                                );
-
-                            })}
-
-                        </div>
-
-
-
-                        {/* Search Input */}
-
-                        <div className="relative min-w-[240px]">
-
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-
-                            <input
-
-                                type="text"
-
-                                placeholder="Search candidate, topic, or ID..."
-
-                                value={searchTerm}
-
-                                onChange={(e) => setSearchTerm(e.target.value)}
-
-                                className="w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white text-slate-900 placeholder:text-slate-400 transition-all"
-
-                            />
-
-                            {searchTerm && (
-
-                                <button
-
-                                    onClick={() => setSearchTerm('')}
-
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer"
-
-                                >
-
-                                    <X className="w-3.5 h-3.5" />
-
-                                </button>
-
-                            )}
-
-                        </div>
-
-                    </div>
-
-
-
-                    {/* Bottom Row: Quick Date Filter Jumps */}
-
-                    <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-
-                        <div className="flex items-center gap-2 flex-wrap">
-
-                            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-
-                                <CalendarIcon className="w-3.5 h-3.5 text-slate-500" />
-
-                                Date View:
-
-                            </span>
-
-                            {[
-
-                                { id: 'all', label: 'All Dates' },
-
-                                { id: 'today', label: 'Today' },
-
-                                { id: 'tomorrow', label: 'Tomorrow' },
-
-                                { id: 'this_week', label: 'This Week' },
-
-                                { id: 'next_week', label: 'Next Week' }
-
-                            ].map(item => {
-
-                                const active = dateQuickFilter === item.id && !customDateFilter;
-
-                                return (
-
-                                    <button
-
-                                        key={item.id}
-
-                                        onClick={() => {
-
-                                            setDateQuickFilter(item.id as DateQuickFilterType);
-
-                                            setCustomDateFilter('');
-
-                                        }}
-
-                                        className={`px-2.5 py-1 rounded-lg font-semibold text-xs transition-colors cursor-pointer ${
-
-                                            active
-
-                                                ? 'bg-blue-50 text-blue-700 font-bold border border-blue-200'
-
-                                                : 'text-slate-600 hover:bg-slate-100 border border-transparent'
-
-                                        }`}
-
-                                    >
-
-                                        {item.label}
-
-                                    </button>
-
-                                );
-
-                            })}
-
-                        </div>
-
-
-
-                        {/* Specific Date Picker / Filter reset */}
-
-                        <div className="flex items-center gap-2">
-
-                            <input
-
-                                type="date"
-
-                                value={customDateFilter}
-
-                                onChange={(e) => {
-
-                                    setCustomDateFilter(e.target.value);
-
-                                    setDateQuickFilter('all');
-
-                                }}
-
-                                className="px-2.5 py-1 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:border-blue-500"
-
-                                title="Filter by exact date"
-
-                            />
-
-                            {(customDateFilter || dateQuickFilter !== 'all' || searchTerm) && (
-
-                                <button
-
-                                    onClick={() => {
-
-                                        setCustomDateFilter('');
-
-                                        setDateQuickFilter('all');
-
-                                        setSearchTerm('');
-
-                                    }}
-
-                                    className="text-xs text-blue-600 hover:underline font-semibold cursor-pointer"
-
-                                >
-
-                                    Reset filters
-
-                                </button>
-
-                            )}
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-
-                {/* ======================================================== */}
-
-                {/* --- 4. DATE-BASED SESSION AGENDA STREAM --- */}
-
-                {/* ======================================================== */}
-
-                <div className="space-y-6">
-
-                    {groupedDateSessions.length === 0 ? (
-
-                        /* Empty State Card */
-
-                        <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 text-center space-y-4 shadow-2xs">
-
-                            <div className="w-16 h-16 mx-auto rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">
-
-                                <CalendarDays className="w-8 h-8 text-blue-600" />
-
-                            </div>
-
-                            <div className="max-w-md mx-auto space-y-1.5">
-
-                                <h3 className="text-base font-bold text-slate-900">
-
-                                    {statusFilter === 'upcoming'
-
-                                        ? 'No Upcoming Interviews Scheduled'
-
-                                        : 'No Sessions Found'}
-
-                                </h3>
-
-                                <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
-
-                                    New candidate bookings matching your availability will appear here in chronological order.
-
-                                </p>
-
-                            </div>
-
-                            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-
-                                <button
-
-                                    onClick={() => navigate('/dashboard/availability')}
-
-                                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
-
-                                >
-
-                                    Configure Availability Slots
-
-                                </button>
-
-                                {(statusFilter !== 'upcoming' || dateQuickFilter !== 'all' || searchTerm) && (
-
-                                    <button
-
-                                        onClick={() => {
-
-                                            setStatusFilter('upcoming');
-
-                                            setDateQuickFilter('all');
-
-                                            setCustomDateFilter('');
-
-                                            setSearchTerm('');
-
-                                        }}
-
-                                        className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition-colors cursor-pointer"
-
-                                    >
-
-                                        View All Upcoming
-
-                                    </button>
-
-                                )}
-
-                            </div>
-
-                        </div>
-
-                    ) : (
-
-                        paginatedDateSessions.map(({ dateKey, date, sessions }) => {
-
-                            const isTodayDate = dateKey === todayKeyInTz;
-
-                            const isTomorrowDate = dateKey === tomorrowKeyInTz;
-
-                            const isYesterdayDate = dateKey === yesterdayKeyInTz;
-
-
-
-                            // Format exact header date in expert's configured timezone
-
-                            const formattedDate = formatDateHeadingInTz(date);
-
-
-
-                            return (
-
-                                <section key={dateKey} className="space-y-3">
-
-                                    {/* Date Group Heading Banner */}
-
-                                    <div className="flex items-center justify-between px-1">
-
-                                        <div className="flex items-center gap-2.5">
-
-                                            {isTodayDate ? (
-
-                                                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300">
-
-                                                    TODAY
-
-                                                </span>
-
-                                            ) : isTomorrowDate ? (
-
-                                                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-300">
-
-                                                    TOMORROW
-
-                                                </span>
-
-                                            ) : isYesterdayDate ? (
-
-                                                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider bg-slate-200 text-slate-700 border border-slate-300">
-
-                                                    YESTERDAY
-
-                                                </span>
-
-                                            ) : null}
-
-
-
-                                            <h2 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
-
-                                                <span>{formattedDate}</span>
-
-                                            </h2>
-
-                                        </div>
-
-
-
-                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200/80">
-
-                                            {sessions.length} {sessions.length === 1 ? 'Interview' : 'Interviews'}
-
-                                        </span>
-
-                                    </div>
-
-
-
-                                    {/* Session Cards Grid / Vertical Stack */}
-
-                                    <div className="space-y-3">
-
-                                        {sessions.map(session => {
-
-                                            const start = new Date(session.startTime);
-
-                                            const end = new Date(session.endTime);
-
-                                            const durationMinutes = Math.max(1, differenceInMinutes(end, start));
-
-                                            const statusBadge = getStatusBadge(session.status);
-
-                                            const countdown = getCountdownLabel(session);
-
-                                            const payout = getSessionPayoutAmount(session);
-
-                                            const activeNow = isSessionActive(session);
-
-                                            const ended = isSessionEnded(session);
-
-                                            const reviewed = isSessionReviewed(session);
-
-                                            const hasMeet = Boolean(session.meetingLink && isValidGoogleMeetUrl(session.meetingLink));
-
-
-
-                                            // Exact start & end time strings (never rounded, exact source of truth)
-
-                                            const timeString = `${formatTimeInTz(start)} – ${formatTimeInTz(end)}`;
-
-
-
-                                            return (
-
-                                                <div
-
-                                                    key={session.sessionId || session._id}
-
-                                                    className={`group relative bg-white rounded-2xl border transition-all duration-200 p-4 sm:p-5 shadow-xs hover:shadow-md ${
-
-                                                        activeNow
-
-                                                            ? 'border-emerald-400 ring-2 ring-emerald-500/20'
-
-                                                            : !ended && !hasMeet
-
-                                                            ? 'border-amber-300 ring-1 ring-amber-300/40 hover:border-amber-400'
-
-                                                            : 'border-slate-200 hover:border-slate-300'
-
-                                                    }`}
-
-                                                >
-
-                                                    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-
-                                                        {/* Left: Time Block + Candidate Information */}
-
-                                                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 min-w-0">
-
-                                                            {/* Exact Time Column with Tabular Numerals */}
-
-                                                            <div className="flex flex-col justify-center sm:min-w-[190px] pr-2 sm:border-r sm:border-slate-100">
-
-                                                                <div className="flex items-center gap-1.5 text-sm sm:text-base font-black text-slate-900 tracking-tight font-mono tabular-nums">
-
-                                                                    <Clock className={`w-4 h-4 shrink-0 ${activeNow ? 'text-emerald-600 animate-pulse' : 'text-blue-600'}`} />
-
-                                                                    <span>{timeString}</span>
-
-                                                                </div>
-
-
-
-                                                                <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-
-                                                                    <span className="text-[11px] font-semibold text-slate-500 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200">
-
-                                                                        {durationMinutes} mins
-
-                                                                    </span>
-
-
-
-                                                                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${countdown.badgeClass}`}>
-
-                                                                        {countdown.text}
-
-                                                                    </span>
-
-                                                                </div>
-
-                                                            </div>
-
-
-
-                                                            {/* Candidate Identity & Topics */}
-
-                                                            <div className="flex items-start gap-3 min-w-0">
-
-                                                                {/* Avatar */}
-
-                                                                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700 flex items-center justify-center font-bold text-sm shrink-0 border border-blue-200 shadow-2xs">
-
-                                                                    {(session.candidateName || "CA").slice(0, 2).toUpperCase()}
-
-                                                                </div>
-
-
-
-                                                                {/* Details */}
-
-                                                                <div className="min-w-0 space-y-1">
-
-                                                                    <div className="flex items-center gap-2 flex-wrap">
-
-                                                                        <h4
-
-                                                                            onClick={() => setSelectedCandidateProfile(session)}
-
-                                                                            className="font-bold text-slate-900 text-sm sm:text-base hover:text-blue-600 cursor-pointer truncate transition-colors capitalize"
-
-                                                                        >
-
-                                                                            {formatDisplayName(session.candidateName || "Candidate")}
-
-                                                                        </h4>
-
-
-
-                                                                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${statusBadge.classes}`}>
-
-                                                                            {statusBadge.label}
-
-                                                                        </span>
-
-                                                                        {!ended && !hasMeet && (
-                                                                            <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300 flex items-center gap-1 animate-pulse shadow-2xs">
-                                                                                <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
-                                                                                <span>No Meet Link</span>
-                                                                            </span>
-                                                                        )}
-
-                                                                        {!ended && hasMeet && (
-                                                                            <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                                                                                <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-                                                                                <span>Meet Ready</span>
-                                                                            </span>
-                                                                        )}
-
-
-
-                                                                        {payout > 0 && (
-
-                                                                            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md border flex items-center gap-1 ${
-
-                                                                                session.payoutCredited
-
-                                                                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-
-                                                                                    : 'bg-amber-50 text-amber-800 border-amber-200'
-
-                                                                            }`}>
-
-                                                                                <Wallet className={`w-3 h-3 ${session.payoutCredited ? 'text-emerald-600' : 'text-amber-600'}`} />
-
-                                                                                ₹{payout} {session.payoutCredited ? 'Credited' : 'Pending Feedback'}
-
-                                                                            </span>
-
-                                                                        )}
-
-                                                                    </div>
-
-
-
-                                                                    {/* Candidate Email / Identifier */}
-
-                                                                    <p className="text-xs text-slate-500 flex items-center gap-1.5 truncate">
-
-                                                                        <Mail className="w-3 h-3 text-slate-400 shrink-0" />
-
-                                                                        <span className="truncate">{session.candidateDetails?.email || session.candidateId}</span>
-
-                                                                        <span className="text-slate-300">•</span>
-
-                                                                        <span className="font-mono text-[10px] text-slate-400">ID: {session.sessionId || session._id}</span>
-
-                                                                    </p>
-
-
-
-                                                                    {/* Topic Badges */}
-
-                                                                    <div className="flex flex-wrap items-center gap-1.5 pt-1">
-
-                                                                        {(session.topics?.length ? session.topics : ['1:1 Technical Interview']).map((t, idx) => (
-
-                                                                            <span key={idx} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100">
-
-                                                                                {t}
-
-                                                                            </span>
-
-                                                                        ))}
-
-                                                                    </div>
-
-                                                                </div>
-
-                                                            </div>
-
-                                                        </div>
-
-
-
-                                                        {/* Right: Actions Container */}
-
-                                                        <div className="flex items-center gap-2 flex-wrap lg:justify-end shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
-
-                                                            {session.status?.toLowerCase() === 'cancelled' ? (
-
-                                                                <span className="text-xs text-rose-600 font-bold px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200">
-
-                                                                    Cancelled
-
-                                                                </span>
-
-                                                            ) : session.status?.toLowerCase() === 'completed' || ended ? (
-
-                                                                /* Action: Concluded Session / Evaluation (Prioritized over Live) */
-
-                                                                reviewed ? (
-
-                                                                    <button
-
-                                                                        onClick={() => setSelectedSessionModal(session)}
-
-                                                                        className="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
-
-                                                                    >
-
-                                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-
-                                                                        <span>Evaluation Completed</span>
-
-                                                                    </button>
-
-                                                                ) : (
-
-                                                                    <button
-
-                                                                        onClick={() => openReviewModal(session)}
-
-                                                                        className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-2xs cursor-pointer transition-colors animate-pulse"
-
-                                                                    >
-
-                                                                        <Star className="w-3.5 h-3.5 fill-current" />
-
-                                                                        <span>Review Candidate</span>
-
-                                                                    </button>
-
-                                                                )
-
-                                                            ) : activeNow ? (
-
-                                                                /* Action: Live Meeting Room Join & Mark Absent */
-
-                                                                (() => {
-
-                                                                    const cardStartMs = start.getTime();
-
-                                                                    const cardGraceEndMs = cardStartMs + noShowGraceMinutes * 60 * 1000;
-
-                                                                    const cardNowMs = currentTime.getTime();
-
-                                                                    const cardGraceRemMs = Math.max(0, cardGraceEndMs - cardNowMs);
-
-                                                                    const cardGraceRemMin = Math.floor(cardGraceRemMs / 60000);
-
-                                                                    const cardGraceRemSec = Math.floor((cardGraceRemMs % 60000) / 1000);
-
-                                                                    const hasCandidateJoinedCard = Boolean((session as any).candidateJoinedAt || (session as any).attendanceStatus === 'attended');
-
-                                                                    const canMarkAbsentCard = canMarkNoShow(session);
-
-                                                                    const isSessionConcludedCard = isSessionEnded(session);
-
-
-
-                                                                    return (
-
-                                                                        <div className="flex flex-col items-end gap-1.5 w-full sm:w-auto">
-
-                                                                            <div className="flex items-center gap-2">
-
-                                                                                {!hasMeet ? (
-                                                                                    <button
-                                                                                        onClick={() => openMeetModal(session)}
-                                                                                        className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-all animate-pulse active:scale-95"
-                                                                                    >
-                                                                                        <Video className="w-4 h-4" />
-                                                                                        <span>+ Add Meet Link to Join</span>
-                                                                                    </button>
-                                                                                ) : (
-                                                                                    <div className="flex items-center gap-1.5">
-                                                                                        <button
-                                                                                            onClick={() => handleJoin(session)}
-                                                                                            disabled={loading}
-                                                                                            className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center gap-2 shadow-md cursor-pointer transition-all animate-pulse"
-                                                                                        >
-                                                                                            <Video className="w-4 h-4" />
-                                                                                            <span>Join Live Meeting</span>
-                                                                                        </button>
-                                                                                        <button
-                                                                                            onClick={() => openMeetModal(session)}
-                                                                                            className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-blue-600 shadow-2xs transition-colors cursor-pointer"
-                                                                                            title="Edit Google Meet Link"
-                                                                                        >
-                                                                                            <Video className="w-3.5 h-3.5" />
-                                                                                        </button>
-                                                                                    </div>
-                                                                                )}
-
-
-
-                                                                                {hasCandidateJoinedCard ? (
-
-                                                                                    <span className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold text-xs flex items-center gap-1.5">
-
-                                                                                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-
-                                                                                        <span>Candidate Joined</span>
-
-                                                                                    </span>
-
-                                                                                ) : canMarkAbsentCard ? (
-
-                                                                                    <button
-
-                                                                                        onClick={() => setNoShowModalSession(session)}
-
-                                                                                        className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
-
-                                                                                    >
-
-                                                                                        <UserX className="w-3.5 h-3.5 text-white" />
-
-                                                                                        <span>Mark Absent</span>
-
-                                                                                    </button>
-
-                                                                                ) : isSessionConcludedCard ? (
-
-                                                                                    <button
-
-                                                                                        disabled={true}
-
-                                                                                        className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1.5 cursor-not-allowed"
-
-                                                                                    >
-
-                                                                                        <span>Session Concluded</span>
-
-                                                                                    </button>
-
-                                                                                ) : (
-
-                                                                                    <button
-
-                                                                                        disabled={true}
-
-                                                                                        title="Candidate has 15 minutes from the scheduled start time to join."
-
-                                                                                        className="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs flex items-center gap-1.5 cursor-not-allowed"
-
-                                                                                    >
-
-                                                                                        <Lock className="w-3 h-3 text-slate-400" />
-
-                                                                                        <span>Mark Absent (Locked - {cardGraceRemMin}m {cardGraceRemSec.toString().padStart(2, '0')}s)</span>
-
-                                                                                    </button>
-
-                                                                                )}
-
-                                                                            </div>
-
-                                                                            {!hasCandidateJoinedCard && (
-
-                                                                                <p className="text-[11px] text-slate-500 max-w-xs text-right leading-tight">
-
-                                                                                    {canMarkAbsentCard
-
-                                                                                        ? "Candidate has not joined within the grace period. You may now mark them absent."
-
-                                                                                        : isSessionConcludedCard
-
-                                                                                        ? "Session concluded."
-
-                                                                                        : "Candidate has 15 minutes from the scheduled start time to join. You can mark them absent only after the grace period if they have not joined."}
-
-                                                                                </p>
-
-                                                                            )}
-
-                                                                        </div>
-
-                                                                    );
-
-                                                                })()
-
-                                                            ) : !ended ? (
-
-                                                                /* Action: Upcoming Confirmed Meeting */
-
-                                                                <div className="flex items-center gap-1.5">
-
-                                                                    {!hasMeet ? (
-                                                                        <button
-                                                                            onClick={() => openMeetModal(session)}
-                                                                            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm shadow-amber-600/25 cursor-pointer transition-all active:scale-95"
-                                                                        >
-                                                                            <Video className="w-3.5 h-3.5" />
-                                                                            <span>+ Add Meet Link</span>
-                                                                        </button>
-                                                                    ) : (
-                                                                        <>
-                                                                            <button
-                                                                                onClick={() => handleJoin(session)}
-                                                                                className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-700 font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
-                                                                                title={`Access activates at scheduled start time (${formatTimeInTz(start)})`}
-                                                                            >
-                                                                                <Video className="w-3.5 h-3.5 text-slate-400" />
-                                                                                <span>Join ({formatTimeInTz(start)})</span>
-                                                                            </button>
-                                                                            <button
-                                                                                onClick={() => openMeetModal(session)}
-                                                                                className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-blue-600 shadow-2xs transition-colors cursor-pointer"
-                                                                                title="Edit Google Meet Link"
-                                                                            >
-                                                                                <Video className="w-3.5 h-3.5" />
-                                                                            </button>
-                                                                        </>
-                                                                    )}
-
-
-
-                                                                    {/* Quick Google Calendar Link */}
-
-                                                                    <a
-
-                                                                        href={generateGoogleCalendarUrl(session)}
-
-                                                                        target="_blank"
-
-                                                                        rel="noopener noreferrer"
-
-                                                                        className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-blue-600 shadow-2xs transition-colors"
-
-                                                                        title="Add to Google Calendar"
-
-                                                                    >
-
-                                                                        <CalendarIcon className="w-3.5 h-3.5" />
-
-                                                                    </a>
-
-
-
-                                                                    <button
-
-                                                                        onClick={() => downloadIcsFile(session)}
-
-                                                                        className="p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 hover:text-slate-900 shadow-2xs transition-colors cursor-pointer"
-
-                                                                        title="Download .ics Calendar Invite"
-
-                                                                    >
-
-                                                                        <Download className="w-3.5 h-3.5" />
-
-                                                                    </button>
-
-                                                                </div>
-
-                                                            ) : null}
-
-
-
-                                                            {/* Secondary Action: View Candidate Resume */}
-
-                                                            <button
-
-                                                                onClick={() => handleViewResume(session)}
-
-                                                                className="px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
-
-                                                                title="Open candidate resume"
-
-                                                            >
-
-                                                                <FileText className="w-3.5 h-3.5 text-blue-600" />
-
-                                                                <span className="hidden sm:inline">Resume</span>
-
-                                                            </button>
-
-
-
-                                                            {/* Secondary Action: Session Details Modal */}
-
-                                                            <button
-
-                                                                onClick={() => setSelectedSessionModal(session)}
-
-                                                                className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center gap-1 shadow-2xs cursor-pointer transition-colors"
-
-                                                            >
-
-                                                                <span>Details</span>
-
-                                                                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-
-                                                            </button>
-
-                                                        </div>
-
-                                                    </div>
-
-                                                </div>
-
-                                            );
-
-                                        })}
-
-                                    </div>
-
-                                </section>
-
-                            );
-
-                        })
-
-                    )}
-
-
-
-                    {/* Agenda Pagination Controls */}
-
-                    {totalPages > 1 && (
-
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200/80 pt-5 px-2">
-
-                            <p className="text-xs text-slate-500 font-medium">
-
-                                Showing page <span className="font-bold text-slate-800">{currentPage}</span> of <span className="font-bold text-slate-800">{totalPages}</span> ({groupedDateSessions.length} active {groupedDateSessions.length === 1 ? 'date' : 'dates'})
-
-                            </p>
-
-                            <div className="flex items-center gap-2">
-
-                                <button
-
-                                    type="button"
-
-                                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-
-                                    disabled={currentPage === 1}
-
-                                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
-
-                                >
-
-                                    Previous
-
-                                </button>
-
-                                <span className="text-xs font-bold text-slate-700 px-2">
-
-                                    {currentPage} / {totalPages}
-
-                                </span>
-
-                                <button
-
-                                    type="button"
-
-                                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-
-                                    disabled={currentPage === totalPages}
-
-                                    className="px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
-
-                                >
-
-                                    Next
-
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    )}
-
-                </div>
-
             </div>
 
 

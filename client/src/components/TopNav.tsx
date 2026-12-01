@@ -30,16 +30,55 @@ import {
   Check,
   ExternalLink,
   BookOpen,
-  LifeBuoy
+  LifeBuoy,
+  Wallet
 } from "lucide-react";
 import { useSocketEvent, useDataSync } from "../context/SocketContext";
+
+function formatRelativeTime(dateString?: string) {
+  if (!dateString) return "";
+  try {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffSecs = Math.floor((now.getTime() - date.getTime()) / 1000);
+    if (diffSecs < 60) return "Just now";
+    const diffMins = Math.floor(diffSecs / 60);
+    if (diffMins < 60) return `${diffMins}m ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  } catch {
+    return "";
+  }
+}
+
+function getNotificationIcon(type?: string, title?: string) {
+  const t = (type || "").toLowerCase();
+  const text = (title || "").toLowerCase();
+  if (text.includes("payout") || text.includes("wallet") || text.includes("credited") || text.includes("earnings")) {
+    return <Wallet size={15} className="text-emerald-600" />;
+  }
+  if (t === "session" || text.includes("meeting") || text.includes("session") || text.includes("booking") || text.includes("booked")) {
+    return <Calendar size={15} className="text-[#0755E8]" />;
+  }
+  if (t === "success" || text.includes("completed") || text.includes("confirmed") || text.includes("approved")) {
+    return <CheckCircle2 size={15} className="text-emerald-500" />;
+  }
+  if (t === "warning" || text.includes("starting soon") || text.includes("urgent") || text.includes("reminder")) {
+    return <Clock size={15} className="text-amber-500" />;
+  }
+  return <Bell size={15} className="text-[#0755E8]" />;
+}
 
 interface Notification {
   id: string;
   _id?: string;
   title: string;
   message: string;
-  time: string;
+  time?: string;
+  createdAt?: string;
   read?: boolean;
   isRead?: boolean;
   type: "info" | "success" | "warning" | "error" | "feedback_request";
@@ -87,6 +126,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
         id: n._id || n.id,
         isRead: Boolean(n.isRead ?? n.read),
         read: Boolean(n.isRead ?? n.read),
+        createdAt: n.createdAt || n.time || new Date().toISOString(),
       }));
       setNotifications(formatted);
     } catch (err) {
@@ -267,17 +307,18 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
   const avatarSrc = getProfileImageUrl(user?.profileImage || (user as any)?.photoUrl);
 
   return (
-    <header className="h-[72px] w-full bg-white/95 backdrop-blur-xl border-b border-slate-200/80 sticky top-0 z-50 shadow-xs font-sans">
+    <header className="h-16 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50 shadow-[0_1px_3px_rgba(15,23,42,0.05)] font-sans">
       <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 lg:gap-4">
-        {/* Left Side: Mobile Hamburger (on < lg) + Brand Logo */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        {/* ========================================================= */}
+        {/* LEFT: Mockeefy Logo aligned with the 240px Side Nav       */}
+        {/* ========================================================= */}
+        <div className="flex items-center justify-start lg:justify-center lg:w-[240px] shrink-0 h-full">
           {user?.userType === 'expert' && (
             <button
               onClick={() => {
                 if (onOpenSidebar) onOpenSidebar();
-                setIsMobileMenuOpen((prev) => !prev);
               }}
-              className="lg:hidden p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-all active:scale-95 cursor-pointer"
+              className="lg:hidden p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-all active:scale-95 cursor-pointer mr-1"
               aria-label="Open Navigation Menu"
             >
               <Menu size={22} />
@@ -285,16 +326,14 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
           )}
 
           {showLogo && (
-            <Link to="/dashboard" className="flex items-center gap-2.5 sm:gap-3 group active:scale-95 transition-transform">
-              <MockeefyLogo className="h-9 w-9 sm:h-9.5 sm:w-9.5" variant="brand" />
-              <div className="flex flex-col justify-center">
-                <span className="text-[20px] sm:text-[21px] font-sans font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors leading-none">
-                  Mockeefy
-                </span>
-                <span className="text-[9.5px] text-slate-400 tracking-wider font-bold uppercase leading-tight mt-0.5">
-                  {user?.userType === 'admin' ? "Admin Console" : "Expert Terminal"}
-                </span>
-              </div>
+            <Link
+              to="/dashboard"
+              className="flex items-center gap-2.5 group active:scale-95 transition-transform"
+            >
+              <MockeefyLogo className="h-8.5 w-8.5 sm:h-9 sm:w-9" variant="brand" />
+              <span className="text-[19px] sm:text-[20px] font-sans font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
+                Mockeefy
+              </span>
             </Link>
           )}
         </div>
@@ -331,7 +370,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
           )}
 
           {isNotificationsOpen && (
-             <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[76px] sm:top-full sm:right-0 sm:-translate-x-3 sm:mt-2.5 w-auto sm:w-[360px] max-w-sm mx-auto sm:max-w-none bg-white border border-slate-200 rounded-2xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+             <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[68px] sm:top-full sm:right-0 sm:-translate-x-3 sm:mt-2.5 w-auto sm:w-[380px] max-w-sm mx-auto sm:max-w-none bg-white border border-slate-200/90 rounded-2xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex justify-between items-center">
                   <div className="flex items-center gap-2">
                     <h3 className="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">Notifications</h3>
@@ -343,7 +382,10 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                   </div>
                   <div className="flex items-center gap-2">
                     {unreadCount > 0 && (
-                      <button onClick={markAllAsRead} className="text-[11px] text-[#0755E8] hover:text-[#0645C7] font-semibold cursor-pointer hover:underline flex items-center gap-1">
+                      <button 
+                        onClick={markAllAsRead} 
+                        className="text-[11px] text-[#0755E8] hover:text-[#0645C7] font-semibold cursor-pointer hover:underline flex items-center gap-1 active:scale-95 transition-transform"
+                      >
                         <CheckCheck size={13} />
                         <span>Mark all read</span>
                       </button>
@@ -357,7 +399,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                     </button>
                   </div>
                 </div>
-                <div className="max-h-[min(65vh,380px)] overflow-y-auto divide-y divide-slate-100 overscroll-contain">
+                <div className="max-h-[min(65vh,380px)] overflow-y-auto divide-y divide-slate-100 overscroll-contain thin-scrollbar">
                     {loadingNotifications ? (
                       <div className="p-8 text-center text-xs text-slate-400">Loading notifications...</div>
                     ) : notifications.length === 0 ? (
@@ -366,7 +408,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                           <Bell size={18} />
                         </div>
                         <p className="text-slate-700 text-xs font-semibold">All caught up!</p>
-                        <p className="text-slate-400 text-[11px] mt-0.5">No new notifications</p>
+                        <p className="text-slate-400 text-[11px] mt-0.5">No new notifications right now</p>
                       </div>
                     ) : (
                       notifications.map(n => {
@@ -382,23 +424,41 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                                  navigate(n.metadata.link);
                                } else if (n.metadata?.sessionId) {
                                  navigate(`/dashboard/sessions?sessionId=${n.metadata.sessionId}&action=feedback`);
+                               } else if (n.title?.toLowerCase().includes("payout") || n.message?.toLowerCase().includes("credited")) {
+                                 navigate(`/dashboard/withdraw`);
+                               } else if (n.title?.toLowerCase().includes("booking") || n.title?.toLowerCase().includes("session")) {
+                                 navigate(`/dashboard/sessions`);
                                }
                              }}
-                             className={`px-4 py-3 hover:bg-slate-50/80 cursor-pointer transition-colors flex items-start gap-3 relative group ${isItemUnread ? "bg-[#F5F8FF]/80" : ""}`}
+                             className={`px-4 py-3 hover:bg-slate-50/90 active:bg-slate-100/80 cursor-pointer transition-colors flex items-start gap-3 relative group ${isItemUnread ? "bg-[#F5F8FF]/80" : ""}`}
                            >
-                              <div className="w-8 h-8 rounded-xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0 mt-0.5 text-[#0755E8]">
-                                 <Bell size={15} />
+                              <div className="w-8 h-8 rounded-full bg-white border border-slate-200/80 shadow-2xs flex items-center justify-center shrink-0 mt-0.5">
+                                 {getNotificationIcon(n.type, n.title)}
                               </div>
                               <div className="flex-1 min-w-0">
-                                 <p className={`text-xs truncate ${isItemUnread ? "font-bold text-slate-900" : "font-medium text-slate-700"}`}>{n.title}</p>
-                                 <p className="text-slate-500 text-[11px] mt-0.5 line-clamp-2 leading-relaxed">{n.message}</p>
+                                 <div className="flex items-center justify-between gap-2">
+                                   <p className={`text-xs truncate ${isItemUnread ? "font-bold text-slate-900" : "font-medium text-slate-700"}`}>
+                                     {n.title}
+                                   </p>
+                                   {n.createdAt && (
+                                     <span className="text-[10px] text-slate-400 shrink-0 font-normal">
+                                       {formatRelativeTime(n.createdAt)}
+                                     </span>
+                                   )}
+                                 </div>
+                                 <p className="text-slate-500 text-[11px] mt-0.5 line-clamp-2 leading-relaxed">
+                                   {n.message}
+                                 </p>
                               </div>
                               {isItemUnread && (
                                  <div className="flex items-center gap-1.5 shrink-0 mt-1 self-start">
                                    <button
                                      type="button"
                                      title="Mark as read"
-                                     onClick={(e) => markAsRead(notifId, e)}
+                                     onClick={(e) => {
+                                       e.stopPropagation();
+                                       markAsRead(notifId, e);
+                                     }}
                                      className="p-1 rounded-full text-slate-400 hover:text-[#0755E8] hover:bg-blue-50 transition-colors cursor-pointer"
                                    >
                                      <CheckCheck size={13} />
@@ -410,6 +470,17 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                          );
                       })
                     )}
+                </div>
+
+                <div className="p-2 border-t border-slate-100 bg-slate-50/50">
+                  <Link
+                    to="/notifications"
+                    onClick={() => setIsNotificationsOpen(false)}
+                    className="w-full py-1.5 px-3 text-center text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] hover:bg-[#EAF2FF]/60 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <span>See all notifications</span>
+                    <ChevronRight size={13} />
+                  </Link>
                 </div>
              </div>
           )}
@@ -444,11 +515,11 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
           )}
 
           {isHelpOpen && (
-            <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[76px] sm:top-full sm:-right-12 md:sm:right-0 sm:mt-2.5 w-auto sm:w-[480px] max-w-[calc(100vw-24px)] bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[76px] sm:top-full sm:right-0 sm:mt-2.5 w-auto sm:w-[480px] max-w-[calc(100vw-24px)] bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
               {/* Header */}
               <div className="px-5 py-3.5 border-b border-slate-100 bg-gradient-to-r from-blue-50/70 via-indigo-50/30 to-white flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-full bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
                     <BookOpen size={16} />
                   </div>
                   <div>
@@ -458,12 +529,12 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                         Guide
                       </span>
                     </div>
-                    <p className="text-slate-500 text-[11px]">Everything you need to know as a Mockeefy Expert</p>
+                    <p className="text-slate-500 text-[11px] mt-0.5">Everything you need to know as a Mockeefy Expert</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsHelpOpen(false)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                   aria-label="Close help"
                 >
                   <X size={16} />
@@ -471,7 +542,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               </div>
 
               {/* Category Filter Pills */}
-              <div className="px-4 py-2 border-b border-slate-100 bg-slate-50/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {[
                   { id: "all", label: "All Topics" },
                   { id: "interviews", label: "Interviews" },
@@ -482,10 +553,10 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                   <button
                     key={tab.id}
                     onClick={() => setHelpTab(tab.id as any)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       helpTab === tab.id
-                        ? "bg-[#0755E8] text-white shadow-xs"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
+                        ? "bg-[#0755E8] text-white shadow-sm shadow-blue-500/20 active:scale-95"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white border border-transparent hover:border-slate-200/70"
                     }`}
                   >
                     {tab.label}
@@ -494,118 +565,174 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               </div>
 
               {/* Scrollable Content Body */}
-              <div className="p-4 max-h-[min(65vh,480px)] overflow-y-auto space-y-3 text-slate-700 text-xs overscroll-contain">
+              <div className="p-4 max-h-[min(65vh,480px)] overflow-y-auto space-y-3.5 text-slate-700 text-xs overscroll-contain thin-scrollbar">
                 {/* 1. Mock Interviews Card */}
                 {(helpTab === "all" || helpTab === "interviews") && (
-                  <div className="p-3.5 rounded-xl bg-blue-50/40 border border-blue-100/80 hover:border-blue-200 transition-all">
-                    <div className="flex items-center gap-2 mb-2 text-[#0755E8] font-bold text-xs">
-                      <div className="w-5 h-5 rounded-md bg-[#0755E8]/10 flex items-center justify-center">
-                        <Video size={13} className="text-[#0755E8]" />
+                  <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-blue-200/80 transition-all overflow-hidden group">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-blue-50/80 via-blue-50/30 to-white border-b border-blue-100/60 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-blue-200/80 shadow-2xs flex items-center justify-center text-[#0755E8]">
+                          <Video size={13} />
+                        </div>
+                        <span className="text-xs font-bold text-slate-900 tracking-tight">Mock Interview Guidelines & Lifecycle</span>
                       </div>
-                      <span>Mock Interview Guidelines & Lifecycle</span>
+                      <span className="text-[10px] font-bold text-[#0755E8] bg-blue-100/60 px-2 py-0.5 rounded-full">
+                        Conduct
+                      </span>
                     </div>
-                    <ul className="space-y-1.5 text-slate-600 pl-6 list-disc text-[11px] leading-relaxed marker:text-blue-500">
-                      <li>
-                        <strong className="text-slate-800">Join 2–3 mins early:</strong> Test your camera, microphone, and internet connection before the candidate arrives.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">In-Meeting Tools:</strong> Candidate resume and collaborative live coding runner are directly available inside the room.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Submit Scorecard within 2 hrs:</strong> Fill out the detailed evaluation & scores promptly so candidate receives feedback and your payout is unlocked.
-                      </li>
-                    </ul>
+                    <div className="p-3.5 space-y-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8] mt-1.5 shrink-0 ring-4 ring-blue-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Join 2–3 mins early:</strong> Test your camera, microphone, and internet connection before the candidate arrives.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8] mt-1.5 shrink-0 ring-4 ring-blue-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">In-Meeting Tools:</strong> Candidate resume and collaborative live coding runner are directly available inside the room.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8] mt-1.5 shrink-0 ring-4 ring-blue-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Submit Scorecard within 2 hrs:</strong> Fill out the detailed evaluation & scores promptly so candidate receives feedback and your payout is unlocked.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {/* 2. Availability & 11:30 PM Cutoff Card */}
                 {(helpTab === "all" || helpTab === "availability") && (
-                  <div className="p-3.5 rounded-xl bg-amber-50/40 border border-amber-100/80 hover:border-amber-200 transition-all">
-                    <div className="flex items-center gap-2 mb-2 text-amber-700 font-bold text-xs">
-                      <div className="w-5 h-5 rounded-md bg-amber-500/10 flex items-center justify-center">
-                        <Clock size={13} className="text-amber-700" />
+                  <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-amber-200/80 transition-all overflow-hidden group">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-white border-b border-amber-100/60 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-amber-200/80 shadow-2xs flex items-center justify-center text-amber-700">
+                          <Clock size={13} />
+                        </div>
+                        <span className="text-xs font-bold text-slate-900 tracking-tight">Availability & 11:30 PM Daily Cutoff</span>
                       </div>
-                      <span>Availability & 11:30 PM Daily Cutoff</span>
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100/60 px-2 py-0.5 rounded-full">
+                        Schedule
+                      </span>
                     </div>
-                    <ul className="space-y-1.5 text-slate-600 pl-6 list-disc text-[11px] leading-relaxed marker:text-amber-500">
-                      <li>
-                        <strong className="text-slate-800">Slot Durations:</strong> Configure 30-min or 60-min sessions with automatic break buffers.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Strict 11:30 PM Cutoff:</strong> No interview slots may begin past 11:30 PM (or 11:00 PM for 60m slots) to adhere to platform hours.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Dynamic Slot Rollover:</strong> Active weekly slots automatically rollover daily without manual re-entry.
-                      </li>
-                    </ul>
+                    <div className="p-3.5 space-y-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0 ring-4 ring-amber-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Slot Durations:</strong> Configure 30-min or 60-min sessions with automatic break buffers.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0 ring-4 ring-amber-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Strict 11:30 PM Cutoff:</strong> No interview slots may begin past 11:30 PM (or 11:00 PM for 60m slots) to adhere to platform hours.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0 ring-4 ring-amber-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Dynamic Slot Rollover:</strong> Active weekly slots automatically rollover daily without manual re-entry.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {/* 3. Weekly Wednesday Payout Policy Card */}
                 {(helpTab === "all" || helpTab === "payouts") && (
-                  <div className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-100/80 hover:border-emerald-200 transition-all">
-                    <div className="flex items-center gap-2 mb-2 text-emerald-700 font-bold text-xs">
-                      <div className="w-5 h-5 rounded-md bg-emerald-500/10 flex items-center justify-center">
-                        <CreditCard size={13} className="text-emerald-700" />
+                  <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-emerald-200/80 transition-all overflow-hidden group">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-white border-b border-emerald-100/60 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-emerald-200/80 shadow-2xs flex items-center justify-center text-emerald-700">
+                          <CreditCard size={13} />
+                        </div>
+                        <span className="text-xs font-bold text-slate-900 tracking-tight">Weekly Wednesday Payout Policy</span>
                       </div>
-                      <span>Weekly Wednesday Payout Policy</span>
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded-full">
+                        Earnings
+                      </span>
                     </div>
-                    <ul className="space-y-1.5 text-slate-600 pl-6 list-disc text-[11px] leading-relaxed marker:text-emerald-500">
-                      <li>
-                        <strong className="text-slate-800">Wednesday 10:00 AM IST:</strong> Payout requests are verified, audited, and processed every week on Wednesday.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Submission Cutoff:</strong> To receive your payout in the current week, request your withdrawal before Wednesday 10:00 AM IST.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">Minimum Balance:</strong> Withdrawals can only be initiated when available balance meets or exceeds the admin-set minimum.
-                      </li>
-                    </ul>
+                    <div className="p-3.5 space-y-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0 ring-4 ring-emerald-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Wednesday 10:00 AM IST:</strong> Payout requests are verified, audited, and processed every week on Wednesday.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0 ring-4 ring-emerald-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Submission Cutoff:</strong> To receive your payout in the current week, request your withdrawal before Wednesday 10:00 AM IST.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0 ring-4 ring-emerald-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Minimum Balance:</strong> Withdrawals can only be initiated when available balance meets or exceeds the admin-set minimum.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {/* 4. Attendance & Rescheduling Card */}
                 {(helpTab === "all" || helpTab === "interviews") && (
-                  <div className="p-3.5 rounded-xl bg-purple-50/40 border border-purple-100/80 hover:border-purple-200 transition-all">
-                    <div className="flex items-center gap-2 mb-2 text-purple-700 font-bold text-xs">
-                      <div className="w-5 h-5 rounded-md bg-purple-500/10 flex items-center justify-center">
-                        <ShieldCheck size={13} className="text-purple-700" />
+                  <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-purple-200/80 transition-all overflow-hidden group">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-purple-50/80 via-purple-50/30 to-white border-b border-purple-100/60 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-purple-200/80 shadow-2xs flex items-center justify-center text-purple-700">
+                          <ShieldCheck size={13} />
+                        </div>
+                        <span className="text-xs font-bold text-slate-900 tracking-tight">Attendance & Quality Standards</span>
                       </div>
-                      <span>Attendance & Quality Standards</span>
+                      <span className="text-[10px] font-bold text-purple-700 bg-purple-100/60 px-2 py-0.5 rounded-full">
+                        Policy
+                      </span>
                     </div>
-                    <ul className="space-y-1.5 text-slate-600 pl-6 list-disc text-[11px] leading-relaxed marker:text-purple-500">
-                      <li>
-                        <strong className="text-slate-800">Zero No-Shows:</strong> Punctuality directly influences your mentor badge, ranking, and booking requests.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">6-Hour Notice:</strong> Reschedule at least 6 hours in advance for emergencies so candidates can plan accordingly.
-                      </li>
-                      <li>
-                        <strong className="text-slate-800">10-Min Candidate Window:</strong> Please wait at least 10 minutes in the call room if a candidate runs late.
-                      </li>
-                    </ul>
+                    <div className="p-3.5 space-y-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-500 mt-1.5 shrink-0 ring-4 ring-purple-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">Zero No-Shows:</strong> Punctuality directly influences your mentor badge, ranking, and booking requests.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-500 mt-1.5 shrink-0 ring-4 ring-purple-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">6-Hour Notice:</strong> Reschedule at least 6 hours in advance for emergencies so candidates can plan accordingly.
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-purple-500 mt-1.5 shrink-0 ring-4 ring-purple-50" />
+                        <p className="text-[11.5px] leading-relaxed text-slate-600">
+                          <strong className="font-semibold text-slate-900">10-Min Candidate Window:</strong> Please wait at least 10 minutes in the call room if a candidate runs late.
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 )}
 
                 {/* 5. Direct Help Desk & Support */}
                 {(helpTab === "all" || helpTab === "support") && (
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 shadow-2xs">
+                  <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/90 shadow-2xs">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2 text-slate-900 font-bold text-xs">
-                        <div className="w-5 h-5 rounded-md bg-blue-100 text-[#0755E8] flex items-center justify-center">
-                          <LifeBuoy size={13} />
+                        <div className="w-6 h-6 rounded-lg bg-blue-100 text-[#0755E8] flex items-center justify-center">
+                          <LifeBuoy size={14} />
                         </div>
                         <span>Need Help or Live Assistance?</span>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60 flex items-center gap-1">
+                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                         Active Support
                       </span>
                     </div>
-                    <p className="text-slate-500 text-[11px] leading-relaxed mb-3">
+                    <p className="text-slate-500 text-[11.5px] leading-relaxed mb-3">
                       Encountered an ongoing session issue, technical glitch, dispute, or payout question? Our expert support team is here to assist.
                     </p>
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-white p-2 rounded-xl border border-slate-200/90 shadow-2xs">
                       <div className="flex items-center gap-2 flex-1 min-w-0 px-2 py-1">
                         <Mail size={14} className="text-[#0755E8] shrink-0" />
                         <span className="text-xs font-semibold text-slate-800 truncate select-all">
@@ -616,7 +743,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                         <button
                           type="button"
                           onClick={handleCopyEmail}
-                          className="px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
                         >
                           {copiedEmail ? (
                             <>
@@ -632,7 +759,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                         </button>
                         <a
                           href="mailto:support@mockeefy.com?subject=Expert%20Assistance%20Request"
-                          className="px-2.5 py-1 text-[11px] font-semibold text-white bg-[#0755E8] hover:bg-[#0645C7] rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
+                          className="px-3 py-1.5 text-[11px] font-semibold text-white bg-[#0755E8] hover:bg-[#0645C7] rounded-lg transition-all flex items-center gap-1 shadow-xs active:scale-95"
                         >
                           <span>Email Desk</span>
                           <ExternalLink size={11} />
@@ -645,12 +772,12 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
 
               {/* Quick Navigation Footer */}
               <div className="px-4 py-2.5 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-slate-500">Quick Shortcuts:</span>
-                <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Quick Shortcuts:</span>
+                <div className="flex items-center gap-1 text-[11px] font-semibold">
                   <Link
                     to="/dashboard/sessions"
                     onClick={closeAllDropdowns}
-                    className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
                   >
                     Sessions
                   </Link>
@@ -658,7 +785,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                   <Link
                     to="/dashboard/availability"
                     onClick={closeAllDropdowns}
-                    className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
                   >
                     Availability
                   </Link>
@@ -666,7 +793,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                   <Link
                     to="/dashboard/withdraw"
                     onClick={closeAllDropdowns}
-                    className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
                   >
                     Payouts
                   </Link>
@@ -674,7 +801,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                   <Link
                     to="/dashboard/profile"
                     onClick={closeAllDropdowns}
-                    className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
+                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
                   >
                     Profile
                   </Link>

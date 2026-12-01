@@ -41,7 +41,7 @@ function ActiveGoogleButton({
       type="button"
       onClick={() => handleClick()}
       disabled={disabled}
-      className="w-full h-11 rounded-full border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center gap-3 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+      className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50/90 hover:border-slate-300 transition-all flex items-center justify-center gap-2.5 shadow-2xs active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
     >
       <GoogleIcon />
       {label}
@@ -57,7 +57,7 @@ function DisabledGoogleButton({
     <button
       type="button"
       onClick={() => onError("Google Sign-In is unavailable. VITE_GOOGLE_CLIENT_ID is not configured.")}
-      className="w-full h-11 rounded-full border border-slate-200 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center gap-3 shadow-sm disabled:opacity-60 cursor-pointer"
+      className="w-full h-11 rounded-xl border border-slate-200/90 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50/90 hover:border-slate-300 transition-all flex items-center justify-center gap-2.5 shadow-2xs active:scale-[0.99] disabled:opacity-60 cursor-pointer"
     >
       <GoogleIcon />
       {label}

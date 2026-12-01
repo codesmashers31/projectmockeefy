@@ -1,0 +1,247 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/components/UserShell.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=92f38c84"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport1_react from "/node_modules/.vite/deps/react.js?v=92f38c84"; const Suspense = __vite__cjsImport1_react["Suspense"]; const useEffect = __vite__cjsImport1_react["useEffect"];
+import { Outlet } from "/node_modules/.vite/deps/react-router-dom.js?v=92f38c84";
+import DashboardLayout from "/src/components/DashboardLayout.tsx";
+import { SkeletonContext } from "/src/context/SkeletonContext.tsx";
+const prefetchTabs = () => {
+  try {
+    import("/src/pages/CertificatesPage.tsx");
+    import("/src/pages/UserProfile.tsx");
+    import("/src/components/MySessions.tsx");
+  } catch {
+  }
+};
+export default function UserShell() {
+  _s();
+  useEffect(() => {
+    prefetchTabs();
+  }, []);
+  return /* @__PURE__ */ jsxDEV(DashboardLayout, { children: /* @__PURE__ */ jsxDEV(SkeletonContext.Consumer, { children: ({ showSkeletons }) => /* @__PURE__ */ jsxDEV(
+    Suspense,
+    {
+      fallback: /* @__PURE__ */ jsxDEV("div", { className: "sidebar-main-card relative w-full rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-6 md:p-8 overflow-hidden pb-12 font-sans text-left shadow-[0_1px_3px_rgba(0,0,0,0.03)] animate-in fade-in duration-150", children: /* @__PURE__ */ jsxDEV("div", { className: "w-full space-y-6 relative z-10", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "flex items-center justify-between flex-wrap gap-3 border-b border-slate-200/80 pb-4", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-3 min-w-0", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "w-10 h-10 rounded-xl bg-slate-100 border border-slate-200/80 animate-pulse shrink-0" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+              lineNumber: 33,
+              columnNumber: 23
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { className: "space-y-1.5 min-w-0", children: [
+              /* @__PURE__ */ jsxDEV("div", { className: "h-6 w-48 rounded-lg bg-slate-200/80 animate-pulse" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                lineNumber: 35,
+                columnNumber: 25
+              }, this),
+              /* @__PURE__ */ jsxDEV("div", { className: "h-3.5 w-64 rounded bg-slate-100 animate-pulse" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                lineNumber: 36,
+                columnNumber: 25
+              }, this)
+            ] }, void 0, true, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+              lineNumber: 34,
+              columnNumber: 23
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+            lineNumber: 32,
+            columnNumber: 21
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-2", children: [
+            /* @__PURE__ */ jsxDEV("div", { className: "h-8 w-24 rounded-xl bg-slate-100 border border-slate-200/70 animate-pulse" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+              lineNumber: 40,
+              columnNumber: 23
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { className: "h-8 w-28 rounded-xl bg-slate-100 animate-pulse" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+              lineNumber: 41,
+              columnNumber: 23
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+            lineNumber: 39,
+            columnNumber: 21
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+          lineNumber: 31,
+          columnNumber: 19
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-2 overflow-x-auto py-1", children: [
+          /* @__PURE__ */ jsxDEV("div", { className: "h-8 w-20 rounded-xl bg-slate-200 border border-slate-200 animate-pulse shrink-0" }, void 0, false, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+            lineNumber: 47,
+            columnNumber: 21
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "h-8 w-28 rounded-xl bg-slate-100 border border-slate-200/80 animate-pulse shrink-0" }, void 0, false, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+            lineNumber: 48,
+            columnNumber: 21
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "h-8 w-28 rounded-xl bg-slate-100 border border-slate-200/80 animate-pulse shrink-0" }, void 0, false, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+            lineNumber: 49,
+            columnNumber: 21
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+          lineNumber: 46,
+          columnNumber: 19
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4.5", children: [1, 2, 3, 4].map(
+          (i) => /* @__PURE__ */ jsxDEV(
+            "div",
+            {
+              className: "bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4",
+              children: [
+                /* @__PURE__ */ jsxDEV("div", { className: "flex items-start justify-between gap-3", children: [
+                  /* @__PURE__ */ jsxDEV("div", { className: "flex items-center gap-3", children: [
+                    /* @__PURE__ */ jsxDEV("div", { className: "w-11 h-11 rounded-xl bg-slate-200/80 animate-pulse shrink-0" }, void 0, false, {
+                      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                      lineNumber: 61,
+                      columnNumber: 29
+                    }, this),
+                    /* @__PURE__ */ jsxDEV("div", { className: "space-y-1.5", children: [
+                      /* @__PURE__ */ jsxDEV("div", { className: "h-4 w-36 rounded bg-slate-200/80 animate-pulse" }, void 0, false, {
+                        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                        lineNumber: 63,
+                        columnNumber: 31
+                      }, this),
+                      /* @__PURE__ */ jsxDEV("div", { className: "h-3 w-28 rounded bg-slate-100 animate-pulse" }, void 0, false, {
+                        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                        lineNumber: 64,
+                        columnNumber: 31
+                      }, this)
+                    ] }, void 0, true, {
+                      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                      lineNumber: 62,
+                      columnNumber: 29
+                    }, this)
+                  ] }, void 0, true, {
+                    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                    lineNumber: 60,
+                    columnNumber: 27
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("div", { className: "h-6 w-24 rounded-full bg-slate-100 border border-slate-200/70 animate-pulse" }, void 0, false, {
+                    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                    lineNumber: 67,
+                    columnNumber: 27
+                  }, this)
+                ] }, void 0, true, {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                  lineNumber: 59,
+                  columnNumber: 25
+                }, this),
+                /* @__PURE__ */ jsxDEV("div", { className: "p-3 bg-slate-50/70 border border-slate-200/70 rounded-xl space-y-2", children: [
+                  /* @__PURE__ */ jsxDEV("div", { className: "h-3.5 w-3/4 rounded bg-slate-200/70 animate-pulse" }, void 0, false, {
+                    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                    lineNumber: 70,
+                    columnNumber: 27
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("div", { className: "h-3 w-1/2 rounded bg-slate-100 animate-pulse" }, void 0, false, {
+                    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                    lineNumber: 71,
+                    columnNumber: 27
+                  }, this)
+                ] }, void 0, true, {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                  lineNumber: 69,
+                  columnNumber: 25
+                }, this),
+                /* @__PURE__ */ jsxDEV("div", { className: "pt-3 border-t border-slate-100 flex items-center justify-between", children: [
+                  /* @__PURE__ */ jsxDEV("div", { className: "h-3 w-32 rounded bg-slate-100 animate-pulse" }, void 0, false, {
+                    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                    lineNumber: 74,
+                    columnNumber: 27
+                  }, this),
+                  /* @__PURE__ */ jsxDEV("div", { className: "h-8 w-24 rounded-xl bg-slate-100 border border-slate-200/70 animate-pulse" }, void 0, false, {
+                    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                    lineNumber: 75,
+                    columnNumber: 27
+                  }, this)
+                ] }, void 0, true, {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+                  lineNumber: 73,
+                  columnNumber: 25
+                }, this)
+              ]
+            },
+            i,
+            true,
+            {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+              lineNumber: 55,
+              columnNumber: 17
+            },
+            this
+          )
+        ) }, void 0, false, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+          lineNumber: 53,
+          columnNumber: 19
+        }, this)
+      ] }, void 0, true, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+        lineNumber: 29,
+        columnNumber: 17
+      }, this) }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+        lineNumber: 28,
+        columnNumber: 11
+      }, this),
+      children: /* @__PURE__ */ jsxDEV(Outlet, { context: { showSkeletons } }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+        lineNumber: 84,
+        columnNumber: 13
+      }, this)
+    },
+    void 0,
+    false,
+    {
+      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+      lineNumber: 26,
+      columnNumber: 9
+    },
+    this
+  ) }, void 0, false, {
+    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+    lineNumber: 24,
+    columnNumber: 7
+  }, this) }, void 0, false, {
+    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx",
+    lineNumber: 23,
+    columnNumber: 5
+  }, this);
+}
+_s(UserShell, "OD7bBpZva5O2jO+Puf00hKivP7c=");
+_c = UserShell;
+var _c;
+$RefreshReg$(_c, "UserShell");
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+function $RefreshReg$(type, id) {
+  return RefreshRuntime.register(type, "E:/Projects/mockeefy/projectmockeefy/client/src/components/UserShell.tsx " + id);
+}
+function $RefreshSig$() {
+  return RefreshRuntime.createSignatureFunctionForTransform();
+}
+
+//# sourceMappingURL=data:application/json;base64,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LGdCQUNBLHVCQUFDLFNBQUksV0FBVSxzRUFDYjtBQUFBLHlDQUFDLFNBQUksV0FBVSx1REFBZjtBQUFBO0FBQUE7QUFBQTtBQUFBLHlCQUFrRTtBQUFBLGtCQUNsRSx1QkFBQyxTQUFJLFdBQVUsa0RBQWY7QUFBQTtBQUFBO0FBQUE7QUFBQSx5QkFBNkQ7QUFBQSxxQkFGL0Q7QUFBQTtBQUFBO0FBQUE7QUFBQSx1QkFHQTtBQUFBLGdCQUNBLHVCQUFDLFNBQUksV0FBVSxvRUFDYjtBQUFBLHlDQUFDLFNBQUksV0FBVSxpREFBZjtBQUFBO0FBQUE7QUFBQTtBQUFBLHlCQUE0RDtBQUFBLGtCQUM1RCx1QkFBQyxTQUFJLFdBQVUsK0VBQWY7QUFBQTtBQUFBO0FBQUE7QUFBQSx5QkFBMEY7QUFBQSxxQkFGNUY7QUFBQTtBQUFBO0FBQUE7QUFBQSx1QkFHQTtBQUFBO0FBQUE7QUFBQSxZQXBCS0E7QUFBQUEsWUFEUDtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLFVBc0JBO0FBQUEsUUFDRCxLQXpCSDtBQUFBO0FBQUE7QUFBQTtBQUFBLGVBMEJBO0FBQUEsV0FsREY7QUFBQTtBQUFBO0FBQUE7QUFBQSxhQW1EQSxLQXBERjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBcURBO0FBQUEsTUFHRixpQ0FBQyxVQUFPLFNBQVMsRUFBRUYsY0FBYyxLQUFqQztBQUFBO0FBQUE7QUFBQTtBQUFBLGFBQW1DO0FBQUE7QUFBQSxJQTFEckM7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBLEVBMkRBLEtBN0RKO0FBQUE7QUFBQTtBQUFBO0FBQUEsU0ErREEsS0FoRUY7QUFBQTtBQUFBO0FBQUE7QUFBQSxTQWlFQTtBQUVKO0FBQUNELEdBekV1QkQsV0FBUztBQUFBSyxLQUFUTDtBQUFTLElBQUFLO0FBQUFDLGFBQUFELElBQUEiLCJuYW1lcyI6WyJTdXNwZW5zZSIsInVzZUVmZmVjdCIsIk91dGxldCIsIkRhc2hib2FyZExheW91dCIsIlNrZWxldG9uQ29udGV4dCIsInByZWZldGNoVGFicyIsIlVzZXJTaGVsbCIsIl9zIiwic2hvd1NrZWxldG9ucyIsIm1hcCIsImkiLCJfYyIsIiRSZWZyZXNoUmVnJCJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJVc2VyU2hlbGwudHN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IFN1c3BlbnNlLCB1c2VFZmZlY3QgfSBmcm9tIFwicmVhY3RcIjtcclxuaW1wb3J0IHsgT3V0bGV0IH0gZnJvbSBcInJlYWN0LXJvdXRlci1kb21cIjtcclxuaW1wb3J0IERhc2hib2FyZExheW91dCBmcm9tIFwiLi9EYXNoYm9hcmRMYXlvdXRcIjtcclxuaW1wb3J0IHsgU2tlbGV0b25Db250ZXh0IH0gZnJvbSBcIi4uL2NvbnRleHQvU2tlbGV0b25Db250ZXh0XCI7XHJcblxyXG4vLyBQcm9hY3RpdmVseSBwcmVmZXRjaCBjYW5kaWRhdGUgcGFnZSBjaHVua3Mgc28gbmF2aWdhdGluZyBiZXR3ZWVuIHRhYnMgaXMgMTAwJSBpbnN0YW50YW5lb3VzIHdpdGhvdXQgdW5tb3VudGluZyBzaGVsbFxyXG5jb25zdCBwcmVmZXRjaFRhYnMgPSAoKSA9PiB7XHJcbiAgdHJ5IHtcclxuICAgIGltcG9ydChcIi4uL3BhZ2VzL0NlcnRpZmljYXRlc1BhZ2VcIik7XHJcbiAgICBpbXBvcnQoXCIuLi9wYWdlcy9Vc2VyUHJvZmlsZVwiKTtcclxuICAgIGltcG9ydChcIi4uL2NvbXBvbmVudHMvTXlTZXNzaW9uc1wiKTtcclxuICB9IGNhdGNoIHtcclxuICAgIC8vIGlnbm9yZVxyXG4gIH1cclxufTtcclxuXHJcbmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIFVzZXJTaGVsbCgpIHtcclxuICB1c2VFZmZlY3QoKCkgPT4ge1xyXG4gICAgcHJlZmV0Y2hUYWJzKCk7XHJcbiAgfSwgW10pO1xyXG5cclxuICByZXR1cm4gKFxyXG4gICAgPERhc2hib2FyZExheW91dD5cclxuICAgICAgPFNrZWxldG9uQ29udGV4dC5Db25zdW1lcj5cclxuICAgICAgICB7KHsgc2hvd1NrZWxldG9ucyB9KSA9PiAoXHJcbiAgICAgICAgICA8U3VzcGVuc2VcclxuICAgICAgICAgICAgZmFsbGJhY2s9e1xyXG4gICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic2lkZWJhci1tYWluLWNhcmQgcmVsYXRpdmUgdy1mdWxsIHJvdW5kZWQtMnhsIGJvcmRlciBib3JkZXItc2xhdGUtMjAwLzgwIGJnLXdoaXRlIHAtNCBzbTpwLTYgbWQ6cC04IG92ZXJmbG93LWhpZGRlbiBwYi0xMiBmb250LXNhbnMgdGV4dC1sZWZ0IHNoYWRvdy1bMF8xcHhfM3B4X3JnYmEoMCwwLDAsMC4wMyldIGFuaW1hdGUtaW4gZmFkZS1pbiBkdXJhdGlvbi0xNTBcIj5cclxuICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidy1mdWxsIHNwYWNlLXktNiByZWxhdGl2ZSB6LTEwXCI+XHJcbiAgICAgICAgICAgICAgICAgIHsvKiBIZWFkZXIgU2tlbGV0b24gKi99XHJcbiAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuIGZsZXgtd3JhcCBnYXAtMyBib3JkZXItYiBib3JkZXItc2xhdGUtMjAwLzgwIHBiLTRcIj5cclxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtY2VudGVyIGdhcC0zIG1pbi13LTBcIj5cclxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwidy0xMCBoLTEwIHJvdW5kZWQteGwgYmctc2xhdGUtMTAwIGJvcmRlciBib3JkZXItc2xhdGUtMjAwLzgwIGFuaW1hdGUtcHVsc2Ugc2hyaW5rLTBcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJzcGFjZS15LTEuNSBtaW4tdy0wXCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC02IHctNDggcm91bmRlZC1sZyBiZy1zbGF0ZS0yMDAvODAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC0zLjUgdy02NCByb3VuZGVkIGJnLXNsYXRlLTEwMCBhbmltYXRlLXB1bHNlXCIgLz5cclxuICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTJcIj5cclxuICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC04IHctMjQgcm91bmRlZC14bCBiZy1zbGF0ZS0xMDAgYm9yZGVyIGJvcmRlci1zbGF0ZS0yMDAvNzAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImgtOCB3LTI4IHJvdW5kZWQteGwgYmctc2xhdGUtMTAwIGFuaW1hdGUtcHVsc2VcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuXHJcbiAgICAgICAgICAgICAgICAgIHsvKiBGaWx0ZXIgVGFicyBTa2VsZXRvbiAqL31cclxuICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtMiBvdmVyZmxvdy14LWF1dG8gcHktMVwiPlxyXG4gICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC04IHctMjAgcm91bmRlZC14bCBiZy1zbGF0ZS0yMDAgYm9yZGVyIGJvcmRlci1zbGF0ZS0yMDAgYW5pbWF0ZS1wdWxzZSBzaHJpbmstMFwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJoLTggdy0yOCByb3VuZGVkLXhsIGJnLXNsYXRlLTEwMCBib3JkZXIgYm9yZGVyLXNsYXRlLTIwMC84MCBhbmltYXRlLXB1bHNlIHNocmluay0wXCIgLz5cclxuICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImgtOCB3LTI4IHJvdW5kZWQteGwgYmctc2xhdGUtMTAwIGJvcmRlciBib3JkZXItc2xhdGUtMjAwLzgwIGFuaW1hdGUtcHVsc2Ugc2hyaW5rLTBcIiAvPlxyXG4gICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuXHJcbiAgICAgICAgICAgICAgICAgIHsvKiBHcmlkIENhcmRzIFNrZWxldG9uICovfVxyXG4gICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImdyaWQgZ3JpZC1jb2xzLTEgbWQ6Z3JpZC1jb2xzLTIgZ2FwLTQuNVwiPlxyXG4gICAgICAgICAgICAgICAgICAgIHtbMSwgMiwgMywgNF0ubWFwKChpKSA9PiAoXHJcbiAgICAgICAgICAgICAgICAgICAgICA8ZGl2XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIGtleT17aX1cclxuICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiYmctd2hpdGUgcm91bmRlZC0yeGwgYm9yZGVyIGJvcmRlci1zbGF0ZS0yMDAvOTAgc2hhZG93LXhzIHAtNSBzcGFjZS15LTRcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImZsZXggaXRlbXMtc3RhcnQganVzdGlmeS1iZXR3ZWVuIGdhcC0zXCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJmbGV4IGl0ZW1zLWNlbnRlciBnYXAtM1wiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ3LTExIGgtMTEgcm91bmRlZC14bCBiZy1zbGF0ZS0yMDAvODAgYW5pbWF0ZS1wdWxzZSBzaHJpbmstMFwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInNwYWNlLXktMS41XCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC00IHctMzYgcm91bmRlZCBiZy1zbGF0ZS0yMDAvODAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC0zIHctMjggcm91bmRlZCBiZy1zbGF0ZS0xMDAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImgtNiB3LTI0IHJvdW5kZWQtZnVsbCBiZy1zbGF0ZS0xMDAgYm9yZGVyIGJvcmRlci1zbGF0ZS0yMDAvNzAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInAtMyBiZy1zbGF0ZS01MC83MCBib3JkZXIgYm9yZGVyLXNsYXRlLTIwMC83MCByb3VuZGVkLXhsIHNwYWNlLXktMlwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC0zLjUgdy0zLzQgcm91bmRlZCBiZy1zbGF0ZS0yMDAvNzAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJoLTMgdy0xLzIgcm91bmRlZCBiZy1zbGF0ZS0xMDAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cInB0LTMgYm9yZGVyLXQgYm9yZGVyLXNsYXRlLTEwMCBmbGV4IGl0ZW1zLWNlbnRlciBqdXN0aWZ5LWJldHdlZW5cIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImgtMyB3LTMyIHJvdW5kZWQgYmctc2xhdGUtMTAwIGFuaW1hdGUtcHVsc2VcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiaC04IHctMjQgcm91bmRlZC14bCBiZy1zbGF0ZS0xMDAgYm9yZGVyIGJvcmRlci1zbGF0ZS0yMDAvNzAgYW5pbWF0ZS1wdWxzZVwiIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgKSl9XHJcbiAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgIH1cclxuICAgICAgICAgID5cclxuICAgICAgICAgICAgPE91dGxldCBjb250ZXh0PXt7IHNob3dTa2VsZXRvbnMgfX0gLz5cclxuICAgICAgICAgIDwvU3VzcGVuc2U+XHJcbiAgICAgICAgKX1cclxuICAgICAgPC9Ta2VsZXRvbkNvbnRleHQuQ29uc3VtZXI+XHJcbiAgICA8L0Rhc2hib2FyZExheW91dD5cclxuICApO1xyXG59XHJcblxyXG4iXSwiZmlsZSI6IkU6L1Byb2plY3RzL21vY2tlZWZ5L3Byb2plY3Rtb2NrZWVmeS9jbGllbnQvc3JjL2NvbXBvbmVudHMvVXNlclNoZWxsLnRzeCJ9

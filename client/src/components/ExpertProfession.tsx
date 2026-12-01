@@ -120,56 +120,85 @@ const ExpertProfession = ({ onUpdate, isMissing }: ExpertProfessionProps) => {
 
   return (
     <div className="h-full">
-      <div className="flex items-start justify-between mb-4">
+      <div className="flex items-start justify-between mb-6 pb-4 border-b border-slate-100">
         <div>
-          <h3 className="text-lg font-semibold text-blue-800 flex items-center gap-2">
+          <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
             Professional Details
             {isMissing ? (
-              <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Action Required</span>
+              <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Action Required</span>
             ) : (
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1"><Check className="w-3 h-3 text-emerald-600" /> Completed</span>
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1"><Check className="w-3.5 h-3.5 text-emerald-600" /> Completed</span>
             )}
           </h3>
-          <p className="text-sm text-gray-500 mt-1">Current role and work history</p>
+          <p className="text-xs text-slate-500 font-medium mt-1">Current role and work history</p>
         </div>
         {isEditing && (
           <div>
-            <SecondaryButton onClick={addExperience}>+ Add Previous</SecondaryButton>
+            <button
+              type="button"
+              onClick={addExperience}
+              className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#0755E8] border border-blue-200/90 rounded-xl font-bold text-xs transition-all shadow-2xs cursor-pointer active:scale-95"
+            >
+              + Add Previous
+            </button>
           </div>
         )}
       </div>
 
       <div className="space-y-4">
-        <Input
-          disabled={!isEditing}
-          label="Current Job Title"
-          placeholder="e.g. HR Manager"
-          value={profile.professional?.title || ""}
-          onChange={(v) => setProfessionalField("title", v)}
-        />
-        <Input
-          disabled={!isEditing}
-          label="Current Company"
-          placeholder="Company name"
-          value={profile.professional?.company || ""}
-          onChange={(v) => setProfessionalField("company", v)}
-        />
-        <div className="grid grid-cols-2 gap-4">
-          <Input
+        <div className="space-y-1">
+          <label className="text-xs font-bold text-slate-700 tracking-wide">Current Job Title</label>
+          <input
             disabled={!isEditing}
-            label="Total Experience (Years)"
-            type="number"
-            placeholder="0"
-            value={profile.professional?.totalExperience || ""}
-            onChange={(v) => setProfessionalField("totalExperience", v)}
+            placeholder="e.g. Senior Software Engineer"
+            value={profile.professional?.title || ""}
+            onChange={(e) => setProfessionalField("title", e.target.value)}
+            className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+              !isEditing
+                ? "bg-slate-50/70 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+            }`}
           />
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-gray-700">Total Experience (Months)</label>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-xs font-bold text-slate-700 tracking-wide">Current Company</label>
+          <input
+            disabled={!isEditing}
+            placeholder="Company name"
+            value={profile.professional?.company || ""}
+            onChange={(e) => setProfessionalField("company", e.target.value)}
+            className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+              !isEditing
+                ? "bg-slate-50/70 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+            }`}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700 tracking-wide">Total Experience (Years)</label>
+            <input
+              disabled={!isEditing}
+              type="number"
+              placeholder="0"
+              value={profile.professional?.totalExperience || ""}
+              onChange={(e) => setProfessionalField("totalExperience", e.target.value)}
+              className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+                !isEditing
+                  ? "bg-slate-50/70 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                  : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+              }`}
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-bold text-slate-700 tracking-wide">Total Experience (Months)</label>
             {isEditing ? (
               <select
                 value={profile.professional?.totalExperienceMonths || "0"}
                 onChange={(e) => setProfessionalField("totalExperienceMonths", e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm bg-white text-gray-850 font-semibold cursor-pointer outline-none transition-all focus:ring-2 focus:ring-[#004fcb]"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-white text-slate-900 font-semibold cursor-pointer outline-none transition-all focus:ring-2 focus:ring-[#0755E8]/20 focus:border-[#0755E8] shadow-2xs"
               >
                 {Array.from({ length: 12 }, (_, index) => (
                   <option key={index} value={String(index)}>
@@ -182,18 +211,26 @@ const ExpertProfession = ({ onUpdate, isMissing }: ExpertProfessionProps) => {
                 type="text"
                 disabled
                 value={`${profile.professional?.totalExperienceMonths || "0"} ${profile.professional?.totalExperienceMonths === "1" ? "month" : "months"}`}
-                className="w-full border border-gray-200 bg-gray-50 text-gray-500 rounded-lg px-3 py-2.5 text-sm outline-none cursor-not-allowed font-semibold"
+                className="w-full border border-slate-200/90 bg-slate-50/70 text-slate-800 rounded-xl px-3.5 py-2.5 text-sm outline-none cursor-default font-semibold shadow-2xs"
               />
             )}
           </div>
         </div>
-        <Input
-          disabled={!isEditing}
-          label="Industry Expertise"
-          placeholder="e.g. IT Services"
-          value={profile.professional?.industry || ""}
-          onChange={(v) => setProfessionalField("industry", v)}
-        />
+
+        <div className="space-y-1">
+          <label className="text-xs font-bold text-slate-700 tracking-wide">Industry Expertise</label>
+          <input
+            disabled={!isEditing}
+            placeholder="e.g. IT Services"
+            value={profile.professional?.industry || ""}
+            onChange={(e) => setProfessionalField("industry", e.target.value)}
+            className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+              !isEditing
+                ? "bg-slate-50/70 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+            }`}
+          />
+        </div>
       </div>
 
       {profile.professional.previous.length > 0 && (
@@ -279,7 +316,7 @@ const ExpertProfession = ({ onUpdate, isMissing }: ExpertProfessionProps) => {
         </div>
       )}
 
-      <div className="mt-6 flex justify-end">
+      <div className="mt-8 flex justify-end pt-4 border-t border-slate-100">
         {isEditing ? (
           <div className="flex gap-3">
             <button
@@ -288,14 +325,26 @@ const ExpertProfession = ({ onUpdate, isMissing }: ExpertProfessionProps) => {
                 fetchProfessional();
                 setIsEditing(false);
               }}
-              className="px-6 py-2 border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
+              className="px-6 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95"
             >
               Cancel
             </button>
-            <PrimaryButton onClick={saveProfessional}>Save Changes</PrimaryButton>
+            <button
+              type="button"
+              onClick={saveProfessional}
+              className="px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+            >
+              Save Changes
+            </button>
           </div>
         ) : (
-          <PrimaryButton onClick={() => setIsEditing(true)}>Edit Experience</PrimaryButton>
+          <button
+            type="button"
+            onClick={() => setIsEditing(true)}
+            className="px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+          >
+            Edit Experience
+          </button>
         )}
       </div>
     </div>

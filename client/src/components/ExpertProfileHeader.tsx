@@ -371,17 +371,17 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-5 sm:space-y-6">
       {/* 1. Executive Top Hero Header Card with Clean Non-Overlaying Layout */}
-      <div className="bg-gradient-to-r from-[#D8E9FF] via-[#EFF6FF] to-white border border-blue-200/90 rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-xs space-y-5 relative overflow-hidden">
-        {/* Subtle ambient gradient mesh */}
-        <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
+      <div className="relative overflow-hidden bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] space-y-5 font-sans">
+        {/* Top Hairline Accent */}
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent pointer-events-none" />
 
         {/* Identity Row */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 min-w-0 text-center sm:text-left relative z-10">
           {/* Avatar with Camera Hover Button */}
           <div className="relative shrink-0 group">
-            <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl overflow-hidden border-2 border-white shadow-md ring-2 ring-blue-500/20 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+            <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-2xl overflow-hidden border-2 border-white shadow-md ring-2 ring-slate-100 bg-slate-100 flex items-center justify-center">
               {(profile.photoUrl && !profile.photoUrl.includes("default-avatar.png") && !profile.photoUrl.includes("ui-avatars.com")) ? (
                 <img
                   src={getProfileImageUrl(profile.photoUrl)}
@@ -407,7 +407,7 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
                   }
                 }}
                 disabled={uploading}
-                className="bg-white p-2 rounded-xl shadow-md border border-slate-200 hover:bg-slate-50 text-slate-700 hover:text-[#0755E8] transition-all cursor-pointer group-hover:scale-105 active:scale-95 flex items-center justify-center"
+                className="bg-white p-2 rounded-xl shadow-md border border-slate-300 hover:bg-slate-50 text-slate-700 hover:text-[#0755E8] transition-all cursor-pointer group-hover:scale-105 active:scale-95 flex items-center justify-center"
                 title={hasCustomPhoto ? "Adjust or change photo" : "Upload profile photo"}
               >
                 {uploading ? (
@@ -458,7 +458,7 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
                 {formatDisplayName(profile.name || user?.name || "Expert Mentor")}
               </h1>
               {isApproved && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/90 shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-300/80 shadow-2xs">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   MOCKEEFY VERIFIED
                 </span>
@@ -468,36 +468,36 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
             <div className="text-xs sm:text-sm font-semibold text-slate-700 flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <span>{profile.title || (user?.title ? user.title : "") || "Title in Setup"}</span>
               {profile.company && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200/80">
-                  <Building2 className="w-3 h-3 text-slate-500" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold border border-slate-200/80">
+                  <Building2 className="w-3.5 h-3.5 text-slate-500" />
                   {profile.company}
                 </span>
               )}
             </div>
 
             {/* Badges Ribbon */}
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-0.5">
-              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-xl text-xs font-bold border shadow-2xs ${statusConfig.color}`}>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+              <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold border shadow-2xs ${statusConfig.color}`}>
                 <StatusIcon className="w-3.5 h-3.5" />
                 {statusConfig.label}
               </span>
 
               {(profile.city || profile.country) && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl text-xs font-medium bg-slate-50 text-slate-600 border border-slate-200/80">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-200/90 shadow-2xs">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
                   {[profile.city, profile.country].filter(Boolean).join(", ")}
                 </span>
               )}
 
               {profile.category && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl text-xs font-bold bg-blue-50/70 text-[#0755E8] border border-blue-200/80">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 shadow-2xs">
                   <Code className="w-3.5 h-3.5 text-[#0755E8]" />
                   {profile.category}
                 </span>
               )}
 
               {profile.totalExperience ? (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-xl text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200/80">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200/80 shadow-2xs">
                   <Briefcase className="w-3.5 h-3.5 text-purple-600" />
                   {profile.totalExperience} Yrs Exp
                 </span>
@@ -506,95 +506,98 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           </div>
         </div>
 
-        {/* Verification Status Card - Full width & clean flow, preventing any overlay */}
-        <div className="w-full pt-3 border-t border-slate-100 relative z-10">
+        {/* Verification Status Card */}
+        <div className="w-full pt-3.5 border-t border-slate-200/80 relative z-10">
           {isApproved ? (
-            <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/40 to-white border border-emerald-200/90 rounded-2xl p-5 shadow-2xs space-y-3">
+            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 border border-emerald-300/80 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] space-y-3.5">
+              {/* Top hairline accent */}
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent pointer-events-none" />
+
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 bg-emerald-600 text-white rounded-xl shadow-xs">
-                    <ShieldCheck className="w-4 h-4" />
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 bg-emerald-600 text-white rounded-xl shadow-xs flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-4.5 h-4.5 stroke-[2.2]" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-emerald-950">Approved Mentor Status</h3>
-                    <p className="text-[11px] text-emerald-700 font-medium">Credentials Approved &amp; Live on Platform</p>
+                    <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">Approved Mentor Status</h3>
+                    <p className="text-xs text-emerald-700 font-medium">Credentials Approved &amp; Live on Platform</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300/80 flex items-center gap-1.5 shadow-2xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   Active
                 </span>
               </div>
 
               {/* Trust Checkmarks */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-emerald-900/90 font-medium pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-emerald-900 font-semibold pt-1">
                 <div className="flex items-center gap-1.5">
-                  <CheckCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <CheckCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>UIDAI Aadhaar Verified</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <CheckCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <CheckCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Work ID at {profile.company || "MNC"} Confirmed</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <CheckCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <CheckCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Coach Agreement Signed</span>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-emerald-200/60 flex items-center justify-between text-xs gap-2">
+              <div className="pt-3 border-t border-emerald-200/70 flex items-center justify-between text-xs gap-2">
                 {user?.id && (
                   <button
                     onClick={() => window.open(`/expert-profile/${user.id}`, "_blank")}
-                    className="font-bold text-[#0755E8] hover:underline flex items-center gap-1 text-xs cursor-pointer"
+                    className="font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline flex items-center gap-1 text-xs cursor-pointer"
                   >
-                    <ExternalLink className="w-3 h-3" />
-                    Public View ↗
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Public View ↗</span>
                   </button>
                 )}
                 <button
                   onClick={() => navigate("/dashboard/availability")}
-                  className="font-bold text-emerald-800 hover:text-emerald-950 transition-colors flex items-center gap-1 text-xs cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-emerald-300 shadow-2xs"
+                  className="font-bold text-slate-900 hover:text-white bg-white hover:bg-slate-900 transition-all flex items-center gap-1.5 text-xs cursor-pointer px-4 py-2 rounded-xl border border-slate-300 shadow-2xs active:scale-95"
                 >
-                  Manage Slots ➜
+                  <span>Manage Slots ➜</span>
                 </button>
               </div>
             </div>
           ) : isUnderReview ? (
-            <div className="bg-gradient-to-br from-blue-50/90 via-indigo-50/40 to-white border border-blue-200 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
+            <div className="relative overflow-hidden bg-gradient-to-br from-blue-50/90 via-white to-indigo-50/40 border border-blue-200 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3.5">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="p-2 bg-[#0755E8] text-white rounded-xl shadow-xs">
-                    <Clock className="w-4 h-4" />
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 bg-[#0755E8] text-white rounded-xl shadow-xs flex items-center justify-center shrink-0">
+                    <Clock className="w-4.5 h-4.5 stroke-[2.2]" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-blue-950">Waiting for Admin Approval</h3>
-                    <p className="text-[11px] font-medium text-blue-700">
+                    <h3 className="text-sm sm:text-base font-extrabold text-blue-950">Waiting for Admin Approval</h3>
+                    <p className="text-xs font-medium text-blue-700">
                       Profile 100% Complete • Submitted for Admin Review
                     </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-blue-100 text-[#0755E8] border border-blue-200 flex items-center gap-1 shadow-2xs">
+                <span className="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-blue-100 text-[#0755E8] border border-blue-200 flex items-center gap-1.5 shadow-2xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8] animate-pulse" />
                   Under Review
                 </span>
               </div>
 
-              <p className="text-xs text-blue-900/80 leading-relaxed font-normal">
+              <p className="text-xs sm:text-[13px] text-blue-900/80 leading-relaxed font-normal">
                 Your profile credentials and verification documents have been submitted to our administrative team. Once verified, you will receive an approval confirmation email and your public profile will go live immediately.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-blue-900/90 font-medium pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-blue-900 font-semibold pt-1">
                 <div className="flex items-center gap-1.5">
-                  <CheckCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <CheckCheck className="w-4 h-4 text-blue-600 shrink-0" />
                   <span>All 6 Modules Completed</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <CheckCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <CheckCheck className="w-4 h-4 text-blue-600 shrink-0" />
                   <span>Aadhaar &amp; Work ID Submitted</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <CheckCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <CheckCheck className="w-4 h-4 text-blue-600 shrink-0" />
                   <span>Service Agreement Executed</span>
                 </div>
               </div>
@@ -687,20 +690,23 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
       </div>
 
       {/* 2. PROFILE MODULES & CREDENTIALS (RICH CONTENT - DYNAMIC DATA) */}
-      <div className="bg-white border border-slate-200/90 rounded-3xl p-6 sm:p-7 shadow-xs space-y-5">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 flex-wrap gap-2">
+      <div className="relative overflow-hidden bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] space-y-5 font-sans">
+        {/* Top Hairline Accent */}
+        <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent pointer-events-none" />
+
+        <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 flex-wrap gap-2">
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+            <h3 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
               Profile Modules &amp; Verified Documentation
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 font-medium mt-0.5">
               Review and configure all active credentials, verification files, and coaching tracks.
             </p>
           </div>
-          <span className={`text-xs font-bold px-3 py-1 rounded-full border shadow-2xs ${
+          <span className={`text-xs font-extrabold px-3 py-1 rounded-full border shadow-2xs ${
             completedModulesCount === 6
-              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
-              : "text-amber-700 bg-amber-50 border-amber-200"
+              ? "text-emerald-700 bg-emerald-50 border-emerald-300/80"
+              : "text-amber-700 bg-amber-50 border-amber-300/80"
           }`}>
             {completedModulesCount === 6 ? "All 6 Modules Active" : `${completedModulesCount} of 6 Modules Configured`}
           </span>
@@ -711,9 +717,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           {/* Module 1: Personal Information */}
           <div
             onClick={() => onNavigate?.("personal")}
-            className={`group p-5 rounded-2xl border ${
-              isPersonalDone ? "border-slate-200/90 hover:border-blue-300" : "border-amber-200/80 bg-amber-50/10 hover:border-amber-300"
-            } hover:shadow-md hover:-translate-y-1 transition-all bg-white cursor-pointer flex flex-col justify-between gap-4 text-left`}
+            className={`group relative p-4 sm:p-5 rounded-2xl border ${
+              isPersonalDone ? "border-slate-200/90 hover:border-blue-300 bg-white hover:bg-slate-50/70" : "border-amber-200/80 bg-amber-50/10 hover:border-amber-300"
+            } shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-4 text-left`}
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -778,9 +784,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           {/* Module 2: Category & Coaching Tier */}
           <div
             onClick={() => onNavigate?.("tier")}
-            className={`group p-5 rounded-2xl border ${
-              isCategoryDone ? "border-slate-200/90 hover:border-indigo-300" : "border-amber-200/80 bg-amber-50/10 hover:border-amber-300"
-            } hover:shadow-md hover:-translate-y-1 transition-all bg-white cursor-pointer flex flex-col justify-between gap-4 text-left`}
+            className={`group relative p-4 sm:p-5 rounded-2xl border ${
+              isCategoryDone ? "border-slate-200/90 hover:border-indigo-300 bg-white hover:bg-slate-50/70" : "border-amber-200/80 bg-amber-50/10 hover:border-amber-300"
+            } shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-4 text-left`}
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -840,9 +846,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           {/* Module 3: Education & Degrees */}
           <div
             onClick={() => onNavigate?.("education")}
-            className={`group p-5 rounded-2xl border ${
-              isEducationDone ? "border-slate-200/90 hover:border-emerald-300" : "border-amber-200/80 bg-amber-50/10 hover:border-amber-300"
-            } hover:shadow-md hover:-translate-y-1 transition-all bg-white cursor-pointer flex flex-col justify-between gap-4 text-left`}
+            className={`group relative p-4 sm:p-5 rounded-2xl border ${
+              isEducationDone ? "border-slate-200/90 hover:border-emerald-300 bg-white hover:bg-slate-50/70" : "border-amber-200/80 bg-amber-50/10 hover:border-amber-300"
+            } shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-4 text-left`}
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -898,9 +904,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           {/* Module 4: Professional Experience */}
           <div
             onClick={() => onNavigate?.("profession")}
-            className={`group p-5 rounded-2xl border ${
-              isExperienceDone ? "border-slate-200/90 hover:border-purple-300" : "border-amber-200/80 bg-amber-50/10 hover:border-purple-300"
-            } hover:shadow-md hover:-translate-y-1 transition-all bg-white cursor-pointer flex flex-col justify-between gap-4 text-left`}
+            className={`group relative p-4 sm:p-5 rounded-2xl border ${
+              isExperienceDone ? "border-slate-200/90 hover:border-purple-300 bg-white hover:bg-slate-50/70" : "border-amber-200/80 bg-amber-50/10 hover:border-purple-300"
+            } shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-4 text-left`}
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -954,9 +960,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100">
-              <span className="text-[11px] font-semibold text-slate-400">{isExperienceDone ? "History Verified" : "Action Required"}</span>
-              <span className="font-bold text-purple-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-1 text-xs">
+            <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100 gap-2">
+              <span className="text-[11px] font-semibold text-slate-400 shrink-0">{isExperienceDone ? "History Verified" : "Action Required"}</span>
+              <span className="font-bold text-purple-700 group-hover:translate-x-0.5 transition-transform flex items-center gap-1 text-xs text-right">
                 {isExperienceDone ? "Update Experience ➜" : "+ Add Experience ➜"}
               </span>
             </div>
@@ -965,9 +971,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           {/* Module 5: Verification Documents */}
           <div
             onClick={() => onNavigate?.("verification")}
-            className={`group p-5 rounded-2xl border ${
-              isVerificationDocDone ? "border-slate-200/90 hover:border-amber-300" : "border-rose-200/80 bg-rose-50/10 hover:border-rose-300"
-            } hover:shadow-md hover:-translate-y-1 transition-all bg-white cursor-pointer flex flex-col justify-between gap-4 text-left`}
+            className={`group relative p-4 sm:p-5 rounded-2xl border ${
+              isVerificationDocDone ? "border-slate-200/90 hover:border-amber-300 bg-white hover:bg-slate-50/70" : "border-rose-200/80 bg-rose-50/10 hover:border-rose-300"
+            } shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-4 text-left`}
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -1031,9 +1037,9 @@ const ExpertProfileHeader = memo(({ onRefresh, onNavigate }: ExpertProfileHeader
           {/* Module 6: Master Service Agreement */}
           <div
             onClick={() => onNavigate?.("agreement")}
-            className={`group p-5 rounded-2xl border ${
-              isAgreementDone ? "border-slate-200/90 hover:border-slate-400" : "border-rose-200/80 bg-rose-50/10 hover:border-rose-300"
-            } hover:shadow-md hover:-translate-y-1 transition-all bg-white cursor-pointer flex flex-col justify-between gap-4 text-left`}
+            className={`group relative p-4 sm:p-5 rounded-2xl border ${
+              isAgreementDone ? "border-slate-200/90 hover:border-slate-400 bg-white hover:bg-slate-50/70" : "border-rose-200/80 bg-rose-50/10 hover:border-rose-300"
+            } shadow-2xs hover:shadow-xs transition-all cursor-pointer flex flex-col justify-between gap-4 text-left`}
           >
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">

@@ -52,6 +52,20 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   const dragStartRef = useRef({ mouseX: 0, mouseY: 0, posX: 0, posY: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Lock body scroll while crop modal is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    const originalOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      document.body.style.overscrollBehavior = originalOverscroll;
+    };
+  }, [isOpen]);
+
   // Load Image and initialize positioning
   useEffect(() => {
     if (!isOpen || !imageSrc) return;
@@ -245,13 +259,13 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
   return (
     <div className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
+        className="w-full max-w-xl bg-white rounded-3xl shadow-[0_25px_60px_-15px_rgba(3,44,130,0.22)] border border-slate-300 overflow-hidden flex flex-col relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/60">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#0755E8] flex items-center justify-center border border-blue-200/60 shadow-2xs">
+        <div className="flex items-center justify-between px-6 py-4.5 border-b border-slate-200 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF]">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] border border-[#0755E8]/30 shrink-0">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -263,7 +277,7 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full hover:bg-slate-200/70 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full hover:bg-slate-200/80 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 border border-transparent hover:border-slate-300"
           >
             <X className="w-4 h-4" />
           </button>
@@ -472,11 +486,11 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
         </div>
 
         {/* Modal Footer Actions */}
-        <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-slate-50 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-slate-50 border-t border-slate-200">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-800 hover:bg-slate-200/60 transition-colors cursor-pointer"
+            className="px-4.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95"
           >
             Cancel
           </button>
@@ -484,10 +498,10 @@ export const ImageCropperModal: React.FC<ImageCropperModalProps> = ({
             type="button"
             onClick={handleSaveCrop}
             disabled={loading || !!loadError}
-            className="px-5 py-2.5 rounded-xl bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-bold shadow-md shadow-blue-500/20 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+            className="px-5.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0755E8] to-[#0A47B8] hover:from-[#0645C7] hover:to-[#083CA3] text-white text-xs font-bold shadow-[0_3px_12px_rgba(7,85,232,0.3)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.38)] flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer disabled:opacity-50"
           >
             <Check className="w-4 h-4 stroke-[2.5]" />
-            <span>Apply & Save Photo</span>
+            <span>Apply &amp; Save Photo</span>
           </button>
         </div>
       </div>

@@ -295,15 +295,63 @@ export function ResumeBuilderPage() {
 
   if (isLoadingResume || isLoadingProfile) {
     return (
-      <div className="w-full flex items-center justify-center py-24">
-        <div className="text-center max-w-sm bg-white p-8 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div className="w-14 h-14 bg-[#EAF2FF] text-[#0755E8] rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Sparkles className="w-7 h-7" />
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 font-sans text-left animate-in fade-in duration-200">
+        {/* Header Skeleton */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-6 w-48 sm:w-64 rounded-lg bg-slate-200 animate-pulse" />
+            <div className="h-3.5 w-64 sm:w-80 rounded bg-slate-100 animate-pulse" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 mb-1">Loading Your Resume</h2>
-          <p className="text-xs text-slate-600 mb-5">Preparing your profile details and live preview canvas...</p>
-          <div className="flex justify-center">
-            <Loader2 className="w-6 h-6 animate-spin text-[#0755E8]" />
+          <div className="flex items-center gap-2.5">
+            <div className="h-9 w-28 rounded-xl bg-slate-100 border border-slate-200/80 animate-pulse" />
+            <div className="h-9 w-32 rounded-xl bg-slate-200/80 animate-pulse" />
+          </div>
+        </div>
+
+        {/* 2-Column Wireframe Skeleton: Left Form Builder, Right A4 Canvas */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left Column: Form Builder Card */}
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-5">
+            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+              <div className="h-8 w-24 rounded-lg bg-slate-200 animate-pulse" />
+              <div className="h-8 w-24 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="h-8 w-24 rounded-lg bg-slate-100 animate-pulse" />
+            </div>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <div className="h-3 w-24 rounded bg-slate-200 animate-pulse" />
+                <div className="h-10 w-full rounded-xl bg-slate-50 border border-slate-200/70 animate-pulse" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="h-3 w-28 rounded bg-slate-200 animate-pulse" />
+                <div className="h-10 w-full rounded-xl bg-slate-50 border border-slate-200/70 animate-pulse" />
+              </div>
+              <div className="space-y-1.5">
+                <div className="h-3 w-20 rounded bg-slate-200 animate-pulse" />
+                <div className="h-24 w-full rounded-xl bg-slate-50 border border-slate-200/70 animate-pulse" />
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: A4 Paper Preview Canvas Skeleton */}
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs space-y-6 min-h-[500px]">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="space-y-2">
+                <div className="h-7 w-48 rounded bg-slate-200 animate-pulse" />
+                <div className="h-3.5 w-60 rounded bg-slate-100 animate-pulse" />
+              </div>
+              <div className="w-14 h-14 rounded-full bg-slate-200 animate-pulse shrink-0" />
+            </div>
+            <div className="space-y-3">
+              <div className="h-3.5 w-full rounded bg-slate-100 animate-pulse" />
+              <div className="h-3.5 w-5/6 rounded bg-slate-100 animate-pulse" />
+              <div className="h-3.5 w-4/6 rounded bg-slate-100 animate-pulse" />
+            </div>
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              <div className="h-4 w-32 rounded bg-slate-200 animate-pulse" />
+              <div className="h-3.5 w-full rounded bg-slate-100 animate-pulse" />
+              <div className="h-3.5 w-3/4 rounded bg-slate-100 animate-pulse" />
+            </div>
           </div>
         </div>
       </div>

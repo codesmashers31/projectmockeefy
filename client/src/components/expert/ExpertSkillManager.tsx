@@ -130,21 +130,16 @@ export default function ExpertSkillManager() {
     if (profileLoading) return <ExpertPageSkeleton variant="skills" />;
 
     return (
-        <div className="sidebar-main-card relative w-full rounded-2xl sm:rounded-[28px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-4 sm:p-6 md:p-8 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)] overflow-hidden font-sans text-left animate-in fade-in duration-200">
-            {/* Decorative ambient blue lighting */}
-            <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
-            <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
-            {/* Content Layer */}
-            <div className="relative z-10 space-y-6">
-            {/* Header: Title & Save Changes Button */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+        <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
+            {/* 1. Executive Top Header Card */}
+            <div className="bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
                 <div>
-                    <div className="flex items-center gap-2.5">
-                        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                        <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                             Skills &amp; Expertise
                         </h1>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-[#0755E8] border border-blue-200/90 text-xs font-bold shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 text-xs font-black shadow-2xs">
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#0755E8]" />
                             <span>{mySkills.length} Selected</span>
                         </span>
@@ -153,10 +148,11 @@ export default function ExpertSkillManager() {
                         Manage your professional skills to match with relevant candidates.
                     </p>
                 </div>
+
                 <button
                     onClick={saveChanges}
                     disabled={saveLoading}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-sm shadow-[#0755E8]/25 hover:shadow-md cursor-pointer whitespace-nowrap self-start sm:self-auto disabled:opacity-75"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_12px_rgba(7,85,232,0.35)] active:scale-95 cursor-pointer whitespace-nowrap self-start sm:self-auto disabled:opacity-70"
                 >
                     {saveLoading ? (
                         <>Saving...</>
@@ -169,21 +165,22 @@ export default function ExpertSkillManager() {
                 </button>
             </div>
 
-            {/* Selected Skills Card (Prominent Top Section) */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 space-y-4 text-left">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 flex-wrap gap-2">
+            {/* 2. Selected Skills Card */}
+            <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-4 text-left relative overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/20 to-transparent" />
+                <div className="flex items-center justify-between pb-3.5 border-b border-slate-100 flex-wrap gap-2">
                     <div className="flex items-center gap-2.5">
-                        <div className="p-2 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-100">
-                            <Award className="w-4 h-4 stroke-[2.2]" />
+                        <div className="w-9 h-9 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-200/80 flex items-center justify-center shadow-2xs">
+                            <Award className="w-4.5 h-4.5 stroke-[2.2]" />
                         </div>
                         <div>
-                            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+                            <h2 className="text-sm sm:text-base font-black text-slate-900">
                                 Your Selected Skills
                             </h2>
-                            <p className="text-xs text-slate-500">Skills visible on your mentor profile</p>
+                            <p className="text-xs text-slate-500 font-medium">Skills visible on your mentor profile</p>
                         </div>
                     </div>
-                    <span className="bg-blue-100/70 text-[#0755E8] border border-blue-200/70 px-3 py-1 rounded-full text-xs font-bold tabular-nums">
+                    <span className="bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 px-3.5 py-1 rounded-full text-xs font-black shadow-2xs tabular-nums">
                         {mySkills.length} Skills Active
                     </span>
                 </div>
@@ -207,7 +204,7 @@ export default function ExpertSkillManager() {
                                     exit={{ opacity: 0, scale: 0.88 }}
                                     transition={{ duration: 0.18, ease: "easeOut" }}
                                     layout
-                                    className="group flex items-center gap-2 pl-3.5 pr-2 py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-full shadow-2xs text-xs font-bold text-[#0755E8] hover:border-blue-400 transition-colors"
+                                    className="group flex items-center gap-2 pl-3.5 pr-2 py-1.5 bg-[#0755E8]/[0.06] border border-[#0755E8]/25 rounded-full shadow-2xs text-xs font-extrabold text-[#0755E8] hover:border-[#0755E8]/60 hover:bg-[#0755E8]/[0.1] transition-all"
                                 >
                                     <span className="select-none">
                                         {skill.name || 'Unknown Skill'}
@@ -219,7 +216,7 @@ export default function ExpertSkillManager() {
                                             e.stopPropagation();
                                             removeSkill(skill.skillId);
                                         }}
-                                        className="w-4.5 h-4.5 flex items-center justify-center rounded-full text-blue-400 hover:bg-rose-100 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
+                                        className="w-4.5 h-4.5 flex items-center justify-center rounded-full text-[#0755E8]/70 hover:bg-rose-100 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
                                         title={`Remove ${skill.name || 'skill'}`}
                                     >
                                         <X className="w-3 h-3" />
@@ -231,13 +228,14 @@ export default function ExpertSkillManager() {
                 )}
             </div>
 
-            {/* Catalog & Search Section */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-7 space-y-6 text-left">
+            {/* 3. Catalog & Search Section */}
+            <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-7 space-y-6 text-left relative overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/20 to-transparent" />
                 {/* Search Bar Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">Add New Skills</h2>
-                        <p className="text-xs text-slate-500 mt-0.5">Explore categories and click to add to your profile</p>
+                        <h2 className="text-base sm:text-lg font-black text-slate-900">Add New Skills</h2>
+                        <p className="text-xs text-slate-500 font-medium mt-0.5">Explore categories and click to add to your profile</p>
                     </div>
 
                     <div className="relative w-full sm:w-80">
@@ -247,7 +245,7 @@ export default function ExpertSkillManager() {
                             placeholder="Search skills (e.g., React, Java, AWS)..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-9 pr-9 py-2 border border-slate-200/90 rounded-xl text-xs sm:text-sm bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#0755E8] transition-all shadow-2xs placeholder:text-slate-400 font-medium"
+                            className="w-full pl-9 pr-9 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0755E8]/20 focus:border-[#0755E8] transition-all shadow-2xs placeholder:text-slate-400 font-semibold text-slate-800"
                         />
                         {searchTerm && (
                             <button
@@ -274,11 +272,11 @@ export default function ExpertSkillManager() {
 
                                 return (
                                     <div key={catName} className="space-y-3">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200/70">
+                                        <div className="flex items-center gap-2.5">
+                                            <span className="text-[11px] font-black uppercase tracking-wider text-slate-600 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200/90 shadow-2xs">
                                                 {catName}
                                             </span>
-                                            <span className="text-[11px] font-semibold text-slate-400">
+                                            <span className="text-xs font-semibold text-slate-400">
                                                 {displaySkills.length} available
                                             </span>
                                         </div>
@@ -287,7 +285,7 @@ export default function ExpertSkillManager() {
                                                 <button
                                                     key={skill._id}
                                                     onClick={() => addSkillObj(skill)}
-                                                    className="group flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-blue-50/90 border border-slate-200/90 hover:border-blue-300 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#0755E8] transition-all active:scale-95 shadow-2xs hover:shadow-xs cursor-pointer"
+                                                    className="group flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-blue-50/80 border border-slate-200/90 hover:border-[#0755E8]/40 rounded-xl text-xs font-bold text-slate-700 hover:text-[#0755E8] transition-all active:scale-95 shadow-2xs hover:shadow-xs cursor-pointer"
                                                 >
                                                     <span>{skill.name}</span>
                                                     <Plus className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0755E8] group-hover:scale-110 transition-transform" />
@@ -307,6 +305,5 @@ export default function ExpertSkillManager() {
                 </div>
             </div>
         </div>
-    </div>
     );
 }

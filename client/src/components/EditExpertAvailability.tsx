@@ -136,14 +136,14 @@ function CustomSelect({
       <button
         type="button"
         onClick={handleToggle}
-        className="w-full flex items-center justify-between gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-left shadow-sm hover:border-blue-300 hover:bg-blue-50/30 transition-all cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 bg-slate-50/70 border border-slate-300 rounded-xl px-3.5 py-2.5 text-left shadow-2xs hover:border-[#0755E8] focus:border-[#0755E8] focus:bg-white transition-all cursor-pointer"
       >
-        <span className="text-sm font-semibold text-slate-800 truncate">{selected?.label || ""}</span>
+        <span className="text-sm font-bold text-slate-800 truncate">{selected?.label || ""}</span>
         <ChevronDown size={14} className={`text-slate-500 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
       {open && (
-        <div className={`absolute z-30 min-w-[75px] max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl p-1.5 ${
+        <div className={`absolute z-30 min-w-[120px] max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl p-1.5 ${
           align === "right" ? "right-0" : "left-0"
         } ${
           openUp ? "bottom-full mb-2" : "top-full mt-2"
@@ -158,12 +158,12 @@ function CustomSelect({
                   onChange(option.value);
                   setOpen(false);
                 }}
-                className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-semibold transition-colors cursor-pointer ${
-                  isActive ? "bg-blue-50 text-blue-700" : "hover:bg-slate-50 text-slate-700"
+                className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs font-bold transition-colors cursor-pointer ${
+                  isActive ? "bg-blue-50 text-[#0755E8]" : "hover:bg-slate-50 text-slate-700 font-semibold"
                 }`}
               >
                 <span>{option.label}</span>
-                {isActive && <Check size={12} className="shrink-0 text-blue-600" />}
+                {isActive && <Check size={12} className="shrink-0 text-[#0755E8]" />}
               </button>
             );
           })}
@@ -290,9 +290,9 @@ function CustomDatePicker({
           }
           setOpen((v) => !v);
         }}
-        className="w-full flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-left shadow-sm hover:border-blue-300 hover:bg-blue-50/30 transition-all cursor-pointer text-sm font-semibold"
+        className="w-full flex items-center justify-between gap-2 bg-slate-50/70 border border-slate-300 rounded-xl px-3.5 py-2.5 text-left shadow-2xs hover:border-[#0755E8] focus:border-[#0755E8] transition-all cursor-pointer text-sm font-semibold"
       >
-        <span className={displayValue() ? "text-slate-800" : "text-slate-400"}>
+        <span className={displayValue() ? "text-slate-900 font-bold" : "text-slate-400 font-medium"}>
           {displayValue() || placeholder}
         </span>
         <CalendarIcon size={16} className="text-slate-400 shrink-0" />
@@ -1459,57 +1459,63 @@ const EditExpertAvailability = () => {
   if (loading) return <ExpertPageSkeleton variant="availability" />;
 
   return (
-    <div className="sidebar-main-card relative w-full rounded-2xl sm:rounded-[28px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-4 sm:p-6 md:p-8 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)] overflow-hidden font-sans text-left space-y-8 animate-in fade-in duration-200">
-      {/* Decorative ambient blue lighting */}
-      <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
-      <div className="relative z-10 space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Availability &amp; Scheduling</h1>
-            <p className="text-sm sm:text-base text-slate-500 font-medium mt-1">Configure your weekly hours and session preferences.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate('/dashboard/availability')}
-              className="px-4 py-2 bg-white border border-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-50 transition-colors shadow-sm"
-            >
-              Cancel
-            </button>
-            <PrimaryButton onClick={saveAvailability} disabled={isSaving}>
-              {isSaving ? <Loader2 size={18} className="mr-2 animate-spin" /> : <CheckCircle2 size={18} className="mr-2" />}
-              {isSaving ? "Saving..." : "Save Changes"}
-            </PrimaryButton>
-          </div>
+    <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
+      {/* Executive Header Card */}
+      <div className="bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
+        <div>
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Availability &amp; Scheduling</h1>
+          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">Configure your weekly hours and session preferences.</p>
         </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/dashboard/availability')}
+            className="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm rounded-xl hover:bg-slate-50 transition-all shadow-2xs active:scale-95 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <PrimaryButton onClick={saveAvailability} disabled={isSaving}>
+            {isSaving ? <Loader2 size={16} className="mr-2 animate-spin" /> : <CheckCircle2 size={16} className="mr-2" />}
+            {isSaving ? "Saving..." : "Save Changes"}
+          </PrimaryButton>
+        </div>
+      </div>
 
-        {/* Content */}
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* Content */}
+      <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
 
-          {/* Left Column: Settings & Blocked Dates */}
-          <div className="space-y-6">
+        {/* Left Column: Settings & Blocked Dates */}
+        <div className="space-y-5">
 
-            {/* Global Settings Card */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-5">
-              <h3 className="font-bold text-gray-900 flex items-center gap-2 mb-4">
-                <Clock size={18} className="text-blue-600" />
-                Session Settings
-              </h3>
+          {/* Global Settings Card */}
+          <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-5 relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/20 to-transparent" />
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-200/80 flex items-center justify-center shadow-2xs">
+                  <Clock className="w-4.5 h-4.5 stroke-[2.2]" />
+                </div>
+                <h3 className="font-black text-slate-900 text-sm sm:text-base">
+                  Session Settings
+                </h3>
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200/80">
+                PREFERENCES
+              </span>
+            </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">
                     Durations you offer (candidates see only this)
                   </label>
-                  <div className="grid grid-cols-2 gap-2 max-w-sm">
+                  <div className="grid grid-cols-2 gap-2.5 max-w-sm">
                     <label
                       onClick={() => handleSelectDuration(30)}
-                      className={`flex items-center gap-2 py-2 px-2.5 sm:px-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`flex items-center gap-2.5 py-2.5 px-3 rounded-xl border transition-all cursor-pointer ${
                         profile.availability.sessionDuration === 30
-                          ? "border-[#0755E8] bg-blue-50/80 shadow-2xs"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
+                          ? "border-[#0755E8] bg-blue-50/80 ring-1 ring-[#0755E8]/30 shadow-2xs"
+                          : "border-slate-200/90 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
                       <input
@@ -1521,7 +1527,7 @@ const EditExpertAvailability = () => {
                         className="w-3.5 h-3.5 text-[#0755E8] border-slate-300 focus:ring-[#0755E8] cursor-pointer shrink-0"
                       />
                       <div className="min-w-0">
-                        <span className={`text-xs sm:text-sm font-bold block leading-tight whitespace-nowrap ${
+                        <span className={`text-xs sm:text-sm font-extrabold block leading-tight whitespace-nowrap ${
                           profile.availability.sessionDuration === 30 ? "text-[#0755E8]" : "text-slate-800"
                         }`}>
                           30 min
@@ -1534,10 +1540,10 @@ const EditExpertAvailability = () => {
 
                     <label
                       onClick={() => handleSelectDuration(60)}
-                      className={`flex items-center gap-2 py-2 px-2.5 sm:px-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`flex items-center gap-2.5 py-2.5 px-3 rounded-xl border transition-all cursor-pointer ${
                         profile.availability.sessionDuration === 60
-                          ? "border-[#0755E8] bg-blue-50/80 shadow-2xs"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50"
+                          ? "border-[#0755E8] bg-blue-50/80 ring-1 ring-[#0755E8]/30 shadow-2xs"
+                          : "border-slate-200/90 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
                       <input
@@ -1549,7 +1555,7 @@ const EditExpertAvailability = () => {
                         className="w-3.5 h-3.5 text-[#0755E8] border-slate-300 focus:ring-[#0755E8] cursor-pointer shrink-0"
                       />
                       <div className="min-w-0">
-                        <span className={`text-xs sm:text-sm font-bold block leading-tight whitespace-nowrap ${
+                        <span className={`text-xs sm:text-sm font-extrabold block leading-tight whitespace-nowrap ${
                           profile.availability.sessionDuration === 60 ? "text-[#0755E8]" : "text-slate-800"
                         }`}>
                           60 min
@@ -1560,30 +1566,30 @@ const EditExpertAvailability = () => {
                       </div>
                     </label>
                   </div>
-                  <p className="text-[11px] text-gray-400 mt-1.5">
+                  <p className="text-[11px] text-slate-500 font-medium mt-1.5">
                     Select exactly one duration. Candidates booking your sessions will only see this duration.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
+                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">
                     Default Google Meet link (auto-attach to new bookings)
                   </label>
                   <input
                     type="url"
                     placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                    className="w-full bg-slate-50/70 text-slate-900 border border-slate-300 focus:border-[#0755E8] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold shadow-2xs focus:ring-2 focus:ring-[#0755E8]/20 outline-none transition-all"
                     value={(profile.availability.defaultMeetingLink || "") as string}
                     onChange={(e) => setProfile(p => ({ ...p, availability: { ...p.availability, defaultMeetingLink: e.target.value } }))}
                     onBlur={handleAutoSaveMeetLink}
                     onKeyDown={handleKeyDownMeetLink}
                   />
-                  <p className="text-xs text-gray-400 mt-1">
+                  <p className="text-xs text-slate-500 font-medium mt-1">
                     Optional. If set, every new session booked by a candidate will automatically show this Meet link.
                   </p>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Default slot length (for schedule)</label>
+                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">Default slot length (for schedule)</label>
                   <CustomSelect
                     value={String(profile.availability.sessionDuration)}
                     options={[
@@ -1595,16 +1601,16 @@ const EditExpertAvailability = () => {
                       handleSelectDuration(newDur);
                     }}
                   />
-                  <p className="text-xs text-gray-400 mt-1">Synchronized with your offered duration. Used when generating new time slots.</p>
+                  <p className="text-xs text-slate-500 font-medium mt-1">Synchronized with your offered duration. Used when generating new time slots.</p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Max Sessions / Day</label>
+                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">Max Sessions / Day</label>
                   <input
                     type="number"
                     min="1"
                     max="24"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2.5 text-sm font-medium focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all"
+                    className="w-full bg-slate-50/70 text-slate-900 border border-slate-300 focus:border-[#0755E8] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold shadow-2xs focus:ring-2 focus:ring-[#0755E8]/20 outline-none transition-all"
                     value={profile.availability.maxPerDay}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -1624,11 +1630,21 @@ const EditExpertAvailability = () => {
             </div>
 
             {/* Blocked Dates Card */}
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-5">
-              <h3 className="font-bold text-gray-900 flex items-center gap-2 mb-4">
-                <CalendarIcon size={18} className="text-red-500" />
-                Blocked Dates
-              </h3>
+            <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-4 text-left relative overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-rose-400/30 to-transparent" />
+              <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 bg-rose-50 text-rose-600 rounded-xl border border-rose-200/80 flex items-center justify-center shadow-2xs">
+                    <CalendarIcon className="w-4.5 h-4.5 stroke-[2.2]" />
+                  </div>
+                  <h3 className="font-black text-slate-900 text-sm sm:text-base">
+                    Blocked Dates
+                  </h3>
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
+                  {profile.availability.breakDates.length} BLOCKED
+                </span>
+              </div>
 
               <div className="flex gap-2 mb-4">
                 <CustomDatePicker
@@ -1643,7 +1659,7 @@ const EditExpertAvailability = () => {
                       setSelectedBlockDate("");
                     }
                   }}
-                  className="bg-gray-900 hover:bg-black text-white p-2 rounded-lg transition-colors flex items-center justify-center shrink-0 cursor-pointer"
+                  className="bg-[#0755E8] hover:bg-[#0645C7] text-white p-2.5 rounded-xl transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
                 >
                   <Plus size={18} />
                 </button>
@@ -1651,12 +1667,12 @@ const EditExpertAvailability = () => {
 
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
                 {profile.availability.breakDates.length === 0 && (
-                  <p className="text-sm text-gray-400 italic text-center py-4">No dates blocked.</p>
+                  <p className="text-xs font-medium text-slate-400 italic text-center py-4">No dates blocked.</p>
                 )}
                 {profile.availability.breakDates.map((date, idx) => (
-                  <div key={idx} className="flex justify-between items-center bg-red-50 border border-red-100 px-3 py-2 rounded-lg text-sm text-red-700">
+                  <div key={idx} className="flex justify-between items-center bg-rose-50/70 border border-rose-200/80 px-3.5 py-2.5 rounded-xl text-xs text-rose-900 font-bold shadow-2xs">
                     <span>{formatKolkataDateString(date.start)}</span>
-                    <button onClick={() => removeBreakDate(idx)} className="text-red-400 hover:text-red-600">
+                    <button onClick={() => removeBreakDate(idx)} className="text-rose-500 hover:text-rose-700 font-bold cursor-pointer">
                       <X size={14} />
                     </button>
                   </div>
@@ -1668,14 +1684,17 @@ const EditExpertAvailability = () => {
 
           {/* Right Column: Weekly Schedule */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-              <div className="p-4 md:p-5 border-b border-gray-100 bg-white flex justify-between items-center">
-                <h3 className="font-bold text-gray-900">Weekly Schedule</h3>
-                <div className="flex items-center gap-4">
-                  <p className="text-xs text-gray-500 hidden sm:block">Set your recurring availability</p>
+            <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden relative">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
+              <div className="p-5 sm:p-6 border-b border-slate-100 bg-white flex justify-between items-center flex-wrap gap-3">
+                <div>
+                  <h3 className="font-black text-slate-900 text-base sm:text-lg">Weekly Schedule</h3>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">Set your recurring availability for candidate bookings</p>
+                </div>
+                <div className="flex items-center gap-3">
                   <button
                     onClick={clearAllDays}
-                    className="text-xs font-semibold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-sm cursor-pointer"
+                    className="text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 px-3.5 py-1.5 rounded-xl transition-all shadow-2xs cursor-pointer active:scale-95 flex items-center gap-1"
                   >
                     Clear All
                   </button>
@@ -1691,18 +1710,18 @@ const EditExpertAvailability = () => {
                     <div
                       key={day}
                       id={`day-row-${day}`}
-                      className={`p-4 md:p-5 transition-all duration-500 rounded-xl ${
+                      className={`p-4 sm:p-5 transition-all duration-300 rounded-xl mb-3 ${
                         highlightedDay === day
-                          ? 'ring-2 ring-blue-500 bg-blue-50/80 shadow-md'
+                          ? 'ring-2 ring-[#0755E8] bg-blue-50/80 shadow-md border border-[#0755E8]/30'
                           : isAvailable
-                          ? 'bg-white'
-                          : 'bg-gray-50/50'
+                          ? 'bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300'
+                          : 'bg-slate-50/40 border border-slate-100 opacity-70'
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
 
                         {/* Day Label & Toggle */}
-                        <div className="w-32 pt-1 flex-shrink-0">
+                        <div className="w-36 pt-1 shrink-0">
                           <div className="flex items-center gap-3">
                             <label className="relative inline-flex items-center cursor-pointer">
                               <input
@@ -1711,9 +1730,9 @@ const EditExpertAvailability = () => {
                                 checked={isAvailable}
                                 onChange={() => toggleDay(day)}
                               />
-                              <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                              <div className="w-10 h-5.5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#0755E8]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-[#0755E8] shadow-2xs"></div>
                             </label>
-                            <span className={`font-semibold ${isAvailable ? 'text-gray-900' : 'text-gray-400'}`}>
+                            <span className={`text-sm ${isAvailable ? 'font-black text-slate-900' : 'font-bold text-slate-400'}`}>
                               {dayLabel[day]}
                             </span>
                           </div>
@@ -1722,7 +1741,9 @@ const EditExpertAvailability = () => {
                         {/* Slots Area */}
                         <div className="flex-1">
                           {!isAvailable ? (
-                            <div className="text-sm text-gray-400 italic pt-1">Unavailable</div>
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-[11px] font-bold text-slate-400">
+                              Unavailable
+                            </span>
                           ) : (
                             <div className="space-y-3">
                               {slots.map((slot, idx) => (
@@ -1759,29 +1780,32 @@ const EditExpertAvailability = () => {
                                 </div>
                               ))}
 
-                              <div className="flex items-center gap-4 pt-2">
+                              <div className="flex items-center gap-3 pt-2.5 flex-wrap">
                                 <button
+                                  type="button"
                                   onClick={() => addSlotForDay(day)}
-                                  className="text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 hover:bg-blue-50 px-2 py-1 rounded-md transition-colors"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0755E8] text-xs font-bold border border-blue-200/80 shadow-2xs transition-all active:scale-95 cursor-pointer"
                                 >
-                                  <Plus size={14} /> Add Slot
+                                  <Plus size={13} className="stroke-[2.5]" /> Add Slot
                                 </button>
 
                                 {slots.length > 0 && (
                                   <div className="flex items-center gap-2">
                                     <button
+                                      type="button"
                                       onClick={() => copyToAllDays(day)}
-                                      className="text-xs font-medium text-gray-400 hover:text-gray-600 flex items-center gap-1 hover:bg-gray-100 px-2 py-1 rounded-md transition-colors"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold transition-colors cursor-pointer"
                                       title="Copy this schedule to all other days"
                                     >
-                                      <Copy size={12} /> Copy to all
+                                      <Copy size={13} /> Copy to all
                                     </button>
                                     <button
+                                      type="button"
                                       onClick={() => clearDay(day)}
-                                      className="text-xs font-medium text-red-400 hover:text-red-600 flex items-center gap-1 hover:bg-red-50 px-2 py-1 rounded-md transition-colors"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer"
                                       title={`Clear all slots for ${dayLabel[day]}`}
                                     >
-                                      <X size={12} /> Clear Day
+                                      <X size={13} /> Clear Day
                                     </button>
                                   </div>
                                 )}
@@ -1797,10 +1821,8 @@ const EditExpertAvailability = () => {
               </div>
             </div>
           </div>
-
         </div>
       </div>
-    </div>
   );
 };
 

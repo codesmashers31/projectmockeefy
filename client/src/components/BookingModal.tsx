@@ -63,25 +63,22 @@ const DEFAULT_CATEGORY_MATRIX: Record<string, Record<string, number>> = {
   "Full Stack Development (MERN)": { "Rising Mentor": 499, "Professional Mentor": 999, "Senior Mentor": 1499, "Elite Mentor": 2499, "FAANG Mentor": 3999 }
 };
 
-export const BookingModalSkeleton: React.FC<{
+export const BookingModalInnerSkeleton: React.FC<{
   onClose?: () => void;
   initialProfile?: MentorProfile | Profile | null;
 }> = ({ onClose }) => {
   return (
-    <div className="relative w-full max-w-2xl bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-left my-auto font-sans animate-in zoom-in-95 duration-150">
-      {/* Header Skeleton */}
-      <div className="p-4 sm:p-5 bg-gradient-to-r from-[#F0F5FF]/90 via-[#F8FAFF] to-white border-b border-slate-100 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-slate-200/80 border border-slate-200 shrink-0 animate-pulse" />
+    <>
+      <div className="sm:hidden w-10 h-1 rounded-full bg-slate-200 mx-auto mt-2.5 shrink-0" />
+      {/* Header Skeleton (100% Pure Neutral Wireframe) */}
+      <div className="px-4 py-3 sm:px-6 sm:py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-2xl bg-slate-200 border border-slate-300 shrink-0 animate-pulse" />
 
           <div className="min-w-0 space-y-1.5">
-            <div className="h-5 w-36 bg-slate-200 rounded animate-pulse" />
-            <div className="h-3.5 w-48 bg-slate-100 rounded animate-pulse" />
-            <div className="flex items-center gap-1.5 pt-1">
-              <div className="h-6 w-24 bg-[#EBF3FF] border border-[#BFD7FE] rounded-full animate-pulse" />
-              <div className="h-6 w-28 bg-[#EBF3FF]/60 border border-[#BFD7FE]/50 rounded-full animate-pulse hidden sm:inline-block" />
-              <div className="h-6 w-24 bg-[#EBF3FF]/40 border border-[#BFD7FE]/40 rounded-full animate-pulse hidden sm:inline-block" />
-            </div>
+            <div className="h-4.5 w-36 bg-slate-200 rounded-lg animate-pulse" />
+            <div className="h-3 w-48 max-w-full bg-slate-100 rounded animate-pulse" />
+            <div className="h-4 w-28 bg-slate-100 border border-slate-200 rounded-md animate-pulse" />
           </div>
         </div>
 
@@ -89,7 +86,7 @@ export const BookingModalSkeleton: React.FC<{
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-500 hover:text-slate-800 border border-slate-200/80 flex items-center justify-center transition-all cursor-pointer shrink-0 mt-0.5"
+            className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-300 flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-2xs"
             aria-label="Close booking modal"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
@@ -97,84 +94,113 @@ export const BookingModalSkeleton: React.FC<{
         )}
       </div>
 
-      {/* Body Skeleton */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6 sm:py-4.5 space-y-3.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      {/* Body Skeleton (100% Pure Neutral Wireframe) */}
+      <div className="flex-1 overflow-y-auto px-4 py-3.5 sm:px-6 sm:py-4.5 space-y-3.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {/* Title & Duration row */}
-        <div className="flex items-start justify-between flex-wrap gap-3">
-          <div className="space-y-1">
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-              Select Date &amp; Available Time Slot
-            </h2>
-            <p className="text-xs text-slate-500">
-              All session times are displayed in your local India Standard Time (IST / GMT+5:30).
-            </p>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="space-y-1.5">
+            <div className="h-4.5 w-44 bg-slate-200 rounded-lg animate-pulse" />
+            <div className="h-3 w-36 bg-slate-100 rounded animate-pulse" />
           </div>
-          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 gap-1 animate-pulse">
+          <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-300 shrink-0 gap-1 animate-pulse">
             <div className="w-14 h-6 bg-white rounded-lg shadow-xs" />
-            <div className="w-14 h-6 bg-transparent rounded-lg" />
           </div>
         </div>
 
-        {/* Select date header row */}
-        <div className="flex items-center justify-between py-2 border-b border-slate-100 mb-1">
-          <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            SELECT DATE
-          </span>
-          <div className="h-6 w-32 bg-slate-100 rounded-lg animate-pulse" />
+        {/* 1. Expert Tier Section Skeleton (4 Segmented Cards) */}
+        <div className="space-y-1.5 pt-0.5">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-28 bg-slate-200 rounded animate-pulse" />
+            <div className="h-4.5 w-22 bg-slate-100 border border-slate-300 rounded-md animate-pulse" />
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="h-[60px] rounded-xl bg-white border border-slate-300 p-2.5 flex flex-col justify-between shadow-2xs animate-pulse"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-3 w-14 bg-slate-200 rounded" />
+                  <div className="w-3.5 h-3.5 rounded-full bg-slate-200" />
+                </div>
+                <div className="h-4 w-11 bg-slate-200 rounded" />
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Date cards */}
-        <div className="flex gap-2.5 overflow-hidden pb-1 mb-1">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div
-              key={i}
-              className="min-w-[68px] h-[74px] rounded-2xl bg-slate-100/80 border border-slate-200/70 flex flex-col items-center justify-center gap-1.5 p-2 shrink-0 animate-pulse"
-            >
-              <div className="h-2.5 w-10 bg-slate-200/80 rounded" />
-              <div className="h-5 w-7 bg-slate-200/80 rounded" />
-              <div className="h-2 w-8 bg-slate-200/80 rounded" />
-            </div>
-          ))}
+        {/* 2. Select Date Header Row & Carousel Skeleton */}
+        <div className="space-y-2 pt-2 border-t border-slate-200">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+            <div className="h-6.5 w-32 bg-slate-100 rounded-lg animate-pulse" />
+          </div>
+
+          <div className="flex gap-2 overflow-hidden pb-1">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div
+                key={i}
+                className="min-w-[62px] sm:min-w-[68px] h-[70px] rounded-2xl bg-white border border-slate-300 flex flex-col items-center justify-center gap-1.5 p-2 shrink-0 shadow-2xs animate-pulse"
+              >
+                <div className="h-2.5 w-8 bg-slate-200 rounded" />
+                <div className="h-5 w-6 bg-slate-200 rounded" />
+                <div className="h-2 w-7 bg-slate-200 rounded" />
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Available slots header */}
-        <div className="flex items-center justify-between mb-2 pt-2 border-t border-slate-100">
-          <div className="h-4 w-44 bg-slate-200/80 rounded animate-pulse" />
-          <div className="h-5 w-24 bg-[#EAF2FF] border border-[#93B8FF]/40 rounded-full animate-pulse" />
-        </div>
+        {/* 3. Available Slots Section Skeleton */}
+        <div className="space-y-2 pt-2 border-t border-slate-200">
+          <div className="flex items-center justify-between">
+            <div className="h-3 w-36 bg-slate-200 rounded animate-pulse" />
+            <div className="h-5 w-16 bg-slate-100 border border-slate-300 rounded-full animate-pulse" />
+          </div>
 
-        {/* Slots grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 p-1">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="h-[56px] sm:h-[60px] rounded-2xl bg-slate-50 border border-slate-200/70 flex items-center px-4 gap-2.5 animate-pulse"
-            >
-              <div className="w-4 h-4 rounded-full bg-slate-200/80 shrink-0" />
-              <div className="h-4 w-32 bg-slate-200/70 rounded" />
-            </div>
-          ))}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 min-h-[104px]">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div
+                key={i}
+                className="h-[48px] rounded-xl bg-white border border-slate-300 flex flex-col justify-center px-3 gap-1.5 shadow-2xs animate-pulse"
+              >
+                <div className="h-3 w-16 bg-slate-200 rounded" />
+                <div className="h-2 w-12 bg-slate-100 rounded" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Footer Skeleton */}
-      <div className="p-4 sm:px-6 sm:py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+      <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
         <button
           type="button"
           onClick={onClose}
-          className="px-5 py-2.5 rounded-xl border border-slate-200 bg-[#EAF0F8] hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs"
+          className="px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
         >
           Cancel
         </button>
         <button
           type="button"
           disabled
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-[#E2E8F0] text-slate-400 cursor-not-allowed shadow-none select-none"
+          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed shadow-none select-none whitespace-nowrap"
         >
-          <span>Select an Available Slot</span>
-          <ArrowRight className="w-4 h-4 opacity-50" />
+          <span className="sm:hidden">Pick a Time Slot</span>
+          <span className="hidden sm:inline">Select an Available Slot</span>
+          <ArrowRight className="w-4 h-4 opacity-50 shrink-0" />
         </button>
       </div>
+    </>
+  );
+};
+
+export const BookingModalSkeleton: React.FC<{
+  onClose?: () => void;
+  initialProfile?: MentorProfile | Profile | null;
+}> = ({ onClose, initialProfile }) => {
+  return (
+    <div className="relative w-full max-w-2xl bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-left my-auto font-sans">
+      <BookingModalInnerSkeleton onClose={onClose} initialProfile={initialProfile} />
     </div>
   );
 };
@@ -312,6 +338,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       }
     }
   }, [isOpen, initialPendingBooking]);
+
+  const [isInitialSyncPending, setIsInitialSyncPending] = useState(true);
+
+  // Guarantee a smooth synchronized presentation window on modal open so the skeleton loading is visibly smooth, executive, and cannot flash/flicker
+  useEffect(() => {
+    if (isOpen) {
+      setIsInitialSyncPending(true);
+      const timer = setTimeout(() => {
+        setIsInitialSyncPending(false);
+      }, 850);
+      return () => clearTimeout(timer);
+    } else {
+      setIsInitialSyncPending(true);
+    }
+  }, [isOpen]);
 
   // Mentor Tier Level Selection (starts as "" so selecting field shows "Select one option")
   const [selectedLevel, setSelectedLevel] = useState<string>(
@@ -614,13 +655,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     const originalBodyOverscroll = document.body.style.overscrollBehavior;
     const originalHtmlOverscroll = document.documentElement.style.overscrollBehavior;
 
-    // Strictly lock root scrolling so the page behind cannot scroll
-    document.documentElement.style.overflow = "hidden";
-    document.documentElement.style.overflowY = "hidden";
-    document.documentElement.style.overscrollBehavior = "none";
+    // Strictly lock root scrolling without collapsing the window scrollbar gutter
     document.body.style.overflow = "hidden";
-    document.body.style.overflowY = "hidden";
-    document.body.style.overscrollBehavior = "none";
+    document.body.style.overscrollBehavior = "contain";
     document.documentElement.classList.add("modal-open");
     document.body.classList.add("modal-open");
 
@@ -722,11 +759,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     window.addEventListener("touchmove", preventBackgroundScroll, { passive: false });
 
     return () => {
-      document.documentElement.style.overflow = originalHtmlOverflow;
-      document.documentElement.style.overflowY = "";
-      document.documentElement.style.overscrollBehavior = originalHtmlOverscroll;
       document.body.style.overflow = originalBodyOverflow;
-      document.body.style.overflowY = "";
       document.body.style.overscrollBehavior = originalBodyOverscroll;
       document.documentElement.classList.remove("modal-open");
       document.body.classList.remove("modal-open");
@@ -938,7 +971,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   }, [profile?.availability, initialProfile]);
 
   const hasAvailabilityError = Boolean(sessionsError);
-  const isContentLoading = loading || isSessionsLoading || !activeAvailability;
+  // Authoritative synchronized loading: Holds Section 1 (Tiers), Section 2 (Dates), and Section 3 (Slots) in skeleton state together until ALL three are fully loaded
+  const isSynchronizedLoading = isInitialSyncPending || loading || isSessionsLoading || !activeAvailability;
+  const isContentLoading = isSynchronizedLoading;
 
   // Dates for current month that actually have scheduled, available openings
   const dates = useMemo(() => {
@@ -1658,93 +1693,97 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     );
   }
 
-  const isInitialModalLoading = (loading || !profile) && !initialProfile;
-
-  if (isInitialModalLoading) {
-    return createPortal(
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="booking-modal-title"
-        className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-hidden overscroll-contain"
-        onClick={onClose}
-      >
-        <div ref={modalDialogRef} onClick={(e) => e.stopPropagation()} className="w-full max-w-2xl my-auto">
-          <BookingModalSkeleton onClose={onClose} initialProfile={initialProfile} />
-        </div>
-      </div>,
-      document.body
-    );
-  }
-
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="booking-modal-title"
-      className="fixed inset-0 z-[999999] flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200 overflow-hidden overscroll-contain"
+      className="fixed inset-0 z-[999999] flex items-end sm:items-center justify-center p-0 sm:p-5 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150 overflow-hidden overscroll-contain"
       onClick={onClose}
     >
       <div
         ref={modalDialogRef}
-        className="relative w-full max-w-2xl bg-white rounded-3xl border border-slate-200/90 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-left my-auto animate-in zoom-in-95 duration-200 font-sans"
+        className="relative w-full max-w-2xl bg-white rounded-t-3xl sm:rounded-3xl border-t sm:border border-slate-200/90 shadow-[0_-12px_40px_rgba(15,23,42,0.28)] sm:shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] overflow-hidden flex flex-col max-h-[93vh] sm:max-h-[90vh] text-left sm:my-auto animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 font-sans"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* TOP MODAL HEADER: Expert Summary & Dismiss (X) */}
-        <div className="p-4 sm:p-5 bg-gradient-to-r from-[#F0F5FF]/90 via-[#F8FAFF] to-white border-b border-slate-100 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            {/* Circular Avatar matching reference image */}
+        {isSynchronizedLoading ? (
+          <BookingModalInnerSkeleton onClose={onClose} initialProfile={initialProfile} />
+        ) : (
+          <>
+            {/* Mobile bottom-sheet drag indicator */}
+            <div className="sm:hidden w-10 h-1 rounded-full bg-slate-200 mx-auto mt-2.5 shrink-0" />
+            {/* TOP MODAL HEADER: Expert Summary & Dismiss (X) */}
+        <div className="px-4 py-3 sm:px-6 sm:py-4 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] border-b border-slate-200/90 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            {/* Signature Avatar Frame: 3 Blue Spark Rays + Double Border Wrapper + Emerald Beacon */}
             <div className="relative shrink-0">
-              <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-white border border-slate-200/90 shadow-xs flex items-center justify-center p-1.5 overflow-hidden">
-                {expertAvatar ? (
-                  <img
-                    src={expertAvatar}
-                    alt={expertDisplayName}
-                    className="w-full h-full object-contain rounded-full"
-                  />
-                ) : (
-                  <span className="font-extrabold text-[#0755E8] text-base">
-                    {expertDisplayName.slice(0, 2).toUpperCase()}
-                  </span>
-                )}
+              <svg
+                className="hidden sm:block absolute -top-1.5 -left-1.5 w-4 h-4 text-[#0755E8] pointer-events-none z-10"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              >
+                <line x1="2" y1="2" x2="6" y2="6" />
+                <line x1="2" y1="9" x2="5" y2="9" />
+                <line x1="9" y1="2" x2="9" y2="5" />
+              </svg>
+              <div className="p-0.5 rounded-[16px] sm:rounded-[18px] border-2 border-[#D3E4FF] bg-white shadow-2xs">
+                <div className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-slate-50 flex items-center justify-center overflow-hidden">
+                  {expertAvatar ? (
+                    <img
+                      src={expertAvatar}
+                      alt={expertDisplayName}
+                      className="w-full h-full object-cover object-top rounded-xl"
+                    />
+                  ) : (
+                    <span className="font-extrabold text-[#0755E8] text-sm sm:text-base">
+                      {expertDisplayName.slice(0, 2).toUpperCase()}
+                    </span>
+                  )}
+                </div>
               </div>
-              <div className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-[#10B981] ring-2 ring-white" />
+              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-emerald-500 ring-2 ring-white shadow-2xs z-10" />
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 min-w-0">
-                <h3 className="font-extrabold text-base sm:text-lg text-slate-900 leading-tight truncate">
+                <h3 className="font-extrabold text-[15px] sm:text-lg text-slate-900 leading-tight truncate">
                   {expertDisplayName}
                 </h3>
                 <span title="Verified Interview Expert" className="inline-flex items-center shrink-0">
-                  <BadgeCheck className="w-4.5 h-4.5 text-white fill-[#0755E8]" />
+                  <BadgeCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-white fill-[#0755E8]" />
                 </span>
               </div>
-              <p className="text-xs sm:text-[13px] text-slate-500 font-medium truncate mt-0.5">
-                <span>{expertRole}</span>
+              <p className="text-[11.5px] sm:text-[12.5px] text-slate-500 font-medium truncate mt-0.5">
+                {expertRole}
+              </p>
+              <div className="flex items-center gap-1.5 flex-wrap mt-1">
                 {expertCompany && (
-                  <span className="text-slate-700 font-semibold"> at {expertCompany}</span>
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-white border border-slate-200/90 text-[10.5px] font-bold text-slate-700 shadow-2xs max-w-[130px] truncate">
+                    {expertCompany}
+                  </span>
                 )}
-                <span className="mx-1">•</span>
-                <span className="text-[#0755E8] font-bold">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#EAF2FF] border border-blue-200/80 text-[10.5px] font-extrabold text-[#0755E8] tabular-nums shadow-2xs whitespace-nowrap">
                   {selectedLevel ? (
                     loadingPrices && levelPrices[selectedLevel] == null && levelPrices[`${selectedLevel}_${sessionDuration}`] == null ? (
-                      <span className="inline-block w-8 h-3.5 bg-blue-100/70 rounded animate-pulse align-middle" />
+                      <span className="inline-block w-8 h-3 bg-blue-100/70 rounded animate-pulse align-middle" />
                     ) : (
-                      `₹${displayPrice} (${sessionDuration}m)`
+                      `₹${displayPrice} · ${sessionDuration}m`
                     )
                   ) : (
-                    `From ₹${getPriceForLevel(expertLevels[0] || "Rising Mentor", sessionDuration)} (${sessionDuration}m)`
+                    `From ₹${getPriceForLevel(expertLevels[0] || "Rising Mentor", sessionDuration)} · ${sessionDuration}m`
                   )}
                 </span>
-              </p>
+              </div>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-500 hover:text-slate-800 border border-slate-200/80 flex items-center justify-center transition-all cursor-pointer shrink-0 mt-0.5"
+            className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-200/90 flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-2xs active:scale-95"
             aria-label="Close booking modal"
           >
             <X className="w-4 h-4 stroke-[2.5]" />
@@ -1754,7 +1793,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         {/* MODAL BODY */}
         <div
           ref={modalBodyRef}
-          className="flex-1 overflow-y-auto overscroll-contain px-5 py-4 sm:px-6 sm:py-4.5 space-y-3.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 sm:px-6 sm:py-4.5 space-y-3.5 sm:space-y-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {!user && (
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3 sm:p-3.5 bg-blue-50/80 border border-blue-200/90 rounded-2xl text-xs text-blue-950 animate-in fade-in shadow-2xs">
@@ -1782,40 +1821,39 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
             </div>
           )}
-          <div>
-            <div className="flex items-start justify-between flex-wrap gap-3">
-              <div>
-                <h2 id="booking-modal-title" className="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-                  Select Date &amp; Available Time Slot
-                </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  All session times are displayed in your local India Standard Time (IST / GMT+5:30).
-                </p>
-              </div>
-
-              {/* Duration Toggle Buttons ([30 Min] [60 Min]) */}
-              {durationOptions.length > 0 && (
-                <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
-                  {durationOptions.map((dur) => (
-                    <button
-                      key={dur}
-                      type="button"
-                      onClick={() => {
-                        setSessionDuration(dur);
-                        setSelectedSlot(null);
-                      }}
-                      className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                        sessionDuration === dur
-                          ? "bg-white text-[#0755E8] shadow-xs"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                      {dur} Min
-                    </button>
-                  ))}
-                </div>
-              )}
+          <div className="flex items-center justify-between gap-2.5 flex-wrap">
+            <div className="min-w-0">
+              <h2 id="booking-modal-title" className="text-[15px] sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight">
+                Select Date &amp; Time Slot
+              </h2>
+              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                <Clock className="w-3 h-3 text-slate-400 shrink-0" />
+                <span>Times in IST (GMT+5:30)</span>
+              </p>
             </div>
+
+            {/* Duration Toggle Buttons ([30 Min] [60 Min]) */}
+            {durationOptions.length > 0 && (
+              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/90 shrink-0 gap-1 shadow-2xs">
+                {durationOptions.map((dur) => (
+                  <button
+                    key={dur}
+                    type="button"
+                    onClick={() => {
+                      setSessionDuration(dur);
+                      setSelectedSlot(null);
+                    }}
+                    className={`px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
+                      sessionDuration === dur
+                        ? "bg-white text-[#0755E8] shadow-xs border border-slate-200/80"
+                        : "text-slate-600 hover:text-slate-900 font-semibold"
+                    }`}
+                  >
+                    {dur} Min
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* EXPERT LEVEL SELECTION (1-Click, clean segmented cards) */}
@@ -1824,102 +1862,122 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-[#0755E8]" />
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
                     Select Expert Tier
                   </span>
                 </div>
-                <span className="text-[10.5px] font-bold text-[#0755E8] bg-blue-50 px-2 py-0.5 rounded-full border border-blue-200/60">
+                <span className="text-[10.5px] font-bold text-[#0755E8] bg-[#EAF2FF] px-2.5 py-0.5 rounded-md border border-blue-200">
                   {sessionDuration} Min Session
                 </span>
               </div>
 
-              <div
-                className={`grid gap-1.5 sm:gap-2 ${
-                  expertLevels.length === 1
-                    ? "grid-cols-1"
-                    : expertLevels.length === 2
-                    ? "grid-cols-2"
-                    : expertLevels.length === 3
-                    ? "grid-cols-3"
-                    : "grid-cols-2 sm:grid-cols-4"
-                }`}
-              >
-                {expertLevels.map((lvl) => {
-                  const isSelected = selectedLevel === lvl;
-                  const lvlPrice = getPriceForLevel(lvl, sessionDuration);
-                  const shortName = lvl.replace(" Mentor", "");
-                  return (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setSelectedLevel(lvl)}
-                      className={`relative flex flex-col items-start p-2 sm:p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-gradient-to-b from-[#EEF4FF] to-[#F8FAFF] border-[#0755E8] shadow-xs ring-2 ring-[#0755E8]/20"
-                          : "bg-white hover:bg-slate-50 border-slate-200/90 text-slate-700 hover:border-slate-300"
-                      }`}
+              {isSynchronizedLoading ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="h-[64px] rounded-xl bg-white border border-slate-300 p-2.5 sm:p-3 flex flex-col justify-between shadow-2xs animate-pulse"
                     >
-                      <div className="flex items-center justify-between w-full gap-1">
-                        <span className={`text-[11px] sm:text-xs font-bold truncate ${isSelected ? "text-[#0755E8]" : "text-slate-800"}`}>
-                          {shortName}
-                        </span>
-                        {isSelected ? (
-                          <span className="w-3.5 h-3.5 rounded-full bg-[#0755E8] text-white flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 stroke-[3]" />
-                          </span>
-                        ) : (
-                          <span className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />
-                        )}
+                      <div className="flex items-center justify-between">
+                        <div className="h-3.5 w-16 bg-slate-200/80 rounded" />
+                        <div className="w-4 h-4 rounded-full bg-slate-200/80" />
                       </div>
-                      <span className={`text-xs sm:text-[13px] font-black mt-1 tabular-nums ${isSelected ? "text-[#0755E8]" : "text-slate-900"}`}>
-                        ₹{lvlPrice.toLocaleString("en-IN")}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      <div className="h-4 w-12 bg-slate-200/80 rounded" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div
+                  className={`grid gap-1.5 sm:gap-2 ${
+                    expertLevels.length === 1
+                      ? "grid-cols-1"
+                      : expertLevels.length === 2
+                      ? "grid-cols-2"
+                      : expertLevels.length === 3
+                      ? "grid-cols-3"
+                      : "grid-cols-2 sm:grid-cols-4"
+                  }`}
+                >
+                  {expertLevels.map((lvl) => {
+                    const isSelected = selectedLevel === lvl;
+                    const lvlPrice = getPriceForLevel(lvl, sessionDuration);
+                    const shortName = lvl.replace(" Mentor", "");
+                    return (
+                      <button
+                        key={lvl}
+                        type="button"
+                        onClick={() => setSelectedLevel(lvl)}
+                        className={`relative flex flex-col items-start p-2.5 sm:p-3 rounded-xl border text-left transition-all cursor-pointer group active:scale-98 ${
+                          isSelected
+                            ? "bg-gradient-to-br from-[#F0F5FF] via-white to-[#EBF3FF] border-2 border-[#0755E8] shadow-[0_2px_10px_rgba(7,85,232,0.18)] ring-1 ring-[#0755E8]/20"
+                            : "bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 hover:border-slate-400 shadow-2xs"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full gap-1">
+                          <span className={`text-[11px] sm:text-xs font-bold truncate ${isSelected ? "text-[#0755E8]" : "text-slate-800"}`}>
+                            {shortName}
+                          </span>
+                          {isSelected ? (
+                            <span className="w-4 h-4 rounded-full bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            </span>
+                          ) : (
+                            <span className="w-4 h-4 rounded-full border border-slate-300 shrink-0 group-hover:border-slate-400" />
+                          )}
+                        </div>
+                        <span className={`text-xs sm:text-sm font-extrabold mt-1.5 tabular-nums tracking-tight ${isSelected ? "text-[#0755E8]" : "text-slate-900"}`}>
+                          ₹{lvlPrice.toLocaleString("en-IN")}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 
           {/* 2. SELECT DATE Header & Navigation Controls */}
-          <div className="flex items-center justify-between py-2 border-b border-slate-100 mb-1">
-            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-              SELECT DATE
+          <div className="flex items-center justify-between gap-2 py-2 border-b border-slate-200/90">
+            <span className="text-[10.5px] sm:text-[11px] font-extrabold text-slate-400 uppercase tracking-wider whitespace-nowrap shrink-0 flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
+              <span>Select Date</span>
             </span>
 
             {/* Month Picker Controls */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 bg-slate-50 px-1 py-0.5 rounded-xl border border-slate-200/90 shadow-2xs shrink-0">
               <button
                 type="button"
                 onClick={prevMonth}
                 disabled={currentMonth.getMonth() === new Date().getMonth() && currentMonth.getFullYear() === new Date().getFullYear()}
-                className="p-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                className="w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-700 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center transition-colors shadow-2xs active:scale-95"
                 title="Previous month"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span className="text-xs font-bold text-slate-800 min-w-[110px] text-center">
+              <span className="text-[11.5px] sm:text-xs font-extrabold text-slate-900 min-w-[104px] sm:min-w-[120px] text-center whitespace-nowrap px-1">
                 {currentMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
               </span>
               <button
                 type="button"
                 onClick={nextMonth}
-                className="p-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                className="w-6.5 h-6.5 sm:w-7 sm:h-7 rounded-lg bg-white hover:bg-slate-100 border border-slate-200/80 text-slate-700 cursor-pointer flex items-center justify-center transition-colors shadow-2xs active:scale-95"
                 title="Next month"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
 
           {/* 3. Date Carousel with drag-to-flick, mousewheel, and smooth centering */}
           {todayStatus.isCurrentMonth && !todayStatus.hasSlots && (
-            <div className="p-2 sm:p-2.5 bg-amber-50/90 border border-amber-200/80 rounded-xl text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 shadow-2xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                <span className="text-[11px] sm:text-xs truncate font-medium">
-                  No interview slots available today.
-                  {nextAvailableDateInfo ? ` Next: ${nextAvailableDateInfo.label}` : " No upcoming slots in this month."}
+            <div className="px-2.5 py-2 sm:px-3 sm:py-2 bg-amber-50/90 border border-amber-200/80 rounded-xl text-xs text-amber-900 flex items-center justify-between gap-2 shadow-2xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                <span className="text-[11px] sm:text-xs truncate font-semibold">
+                  <span className="sm:hidden">{nextAvailableDateInfo ? "Today full · Next:" : "No slots today"}</span>
+                  <span className="hidden sm:inline">
+                    No interview slots today.{nextAvailableDateInfo ? " Next available:" : " No upcoming slots this month."}
+                  </span>
                 </span>
               </div>
               {nextAvailableDateInfo && (
@@ -1930,24 +1988,24 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     setSelectedDateStr(nextAvailableDateInfo.dateStr);
                     setSelectedSlot(null);
                   }}
-                  className={`px-2.5 py-1 text-white font-bold rounded-lg transition-all text-[11px] shrink-0 cursor-pointer shadow-2xs ${
+                  className={`px-2.5 py-1 text-white font-bold rounded-lg transition-all text-[10.5px] sm:text-[11px] shrink-0 whitespace-nowrap cursor-pointer shadow-2xs active:scale-95 ${
                     selectedDateStr === nextAvailableDateInfo.dateStr
                       ? "bg-[#0755E8] hover:bg-blue-700"
                       : "bg-amber-600 hover:bg-amber-700"
                   }`}
                 >
-                  {selectedDateStr === nextAvailableDateInfo.dateStr ? `Viewing ${nextAvailableDateInfo.label}` : `View ${nextAvailableDateInfo.label}`}
+                  {selectedDateStr === nextAvailableDateInfo.dateStr ? `✓ ${nextAvailableDateInfo.label}` : `${nextAvailableDateInfo.label} →`}
                 </button>
               )}
             </div>
           )}
 
           {isContentLoading ? (
-            <div className="flex gap-2.5 overflow-hidden pb-2 mb-3">
+            <div className="flex gap-2 overflow-hidden pb-1 mb-1">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="min-w-[68px] h-[74px] rounded-2xl bg-slate-100 border border-slate-200/70 animate-pulse flex flex-col items-center justify-center gap-1.5 p-2 shrink-0"
+                  className="min-w-[68px] h-[74px] rounded-xl bg-white border border-slate-300 animate-pulse flex flex-col items-center justify-center gap-1.5 p-2 shrink-0 shadow-2xs"
                 >
                   <div className="h-2.5 w-10 bg-slate-200/80 rounded" />
                   <div className="h-5 w-7 bg-slate-200/80 rounded" />
@@ -2000,24 +2058,27 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                           block: "nearest",
                         });
                       }}
-                      className={`min-w-[66px] text-center px-2 py-2.5 rounded-2xl border transition-all cursor-pointer shrink-0 ${
+                      className={`min-w-[68px] text-center px-2 py-2.5 rounded-xl border transition-all cursor-pointer shrink-0 ${
                         isSelected
-                          ? "bg-[#0755E8] border-[#0755E8] text-white shadow-xs ring-2 ring-[#0755E8]/20"
-                          : "bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                          ? "bg-gradient-to-br from-[#0755E8] to-[#043CB0] border-2 border-[#0755E8] text-white shadow-[0_2px_10px_rgba(7,85,232,0.25)] ring-2 ring-[#0755E8]/20"
+                          : "bg-white border border-slate-300 text-slate-700 hover:border-[#0755E8] hover:bg-[#F0F5FF]/40 shadow-2xs"
                       }`}
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-wider opacity-90 flex items-center justify-center gap-1">
-                        {isToday && (
-                          <span className={`px-1.5 py-0.5 rounded text-[9px] font-black tracking-wide ${isSelected ? "bg-white text-[#0755E8]" : "bg-emerald-100 text-emerald-800 border border-emerald-300"}`}>
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1">
+                        {isToday ? (
+                          <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black tracking-wide ${isSelected ? "bg-white/20 text-white" : "bg-[#EAF2FF] text-[#0755E8] border border-blue-200"}`}>
                             TODAY
                           </span>
+                        ) : (
+                          <span className={isSelected ? "text-white/80" : "text-slate-400"}>
+                            {date.toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Kolkata" })}
+                          </span>
                         )}
-                        {!isToday && date.toLocaleDateString("en-US", { weekday: "short", timeZone: "Asia/Kolkata" })}
                       </div>
-                      <div className="font-extrabold text-lg my-0.5 tabular-nums leading-none">
+                      <div className={`font-black text-lg my-0.5 tabular-nums leading-none ${isSelected ? "text-white" : "text-slate-800"}`}>
                         {date.toLocaleDateString("en-US", { day: "numeric", timeZone: "Asia/Kolkata" })}
                       </div>
-                      <div className="text-[10px] font-semibold uppercase tracking-wider opacity-85">
+                      <div className={`text-[10px] font-bold uppercase tracking-wider ${isSelected ? "text-white/90" : "text-slate-400"}`}>
                         {date.toLocaleDateString("en-US", { month: "short", timeZone: "Asia/Kolkata" })}
                       </div>
                     </button>
@@ -2039,7 +2100,28 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           )}
 
           {/* 4 & 5. AVAILABLE SLOTS FOR Header & Time Slots Grid (or empty month state) */}
-          {hasAvailabilityError ? (
+          {isSynchronizedLoading ? (
+            <>
+              {/* AVAILABLE SLOTS FOR Header with Badge Skeleton */}
+              <div className="flex items-center justify-between mb-2 pt-2 border-t border-slate-200">
+                <div className="h-4 w-44 bg-slate-200/80 rounded animate-pulse" />
+                <div className="h-5 w-24 bg-slate-100 rounded-full animate-pulse" />
+              </div>
+
+              {/* Time Slots Grid Skeleton */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5 p-0.5 min-h-[96px]">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div
+                    key={i}
+                    className="h-[42px] rounded-xl bg-white border border-slate-300 animate-pulse flex items-center px-3.5 gap-2 shadow-2xs"
+                  >
+                    <div className="w-3.5 h-3.5 rounded-full bg-slate-200/80 shrink-0" />
+                    <div className="h-3.5 w-24 bg-slate-200/70 rounded" />
+                  </div>
+                ))}
+              </div>
+            </>
+          ) : hasAvailabilityError ? (
             <div className="py-8 text-center bg-rose-50/60 rounded-2xl border-2 border-dashed border-rose-200 flex flex-col items-center justify-center p-6 min-h-[140px]">
               <AlertCircle className="w-10 h-10 text-rose-500 mb-2" />
               <p className="text-sm font-bold text-rose-900">Unable to load interview slots</p>
@@ -2077,69 +2159,63 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           ) : (
             <>
               {/* AVAILABLE SLOTS FOR Header with Badge */}
-              <div className="flex items-center justify-between mb-2 pt-2 border-t border-slate-100">
-                {isContentLoading ? (
-                  <div className="h-4 w-44 bg-slate-200/80 rounded animate-pulse" />
-                ) : (
-                  <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                    AVAILABLE SLOTS FOR {activeDate ? activeDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Kolkata" }).toUpperCase() : ""}
-                  </span>
-                )}
-                {isContentLoading ? (
-                  <div className="h-5 w-24 bg-slate-100 rounded-full animate-pulse" />
-                ) : (
-                  <span className="text-[11px] font-bold text-[#0755E8] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full border border-[#93B8FF]/40">
-                    {currentSlots.filter(s => s.available).length} slots available
-                  </span>
-                )}
+              <div className="flex items-center justify-between gap-2 mb-2 pt-2.5 border-t border-slate-200/90">
+                <span className="text-[10.5px] sm:text-[11px] font-extrabold text-slate-400 uppercase tracking-wider truncate">
+                  SLOTS · {activeDate ? activeDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "Asia/Kolkata" }).toUpperCase() : ""}
+                </span>
+                <span className="text-[10.5px] sm:text-[11px] font-bold text-[#0755E8] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full border border-blue-200 whitespace-nowrap shrink-0">
+                  {currentSlots.filter(s => s.available).length} available
+                </span>
               </div>
 
               {/* Time Slots Grid OR Empty State Box */}
-              {isContentLoading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5 p-0.5">
-                  {[1, 2, 3].map((i) => (
-                    <div
-                      key={i}
-                      className="h-[38px] sm:h-[40px] rounded-xl bg-slate-100 border border-slate-200/70 animate-pulse flex items-center px-3.5 gap-2"
-                    >
-                      <div className="w-3.5 h-3.5 rounded-full bg-slate-200/80 shrink-0" />
-                      <div className="h-3.5 w-24 bg-slate-200/70 rounded" />
-                    </div>
-                  ))}
-                </div>
-              ) : currentSlots.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5 max-h-[190px] sm:max-h-[220px] overflow-y-auto overscroll-contain p-0.5 [scrollbar-width:thin] [-ms-overflow-style:none] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full">
+              {currentSlots.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5 max-h-[205px] sm:max-h-[230px] overflow-y-auto overscroll-contain p-0.5 [scrollbar-width:thin] [-ms-overflow-style:none] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-200 [&::-webkit-scrollbar-thumb]:rounded-full">
                   {currentSlots.map((slot) => {
                     const isSelected = selectedSlot?.time === slot.time;
                     const isUnavailable = !slot.available;
+                    const timeParts = String(slot.time || "").split(" - ");
+                    const startTime = timeParts[0] || slot.time;
+                    const endTime = timeParts[1] || "";
                     return (
                       <button
                         key={slot.time}
                         type="button"
                         disabled={isUnavailable}
                         onClick={() => setSelectedSlot(isSelected ? null : slot)}
-                        className={`relative flex items-center justify-between px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl text-xs sm:text-[13px] font-semibold transition-all border outline-none ${
+                        className={`relative flex items-center justify-between gap-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-left transition-all border outline-none active:scale-[0.98] ${
                           isUnavailable
-                            ? "bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
+                            ? "bg-slate-50 border border-slate-200 text-slate-400 cursor-not-allowed opacity-60"
                             : isSelected
-                            ? "bg-[#0755E8] border-[#0755E8] text-white shadow-xs ring-2 ring-[#0755E8]/25 cursor-pointer"
-                            : "bg-white border-slate-200 text-slate-800 hover:border-[#0755E8] hover:bg-[#F8FAFF] cursor-pointer"
+                            ? "bg-gradient-to-r from-[#0755E8] to-[#043CB0] border-[#0755E8] text-white shadow-[0_3px_10px_rgba(7,85,232,0.28)] ring-2 ring-[#0755E8]/20 cursor-pointer"
+                            : "bg-white border border-slate-200/90 text-slate-800 hover:border-[#0755E8] hover:bg-[#F0F5FF]/60 shadow-2xs cursor-pointer"
                         }`}
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Clock className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-white" : isUnavailable ? "text-slate-300" : "text-[#0755E8]"}`} />
-                          <span className={`whitespace-nowrap tabular-nums text-xs ${
-                            isUnavailable ? "line-through text-slate-400" : isSelected ? "text-white font-bold" : "text-slate-800"
-                          }`}>
-                            {slot.time}
-                          </span>
+                        <div className="flex items-start gap-1.5 sm:gap-2 min-w-0">
+                          <Clock className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${isSelected ? "text-white" : isUnavailable ? "text-slate-300" : "text-[#0755E8]"}`} />
+                          <div className="min-w-0 leading-tight">
+                            <span className={`block whitespace-nowrap tabular-nums text-[12px] sm:text-[12.5px] ${
+                              isUnavailable ? "line-through text-slate-400 font-medium" : isSelected ? "text-white font-extrabold" : "text-slate-900 font-bold"
+                            }`}>
+                              {startTime}
+                            </span>
+                            {endTime && (
+                              <span className={`block whitespace-nowrap tabular-nums text-[10px] mt-0.5 ${
+                                isUnavailable ? "text-slate-400" : isSelected ? "text-blue-100 font-medium" : "text-slate-500 font-medium"
+                              }`}>
+                                till {endTime}
+                              </span>
+                            )}
+                          </div>
                         </div>
                         {isUnavailable ? (
-                          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 bg-slate-200/70 px-1.5 py-0.5 rounded shrink-0">
-                            Booked
+                          <span className="text-[8.5px] font-extrabold uppercase tracking-wider text-slate-400 bg-slate-200/80 px-1.5 py-0.5 rounded shrink-0">
+                            Full
                           </span>
                         ) : isSelected ? (
-                          <Check className="w-3.5 h-3.5 text-white stroke-[3] shrink-0" />
+                          <span className="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                            <Check className="w-3 h-3 text-white stroke-[3]" />
+                          </span>
                         ) : null}
                       </button>
                     );
@@ -2177,8 +2253,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
           {/* 6. Selected Slot Summary Bar & Optional Promo */}
           {selectedSlot && (
-            <div className="border-t border-slate-100 pt-4 mt-3 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-              <div className="flex items-center justify-between p-3 bg-emerald-50/80 border border-emerald-200/80 rounded-xl text-xs">
+            <div className="border-t border-slate-200 pt-4 mt-3 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="flex items-center justify-between p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-xs shadow-2xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span className="font-semibold text-emerald-950 truncate">
@@ -2201,19 +2277,19 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   placeholder="Promo code (optional)"
                   value={discountCode}
                   onChange={(e) => setDiscountCode(e.target.value)}
-                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#0755E8]"
+                  className="flex-1 min-w-0 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-[#0755E8] focus:ring-1 focus:ring-[#0755E8] shadow-2xs"
                 />
                 <button
                   type="button"
                   onClick={handleApplyPromo}
-                  className="px-3.5 py-2 bg-[#EAF2FF] text-[#0755E8] hover:bg-[#dbe7fd] font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                  className="px-3.5 py-2 bg-[#EAF2FF] border border-blue-200 text-[#0755E8] hover:bg-blue-100 font-bold text-xs rounded-xl transition-colors cursor-pointer shadow-2xs shrink-0 whitespace-nowrap"
                 >
                   Apply
                 </button>
               </div>
 
               {appliedFreePromo && (
-                <div className="flex items-center justify-between text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                <div className="flex items-center justify-between text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-2xs">
                   <span>Free Promo Applied (100% off)</span>
                   <button
                     type="button"
@@ -2231,21 +2307,21 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
               {/* 5. Dedicated Payment Method Selection Section */}
               {user && !appliedFreePromo && !(user?.isPremium && ((user.freeInterviewsCount ?? 0) > 0)) && (
-                <div className="p-4 bg-gradient-to-br from-slate-50 via-white to-blue-50/30 border border-slate-200/90 rounded-2xl space-y-3 text-left shadow-2xs">
+                <div className="p-3 sm:p-4 bg-white border border-slate-300 rounded-2xl space-y-3 text-left shadow-2xs">
                   {/* Heading */}
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                    <div>
+                  <div className="flex items-start justify-between gap-2 border-b border-slate-200 pb-2">
+                    <div className="min-w-0">
                       <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-1.5">
-                        <CreditCard className="w-4 h-4 text-[#0755E8]" />
+                        <CreditCard className="w-4 h-4 text-[#0755E8] shrink-0" />
                         <span>Choose Payment Method</span>
                       </h4>
-                      <p className="text-[10.5px] text-slate-500 font-medium">
-                        Select your preferred payment method before confirming the booking
+                      <p className="text-[10.5px] text-slate-500 font-medium leading-snug mt-0.5">
+                        Select your preferred method before confirming
                       </p>
                     </div>
-                    <div className="text-right">
-                      <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Available Balance</span>
-                      <span className={`text-xs font-extrabold ${walletBalance > 0 ? "text-emerald-700" : "text-slate-500"}`}>
+                    <div className="text-right shrink-0 whitespace-nowrap">
+                      <span className="block text-[9.5px] font-semibold text-slate-400 uppercase tracking-wider">Wallet</span>
+                      <span className={`text-xs font-extrabold tabular-nums ${walletBalance > 0 ? "text-emerald-700" : "text-slate-500"}`}>
                         ₹{formatPrice(walletBalance)}
                       </span>
                     </div>
@@ -2274,9 +2350,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       className={`p-3 rounded-xl border transition-all ${
                         walletBalance >= displayPrice
                           ? paymentMethod === 'MOCKEEFY_WALLET'
-                            ? "border-[#0755E8] bg-blue-50/50 ring-2 ring-[#0755E8]/20 cursor-pointer shadow-xs"
-                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 cursor-pointer"
-                          : "border-slate-200 bg-slate-50/70 opacity-75 cursor-not-allowed"
+                            ? "border-2 border-[#0755E8] bg-[#F0F5FF]/50 ring-1 ring-[#0755E8]/20 cursor-pointer shadow-xs"
+                            : "border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/60 cursor-pointer shadow-2xs"
+                          : "border border-slate-200 bg-slate-50/70 opacity-75 cursor-not-allowed"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2.5">
@@ -2362,8 +2438,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                         onClick={() => setUserSelectedPaymentMethod('COMBINED')}
                         className={`p-3 rounded-xl border transition-all cursor-pointer ${
                           paymentMethod === 'COMBINED'
-                            ? "border-[#0755E8] bg-blue-50/50 ring-2 ring-[#0755E8]/20 shadow-xs"
-                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"
+                            ? "border-2 border-[#0755E8] bg-[#F0F5FF]/50 ring-1 ring-[#0755E8]/20 shadow-xs"
+                            : "border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/60 shadow-2xs"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2.5">
@@ -2429,8 +2505,8 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       onClick={() => setUserSelectedPaymentMethod('RAZORPAY')}
                       className={`p-3 rounded-xl border transition-all cursor-pointer ${
                         paymentMethod === 'RAZORPAY'
-                          ? "border-[#0755E8] bg-blue-50/50 ring-2 ring-[#0755E8]/20 shadow-xs"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"
+                          ? "border-2 border-[#0755E8] bg-[#F0F5FF]/50 ring-1 ring-[#0755E8]/20 shadow-xs"
+                          : "border border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50/60 shadow-2xs"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2.5">
@@ -2500,11 +2576,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         </div>
 
         {/* MODAL ACTION FOOTER: Allocate Meeting & Book */}
-        <div className="p-4 sm:px-6 sm:py-3.5 bg-white border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 py-3 sm:px-6 sm:py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2.5 rounded-xl border border-slate-200 bg-[#EAF0F8] hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs"
+            className="px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0 whitespace-nowrap"
           >
             Cancel
           </button>
@@ -2513,36 +2589,43 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             type="button"
             disabled={!selectedSlot || !selectedLevel || isProcessing}
             onClick={handleBooking}
-            className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all ${
+            className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all min-w-0 ${
               selectedSlot && selectedLevel && !isProcessing
-                ? "bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white cursor-pointer shadow-sm shadow-[#0755E8]/20"
-                : "bg-[#E2E8F0] text-slate-400 cursor-not-allowed shadow-none"
+                ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] hover:from-[#0645C7] hover:to-[#083CA3] active:bg-[#0537A0] text-white cursor-pointer shadow-[0_4px_16px_rgba(7,85,232,0.28)] hover:shadow-[0_6px_20px_rgba(7,85,232,0.36)] active:scale-98 border border-transparent"
+                : "bg-slate-100 border border-slate-200 text-slate-400 cursor-not-allowed shadow-none"
             }`}
           >
             {isProcessing ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
             ) : (
               <>
-                <span>
-                  {!selectedSlot
-                    ? "Select an Available Slot"
-                    : !selectedLevel
-                    ? "Select one option to continue"
-                    : appliedFreePromo
-                    ? "Confirm Free Session"
-                    : user?.isPremium && ((user.freeInterviewsCount ?? 0) > 0)
-                    ? `Book with Credit (${user.freeInterviewsCount} left)`
-                    : paymentMethod === 'MOCKEEFY_WALLET'
-                    ? `Confirm Booking — ₹${formatPrice(displayPrice)} from Mockeefy Wallet`
-                    : paymentMethod === 'COMBINED'
-                    ? `Pay ₹${formatPrice(displayPrice - walletBalance)} via Razorpay + ₹${formatPrice(walletBalance)} Wallet`
-                    : `Confirm & Allocate Meeting — ₹${formatPrice(displayPrice)}`}
+                <span className="truncate">
+                  {!selectedSlot ? (
+                    <>
+                      <span className="sm:hidden">Pick a Time Slot</span>
+                      <span className="hidden sm:inline">Select an Available Slot</span>
+                    </>
+                  ) : !selectedLevel ? (
+                    "Select a Tier"
+                  ) : appliedFreePromo ? (
+                    "Confirm Free Session"
+                  ) : user?.isPremium && ((user.freeInterviewsCount ?? 0) > 0) ? (
+                    `Book Credit (${user.freeInterviewsCount} left)`
+                  ) : paymentMethod === 'MOCKEEFY_WALLET' ? (
+                    `Pay ₹${formatPrice(displayPrice)} · Wallet`
+                  ) : paymentMethod === 'COMBINED' ? (
+                    `Pay ₹${formatPrice(displayPrice - walletBalance)} + Wallet`
+                  ) : (
+                    `Confirm & Book · ₹${formatPrice(displayPrice)}`
+                  )}
                 </span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </>
             )}
           </button>
         </div>
+          </>
+        )}
       </div>
     </div>,
     document.body

@@ -32,34 +32,78 @@ import { showBookingAuthAlert } from "../lib/bookingAuthAlert";
  * Skeleton Loader matching Mockeefy clean design
  */
 const BookSessionSkeleton = () => (
-  <div className="relative w-full bg-gradient-to-b from-[#f0f5ff]/60 via-white to-white border border-slate-200/80 rounded-[28px] p-5 sm:p-6 md:p-8 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)] overflow-hidden pb-16 font-sans text-left">
-    {/* Decorative gradient glow */}
-    <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-gradient-to-br from-blue-100/40 via-indigo-100/35 to-transparent blur-3xl pointer-events-none" />
-    <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#f0f5ff]/50 to-transparent pointer-events-none" />
-    <div className="w-full space-y-6 animate-pulse font-sans text-left relative z-10">
-      <div className="h-6 w-64 bg-slate-200 rounded-lg" />
+  <div className="relative w-full bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 md:p-8 shadow-[0_1px_3px_rgba(0,0,0,0.03)] overflow-hidden pb-16 font-sans text-left">
+    <div className="w-full space-y-6 font-sans text-left relative z-10">
+      {/* Header Row */}
+      <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="space-y-1.5">
+          <div className="h-6 w-64 bg-slate-200 rounded-lg animate-pulse" />
+          <div className="h-3.5 w-80 bg-slate-100 rounded animate-pulse" />
+        </div>
+        <div className="h-8 w-28 bg-slate-100 rounded-xl animate-pulse" />
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column: Booking Steps */}
         <div className="lg:col-span-8 space-y-6">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4">
-            <div className="h-6 bg-slate-200 w-48 rounded" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="h-24 bg-slate-100 rounded-xl" />
-              <div className="h-24 bg-slate-100 rounded-xl" />
-              <div className="h-24 bg-slate-100 rounded-xl" />
-              <div className="h-24 bg-slate-100 rounded-xl" />
+          {/* Step 1: Mentorship Tiers */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="h-5 bg-slate-200/80 w-44 rounded animate-pulse" />
+              <div className="h-4 bg-slate-100 w-24 rounded animate-pulse" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-24 bg-slate-50 border border-slate-200/70 rounded-xl p-3.5 space-y-2 animate-pulse">
+                  <div className="h-4 w-28 bg-slate-200/80 rounded" />
+                  <div className="h-3 w-40 bg-slate-100 rounded" />
+                </div>
+              ))}
             </div>
           </div>
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4">
-            <div className="h-6 bg-slate-200 w-40 rounded" />
-            <div className="h-16 bg-slate-100 rounded-xl" />
-            <div className="h-32 bg-slate-100 rounded-xl" />
+
+          {/* Step 2: Date & Available Slots */}
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="h-5 bg-slate-200/80 w-40 rounded animate-pulse" />
+              <div className="h-4 bg-slate-100 w-28 rounded animate-pulse" />
+            </div>
+            {/* Date carousel pills */}
+            <div className="flex gap-2 overflow-hidden py-1">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="min-w-[66px] h-[72px] rounded-xl bg-slate-50 border border-slate-200/70 animate-pulse shrink-0" />
+              ))}
+            </div>
+            {/* Slot buttons grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="h-10 bg-slate-50 border border-slate-200/70 rounded-xl animate-pulse" />
+              ))}
+            </div>
           </div>
         </div>
+
+        {/* Right Column: Sticky Summary Sidebar */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 space-y-4">
-            <div className="h-20 bg-slate-100 rounded-xl" />
-            <div className="h-10 bg-slate-100 rounded-xl" />
-            <div className="h-12 bg-slate-200 rounded-xl" />
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4 shadow-xs">
+            <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div className="w-12 h-12 rounded-xl bg-slate-200 animate-pulse shrink-0" />
+              <div className="space-y-1.5 flex-1">
+                <div className="h-4 w-32 bg-slate-200 rounded animate-pulse" />
+                <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <div className="h-3.5 w-full bg-slate-100 rounded animate-pulse" />
+              <div className="h-3.5 w-4/5 bg-slate-100 rounded animate-pulse" />
+            </div>
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              <div className="flex justify-between">
+                <div className="h-4 w-20 bg-slate-200 rounded animate-pulse" />
+                <div className="h-4 w-16 bg-slate-200 rounded animate-pulse" />
+              </div>
+              <div className="h-11 w-full bg-slate-200/90 rounded-xl animate-pulse mt-2" />
+            </div>
           </div>
         </div>
       </div>
@@ -1368,7 +1412,7 @@ export default function BookSessionPage() {
     );
   }
 
-  if (loading) {
+  if (loading || isContentLoading) {
     return <BookSessionSkeleton />;
   }
 

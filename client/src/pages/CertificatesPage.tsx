@@ -4,6 +4,7 @@ import { useSearchParams, useParams, useLocation, useNavigate } from "react-rout
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../context/AuthContext";
 import { useDataSync } from "../context/SocketContext";
+import { useSkeleton } from "../context/SkeletonContext";
 import axios from "../lib/axios";
 import {
   Award,
@@ -19,6 +20,7 @@ import {
   AlertCircle,
   ArrowRight,
   Users,
+  BadgeCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import html2canvas from "html2canvas-pro";
@@ -28,6 +30,8 @@ import { IdentityConfirmationModal } from "../components/IdentityConfirmationMod
 import Swal from "sweetalert2";
 import brandLogo from "../assets/logo/mockeefylogo.png";
 import artworkMasterImg from "../assets/certificates/mockeefy_artwork_master.png";
+import { getProfileImageUrl } from "../lib/imageUtils";
+import { formatDisplayName } from "../lib/utils";
 
 type ReviewInfo = {
   overallRating?: number;
@@ -699,6 +703,16 @@ export default function CertificatesPage() {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [masterCert, setMasterCert] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
+  const { showSkeletons: contextShowSkeletons } = useSkeleton();
+  const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+  useEffect(() => {
+    setInitialMountLoading(true);
+    const timer = setTimeout(() => {
+      setInitialMountLoading(false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
 
   // Multi-Certificate and Modal States
   const [issuedCertificates, setIssuedCertificates] = useState<any[]>([]);
@@ -1331,148 +1345,60 @@ export default function CertificatesPage() {
     }
   };
 
-  if (loading) {
+  if (loading || initialMountLoading || contextShowSkeletons) {
     return <CertificatesSkeleton />;
   }
 
   return (
-    <div className="sidebar-main-card relative w-full rounded-2xl sm:rounded-[28px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-4 sm:p-6 md:p-8 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)] overflow-hidden font-sans text-left selection:bg-[#EAF2FF] selection:text-[#0755E8] animate-in fade-in duration-200">
-      <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
-      <div className="relative z-10">
-        <div className="w-full space-y-6 sm:space-y-8">
-          {/* ================================================================== */}
-          {/* 1. COMPACT PAGE HEADER                                             */}
-          {/* ================================================================== */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 sm:pb-5 border-b border-[#E2E8F0]">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200/80 flex items-center justify-center text-[#0755E8] shrink-0 shadow-xs">
-                <Award className="w-6 h-6 text-[#0755E8]" />
-              </div>
-              <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#172B4D] tracking-tight leading-tight">
-                  My Certificates
-                </h1>
-                <p className="text-xs sm:text-sm font-medium text-[#64748B] mt-0.5 truncate">
-                  Domain-specific credentials earned for every 3 qualifying interviews in the same category
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 shrink-0">
-              {anyDomainEligible ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-blue-300 bg-blue-50 text-xs font-semibold text-[#0755E8] shadow-xs animate-pulse">
-                  <Sparkles className="w-3.5 h-3.5 text-[#0755E8]" />
-                  <span>{primaryEligibleDomain?.categoryName.toUpperCase()} CERTIFICATE READY</span>
-                </div>
-              ) : hasAnyIssuedCert ? (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-700 shadow-xs">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{issuedCertificates.length} CREDENTIAL{issuedCertificates.length > 1 ? "S" : ""} ISSUED</span>
-                </div>
-              ) : null}
-              <div className="inline-flex items-center px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-white text-xs font-semibold text-[#334155] shadow-xs">
-                Completed: {completedSessions.length} total
-              </div>
-            </div>
+    <div className="w-full space-y-6 sm:space-y-7 font-sans text-left selection:bg-[#EAF2FF] selection:text-[#0755E8] animate-in fade-in duration-200">
+      {/* ================================================================== */}
+      {/* 1. COMPACT PAGE HEADER                                             */}
+      {/* ================================================================== */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] rounded-2xl border border-slate-300 p-4 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
+        <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shrink-0 shadow-[0_4px_12px_rgba(7,85,232,0.25)]">
+            <Award className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight leading-tight">
+              My Certificates
+            </h1>
+            <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5 line-clamp-2 sm:truncate">
+              Domain-specific credentials earned for every 3 qualifying interviews
+            </p>
+          </div>
+        </div>
 
-          {/* ================================================================== */}
-          {/* 2. UNIFIED COMPACT DOMAIN PROGRESS BANNER                          */}
-          {/* ================================================================== */}
-          <section
-            aria-label="Certificate Progress Banner"
-              className="relative w-full rounded-[24px] sm:rounded-[28px] overflow-hidden transition-all duration-200 border border-[#BFDBFE] shadow-[0_8px_25px_rgba(37,99,235,0.08),0_1px_3px_rgba(37,99,235,0.04)] px-6 sm:px-8 lg:px-9 pt-8 sm:pt-9 pb-6 sm:pb-7 box-border bg-white"
-              style={{
-                background:
-                  "radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08), transparent 35%), radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.08), transparent 35%), linear-gradient(135deg, #F4F8FE 0%, #FFFFFF 40%, #EFF6FF 100%)",
-              }}
-            >
-              {/* Top-Left Pure Vector Decorative Ribbon (Positioned in corner with zero content overlap) */}
-              <svg
-                className="absolute top-0 left-0 w-[95px] sm:w-[110px] h-[38px] sm:h-[44px] pointer-events-none select-none z-0"
-                viewBox="0 0 240 95"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient id="tlGradMain-banner" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#0B3080" />
-                    <stop offset="50%" stopColor="#0755E8" />
-                    <stop offset="100%" stopColor="#3B82F6" />
-                  </linearGradient>
-                  <linearGradient id="tlGradDark-banner" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#061A48" />
-                    <stop offset="100%" stopColor="#0B3080" />
-                  </linearGradient>
-                  <linearGradient id="tlGradGold-banner" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#D97706" />
-                    <stop offset="50%" stopColor="#F59E0B" />
-                    <stop offset="100%" stopColor="#FDE68A" />
-                  </linearGradient>
-                </defs>
-                <path d="M 0 0 L 140 0 C 110 32, 55 65, 0 76 Z" fill="url(#tlGradDark-banner)" />
-                <path d="M 0 0 L 190 0 C 150 40, 80 78, 0 92 Z" fill="url(#tlGradMain-banner)" opacity="0.95" />
-                <path d="M 0 76 C 55 65, 110 32, 140 0" stroke="url(#tlGradGold-banner)" strokeWidth="3.5" fill="none" />
-                <path d="M 0 92 C 80 78, 150 40, 190 0" stroke="#60A5FA" strokeWidth="2" strokeOpacity="0.75" fill="none" />
-              </svg>
+        <div className="flex items-center flex-wrap gap-2 shrink-0">
+          {anyDomainEligible ? (
+            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-blue-300 bg-blue-50 text-[11px] sm:text-xs font-semibold text-[#0755E8] shadow-xs animate-pulse whitespace-nowrap">
+              <Sparkles className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
+              <span>{primaryEligibleDomain?.categoryName.toUpperCase()} READY</span>
+            </div>
+          ) : hasAnyIssuedCert ? (
+            <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-emerald-300 bg-emerald-50 text-[11px] sm:text-xs font-semibold text-emerald-700 shadow-xs whitespace-nowrap">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>{issuedCertificates.length} CREDENTIAL{issuedCertificates.length > 1 ? "S" : ""} ISSUED</span>
+            </div>
+          ) : null}
+          <div className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-slate-300 bg-white text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs whitespace-nowrap">
+            Completed: {completedSessions.length} total
+          </div>
+        </div>
+      </div>
 
-              {/* Bottom-Right Pure Vector Decorative Ribbon */}
-              <svg
-                className="absolute bottom-0 right-0 w-[180px] sm:w-[210px] h-[80px] sm:h-[95px] pointer-events-none select-none z-0"
-                viewBox="0 0 240 105"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient id="brGradMain-banner" x1="100%" y1="100%" x2="0%" y2="0%">
-                    <stop offset="0%" stopColor="#0B3080" />
-                    <stop offset="50%" stopColor="#0755E8" />
-                    <stop offset="100%" stopColor="#38BDF8" />
-                  </linearGradient>
-                  <linearGradient id="brGradDark-banner" x1="100%" y1="100%" x2="0%" y2="0%">
-                    <stop offset="0%" stopColor="#061A48" />
-                    <stop offset="100%" stopColor="#0B3080" />
-                  </linearGradient>
-                  <linearGradient id="brGradGold-banner" x1="100%" y1="100%" x2="0%" y2="0%">
-                    <stop offset="0%" stopColor="#D97706" />
-                    <stop offset="50%" stopColor="#F59E0B" />
-                    <stop offset="100%" stopColor="#FDE68A" />
-                  </linearGradient>
-                </defs>
-                <path d="M 100 105 C 145 72, 190 40, 240 25 L 240 105 Z" fill="url(#brGradDark-banner)" />
-                <path d="M 50 105 C 105 68, 165 32, 240 12 L 240 105 Z" fill="url(#brGradMain-banner)" opacity="0.95" />
-                <path d="M 100 105 C 145 72, 190 40, 240 25" stroke="url(#brGradGold-banner)" strokeWidth="3.5" fill="none" />
-                <path d="M 50 105 C 105 68, 165 32, 240 12" stroke="#60A5FA" strokeWidth="2" strokeOpacity="0.75" fill="none" />
-              </svg>
-
-              {/* Decorative Flowing Ambient Waves */}
-              <svg
-                className="absolute inset-0 w-full h-full pointer-events-none select-none z-0"
-                preserveAspectRatio="none"
-                viewBox="0 0 1000 240"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M 90 230 C 350 195, 620 245, 870 160"
-                  stroke="#0755E8"
-                  strokeWidth="1.2"
-                  strokeOpacity="0.10"
-                  fill="none"
-                />
-                <path
-                  d="M 50 240 C 310 210, 660 255, 930 170"
-                  stroke="#93B8FF"
-                  strokeWidth="0.8"
-                  strokeOpacity="0.22"
-                  fill="none"
-                />
-              </svg>
-
-              {/* Grid: Left Content (Progress & Domain Selection) + Right Content (Single Generic Preview Thumbnail) */}
-              <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:gap-8">
+      {/* ================================================================== */}
+      {/* 2. UNIFIED COMPACT DOMAIN PROGRESS BANNER                          */}
+      {/* ================================================================== */}
+      <section
+        aria-label="Certificate Progress Banner"
+        className="relative w-full rounded-2xl bg-gradient-to-br from-white via-[#FDFEFF] to-[#F0F5FF]/70 border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] px-4 sm:px-8 lg:px-9 py-5 sm:py-7 box-border overflow-hidden"
+      >
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/35 to-transparent pointer-events-none" />
+        <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-blue-400/10 blur-3xl pointer-events-none" />
+        {/* Grid: Left Content (Progress & Domain Selection) + Right Content (Single Generic Preview Thumbnail) */}
+        <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_auto] items-center gap-6 lg:gap-8">
                 {/* Left Content Area */}
                 <div className="min-w-0 space-y-3.5 sm:space-y-4 max-w-full">
                   {/* Top Control Bar: Active Domain Dropdown Selector + Status Badge */}
@@ -1619,7 +1545,7 @@ export default function CertificatesPage() {
                               </span>
                             </div>
 
-                            <h2 className="text-xl sm:text-2xl font-bold text-[#0F172A] tracking-tight leading-tight break-words">
+                            <h2 className="text-[17px] sm:text-2xl font-bold text-[#0F172A] tracking-tight leading-tight break-words">
                               {currentProg.categoryName} — <span className="text-[#0755E8]">{milestoneLabel}</span>
                             </h2>
 
@@ -1648,7 +1574,7 @@ export default function CertificatesPage() {
                                 style={{ width: `${Math.min(100, (currentProg.progressInMilestone / 3) * 100)}%` }}
                               />
                             </div>
-                            <div className="flex justify-between items-center text-xs font-semibold text-[#64748B]">
+                            <div className="flex justify-between items-center gap-2 text-[11px] sm:text-xs font-semibold text-[#64748B]">
                               <span className={currentProg.isEligibleForNext ? "font-bold text-emerald-700" : "text-[#1E293B]"}>
                                 {currentProg.progressInMilestone}/3 in current milestone
                               </span>
@@ -1784,14 +1710,14 @@ export default function CertificatesPage() {
                   )}
                 </div>
 
-                {/* Right Section: ONE Generic Preview Thumbnail (Strictly Generic, No Action Buttons) */}
+                {/* Right Section: ONE Generic Preview Thumbnail */}
                 <div className="flex flex-col items-center lg:items-end gap-2 shrink-0 self-center">
                   <div
                     onClick={() => {
                       setPreviewModalDomain(selectedDomain);
                       setIsPreviewModalOpen(true);
                     }}
-                    className="w-[210px] sm:w-[230px] md:w-[245px] aspect-[1682/935] rounded-2xl overflow-hidden border border-[#93C5FD]/80 shadow-[0_8px_24px_-4px_rgba(7,85,232,0.16)] hover:border-[#0755E8] hover:shadow-[0_16px_36px_-6px_rgba(7,85,232,0.24)] hover:scale-[1.02] transition-all duration-300 cursor-pointer bg-[#FFFEFA] relative group ring-1 ring-blue-100/60"
+                    className="w-[210px] sm:w-[230px] md:w-[245px] aspect-[1682/935] rounded-xl overflow-hidden border border-slate-300 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.12)] hover:border-[#0755E8] hover:shadow-[0_8px_24px_-4px_rgba(7,85,232,0.2)] hover:scale-[1.02] transition-all duration-300 cursor-pointer bg-[#FFFEFA] relative group"
                     title="Click to preview certificate design"
                   >
                     <CertificateThumbnail mode="preview" domain={selectedDomain || undefined} />
@@ -1802,7 +1728,7 @@ export default function CertificatesPage() {
                       </span>
                     </div>
                   </div>
-                  <p className="text-[10.5px] text-[#64748B] font-medium text-center">
+                  <p className="text-[11px] text-slate-500 font-medium text-center">
                     {selectedDomain ? `${selectedDomain} Design Preview` : "Preview your future certificate"}
                   </p>
                 </div>
@@ -1810,7 +1736,7 @@ export default function CertificatesPage() {
             </section>
 
           {/* ================================================================== */}
-          {/* 2.5. QUALIFYING INTERVIEWS BREAKDOWN (REQUIREMENT 3 & 12)          */}
+          {/* 2.5. QUALIFYING INTERVIEWS BREAKDOWN                               */}
           {/* ================================================================== */}
           {selectedDomain && (
             <section
@@ -1818,30 +1744,30 @@ export default function CertificatesPage() {
               aria-label="Qualifying Interviews for Selected Domain"
               className="w-full space-y-4 pt-1"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-[#0755E8] shadow-2xs">
-                    <CheckCircle2 className="w-4 h-4 text-[#0755E8]" />
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] border border-[#0755E8]/30 flex items-center justify-center text-white shadow-[0_2px_8px_rgba(7,85,232,0.25)]">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-[#0F172A] tracking-tight">
+                    <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
                       Qualifying Interviews — {currentProg?.categoryName || selectedDomain}
                     </h2>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-slate-500">
                       Every completed interview with authoritative attendance and submitted evaluation contributing to your next credential
                     </p>
                   </div>
                 </div>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#EAF2FF] text-[#0755E8] border border-[#BFDBFE] shadow-2xs">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-blue-50 to-[#EAF2FF] text-[#0755E8] border border-[#93B8FF] shadow-2xs">
                   <Sparkles className="w-3.5 h-3.5 text-[#0755E8]" />
                   <span>{currentProg ? `${currentProg.progressInMilestone} of 3 Qualifying` : "0 Qualifying"}</span>
                 </span>
               </div>
 
               {domainSessions.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 p-6 text-center">
-                  <p className="text-xs sm:text-sm font-medium text-[#64748B]">
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center shadow-2xs">
+                  <p className="text-xs sm:text-sm font-medium text-slate-500">
                     No sessions found in this domain yet.
                   </p>
                 </div>
@@ -1868,57 +1794,108 @@ export default function CertificatesPage() {
                       else ineligibilityReason = "Allocated to existing certificate";
                     }
 
+                    const expertName = formatDisplayName(s.expert || "Interview Expert");
+                    const expertInitials = (s.expert || "IE").trim().substring(0, 2).toUpperCase();
+                    const avatarUrl = getProfileImageUrl(s.profileImage, s.expert);
+
                     return (
                       <div
                         key={s.sessionId || s.id}
                         id={`interview-card-${s.sessionId || s.id}`}
-                        className={`rounded-2xl border p-4.5 transition-all bg-white shadow-2xs ${
+                        className={`group rounded-2xl border transition-all duration-200 p-4 sm:p-5 flex flex-col justify-between bg-white ${
                           isQualifying
-                            ? "border-emerald-300 ring-1 ring-emerald-400/20 bg-gradient-to-br from-white via-white to-emerald-50/30"
-                            : "border-slate-200 bg-slate-50/40 opacity-80"
+                            ? "border-emerald-300 shadow-[0_2px_8px_-2px_rgba(16,185,129,0.15),0_1px_3px_rgba(16,185,129,0.06)] hover:border-emerald-400"
+                            : "border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:border-slate-400/80"
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-3 mb-2.5">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap mb-1">
-                              <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200">
-                                {s.sessionId || s.id}
+                        <div>
+                          {/* Top Tag Row: Session Reference + Qualifying/Ineligible Badge */}
+                          <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+                            <span
+                              className="font-mono text-[10.5px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200/80"
+                              title={s.sessionId || s.id}
+                            >
+                              {(s.sessionId || s.id).length > 20
+                                ? `${(s.sessionId || s.id).slice(0, 8)}…${(s.sessionId || s.id).slice(-6)}`
+                                : (s.sessionId || s.id)}
+                            </span>
+
+                            {isQualifying ? (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300 shadow-2xs">
+                                <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
+                                <span>Qualifying #{idx + 1} of 3</span>
                               </span>
-                              {isQualifying ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
-                                  <CheckCircle2 size={12} className="text-emerald-700" />
-                                  <span>Qualifying #{idx + 1} of 3</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-300">
-                                  <AlertCircle size={12} className="text-amber-700" />
-                                  <span>Ineligible</span>
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="text-sm font-bold text-slate-900 truncate">
-                              {s.expert || "Interview Expert"}
-                            </h3>
-                            <p className="text-[11.5px] text-slate-500 truncate">
-                              {s.role || "Lead Interviewer"} · {s.company || "Mockeefy"}
-                            </p>
+                            ) : (
+                              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300 shadow-2xs">
+                                <AlertCircle size={13} className="text-amber-600 shrink-0" />
+                                <span>Ineligible</span>
+                              </span>
+                            )}
                           </div>
 
-                          {score && (
-                            <div className="shrink-0 text-right">
-                              <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-black">
-                                <span>★</span>
-                                <span>{score.toFixed(1)}</span>
+                          {/* Middle: Signature Expert Avatar + Name & Company + Score */}
+                          <div className="flex items-center gap-3.5 my-2.5 min-w-0">
+                            {/* Avatar Frame with Spark Accents & Double Light-Blue Border */}
+                            <div className="relative shrink-0">
+                              <div className="absolute -top-1 -left-1 w-3 h-3 pointer-events-none select-none text-[#2563EB]">
+                                <svg viewBox="0 0 16 16" fill="none" className="w-full h-full stroke-current" strokeWidth="2.4" strokeLinecap="round">
+                                  <line x1="2" y1="9" x2="0.5" y2="9" />
+                                  <line x1="3.5" y1="4.5" x2="1.5" y2="2.5" />
+                                  <line x1="9" y1="2" x2="9" y2="0.5" />
+                                </svg>
                               </div>
-                              <p className="text-[9.5px] text-slate-400 mt-0.5 font-medium">{reviewType}</p>
+
+                              <div className="p-0.5 rounded-[14px] border-2 border-[#D3E4FF] bg-white shadow-2xs group-hover:border-[#0755E8]/50 transition-colors">
+                                <div className="w-10 h-10 rounded-[10px] bg-slate-100 overflow-hidden flex items-center justify-center">
+                                  {avatarUrl ? (
+                                    <img src={avatarUrl} alt={expertName} className="w-full h-full object-cover object-top" />
+                                  ) : (
+                                    <span className="text-xs font-bold text-[#0755E8] bg-[#EAF2FF] w-full h-full flex items-center justify-center">
+                                      {expertInitials}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                          )}
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <h4 className="font-bold text-slate-900 text-sm truncate capitalize leading-tight">
+                                  {expertName}
+                                </h4>
+                                <BadgeCheck className="w-4 h-4 text-[#0755E8] fill-[#0755E8]/15 shrink-0" />
+                              </div>
+
+                              <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium truncate mt-1">
+                                {s.company && (
+                                  <>
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-slate-100 font-bold text-slate-800 text-[10.5px] shrink-0 border border-slate-200/70">
+                                      {s.company}
+                                    </span>
+                                    <span className="text-slate-300">•</span>
+                                  </>
+                                )}
+                                <span className="truncate">{s.role || "Technical Expert"}</span>
+                              </div>
+                            </div>
+
+                            {score && (
+                              <div className="shrink-0 text-right">
+                                <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 border border-amber-300/80 text-xs font-black">
+                                  <span className="text-amber-500">★</span>
+                                  <span>{score.toFixed(1)}</span>
+                                </div>
+                                <p className="text-[10px] text-slate-400 mt-0.5 font-medium">{reviewType}</p>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600 flex-wrap gap-2">
-                          <div className="flex items-center gap-1.5 text-slate-700 font-medium text-[11.5px]">
-                            <Calendar size={13} className="text-slate-400" />
-                            <span>{dateFormatted} {timeFormatted && `(${timeFormatted} IST)`}</span>
+                        {/* Bottom: Schedule & Eligibility Status */}
+                        <div className="pt-2.5 mt-2 border-t border-slate-200/80 flex items-center justify-between text-xs text-slate-600 flex-wrap gap-2">
+                          <div className="flex items-center gap-1.5 text-slate-700 font-semibold text-[11.5px]">
+                            <Calendar size={13} className="text-[#0755E8]" />
+                            <span>{dateFormatted} {timeFormatted && `• ${timeFormatted} IST`}</span>
                           </div>
 
                           {isQualifying ? (
@@ -2041,7 +2018,7 @@ export default function CertificatesPage() {
                     <div
                       key={cert.certificateId || cert._id}
                       id={`earned-cert-card-${cert.certificateId}`}
-                      className="group rounded-2xl border border-slate-200/90 bg-white hover:border-[#93B8FF] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_24px_-8px_rgba(7,85,232,0.15)] transition-all overflow-hidden flex flex-col justify-between"
+                      className="group rounded-2xl border border-slate-300 bg-white hover:border-[#0755E8]/60 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(7,85,232,0.14)] hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col justify-between"
                     >
                       {/* Top: Certificate Thumbnail Preview */}
                       <div
@@ -2102,11 +2079,11 @@ export default function CertificatesPage() {
                         </div>
 
                         {/* Bottom: Action Buttons */}
-                        <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">
+                        <div className="pt-3 border-t border-slate-200/80 grid grid-cols-2 gap-2">
                           <button
                             type="button"
                             onClick={() => setViewingCertificate(cert)}
-                            className="h-8.5 px-3 rounded-xl text-xs font-semibold text-[#0755E8] bg-blue-50 hover:bg-blue-100/80 active:bg-blue-100 border border-blue-200/70 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+                            className="h-9 px-3 rounded-xl text-xs font-bold text-[#0755E8] bg-[#EAF2FF] hover:bg-[#D9E8FF] border border-[#93B8FF]/80 transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
                           >
                             <Eye size={13} />
                             <span>View</span>
@@ -2115,7 +2092,7 @@ export default function CertificatesPage() {
                             type="button"
                             disabled={downloadingMaster}
                             onClick={() => handleDownloadMasterPDF(cert)}
-                            className="h-8.5 px-3 rounded-xl text-xs font-bold text-white bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#0537A0] transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 shadow-2xs active:scale-98"
+                            className="h-9 px-3 rounded-xl text-xs font-bold text-white bg-[#0755E8] hover:bg-[#0645C7] transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 shadow-2xs hover:shadow-xs active:scale-95"
                           >
                             <Download size={13} />
                             <span>PDF</span>
@@ -2130,7 +2107,6 @@ export default function CertificatesPage() {
           </>
         )}
       </section>
-        </div>
 
         {/* ================================================================== */}
         {/* VIEW-ONLY GENERIC PREVIEW MODAL                                    */}
@@ -2420,7 +2396,6 @@ export default function CertificatesPage() {
           onConfirmApi={handleConfirmAndIssue}
           submitting={isIssuing}
         />
-      </div>
     </div>
   );
 }
