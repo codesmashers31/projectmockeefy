@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation } from "react-router-dom";
 import Navigation from "../components/Navigation";
 import Footer from "../components/Footer";
 import {
@@ -105,6 +105,16 @@ const WatchMock = () => {
     const [isPlaying, setIsPlaying] = useState(false);
     const [isBookmarked, setIsBookmarked] = useState(false);
     const [isWatched, setIsWatched] = useState(false);
+    const location = useLocation();
+    const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+    useEffect(() => {
+        setInitialMountLoading(true);
+        const timer = setTimeout(() => {
+            setInitialMountLoading(false);
+        }, 650);
+        return () => clearTimeout(timer);
+    }, [location.pathname]);
 
     const handleVideoSelect = (video: typeof PRECOMPILED_PLAYLIST[0]) => {
         setCurrentVideo(video);
@@ -114,6 +124,53 @@ const WatchMock = () => {
     };
 
     const togglePlay = () => setIsPlaying(!isPlaying);
+
+    if (initialMountLoading) {
+        return (
+            <div className="min-h-screen bg-[#F5F8FF] flex flex-col font-sans text-gray-900 text-left">
+                <Navigation />
+                <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 animate-in fade-in duration-150">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+                        {/* Left: Video Player & Info Skeleton */}
+                        <div className="lg:col-span-8 space-y-6">
+                            <div className="w-full aspect-video rounded-2xl sm:rounded-3xl bg-slate-200 animate-pulse border border-slate-200/80 shadow-xs" />
+                            <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-3">
+                                <div className="h-6 w-3/4 rounded bg-slate-200 animate-pulse" />
+                                <div className="h-4 w-1/2 rounded bg-slate-100 animate-pulse" />
+                            </div>
+                            <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-3">
+                                <div className="h-4 w-32 rounded bg-slate-200 animate-pulse" />
+                                <div className="h-3.5 w-full rounded bg-slate-100 animate-pulse" />
+                                <div className="h-3.5 w-4/5 rounded bg-slate-100 animate-pulse" />
+                            </div>
+                        </div>
+
+                        {/* Right: Playlist Sidebar Skeleton */}
+                        <div className="lg:col-span-4 space-y-4">
+                            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+                                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                                    <div className="h-5 w-28 rounded bg-slate-200 animate-pulse" />
+                                    <div className="h-4 w-16 rounded bg-slate-100 animate-pulse" />
+                                </div>
+                                <div className="space-y-3">
+                                    {[1, 2, 3, 4, 5].map((i) => (
+                                        <div key={i} className="flex gap-3 p-2 rounded-xl border border-slate-100 bg-slate-50/50">
+                                            <div className="w-28 h-18 rounded-lg bg-slate-200 animate-pulse shrink-0" />
+                                            <div className="space-y-2 flex-1 pt-1">
+                                                <div className="h-3.5 w-full rounded bg-slate-200 animate-pulse" />
+                                                <div className="h-3 w-20 rounded bg-slate-100 animate-pulse" />
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+                <Footer />
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-[#F5F8FF] flex flex-col font-sans text-gray-900">

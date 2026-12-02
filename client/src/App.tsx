@@ -100,16 +100,82 @@ function MentorsRedirect() {
   return <Navigate to={{ pathname: "/", search: location.search }} state={location.state} replace />;
 }
 
-// Lightweight route transition fallback
+// Universal pure neutral wireframe layout skeleton (matching reference wireframe)
 function PageFallback() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[50vh] bg-slate-50/50">
-      <div className="relative flex items-center justify-center">
-        <MockeefyLogo className="h-12 w-12 rounded-xl shadow-md relative z-10 animate-pulse" />
-      </div>
-      <p className="mt-4 text-[10px] font-black tracking-widest text-[#0755E8] uppercase animate-pulse">
-        Loading...
-      </p>
+    <div className="min-h-screen bg-[#F5F8FF] flex flex-col font-sans text-slate-900 antialiased text-left">
+      {/* Top Navbar Skeleton */}
+      <header className="sticky top-0 z-50 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-xl bg-slate-200 animate-pulse" />
+          <div className="h-5 w-24 rounded-lg bg-slate-200 animate-pulse" />
+        </div>
+        <div className="hidden md:flex items-center gap-4">
+          <div className="h-4 w-16 rounded bg-slate-100 animate-pulse" />
+          <div className="h-4 w-20 rounded bg-slate-100 animate-pulse" />
+          <div className="h-4 w-16 rounded bg-slate-100 animate-pulse" />
+        </div>
+        <div className="flex items-center gap-2.5">
+          <div className="h-9 w-20 rounded-xl bg-slate-100 border border-slate-200/80 animate-pulse" />
+          <div className="h-9 w-24 rounded-xl bg-slate-200/80 animate-pulse" />
+        </div>
+      </header>
+
+      {/* Main 2-Column Wireframe Grid */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-16">
+        <div className="flex items-start gap-5 lg:gap-6 w-full">
+          {/* Left Sidebar Skeleton */}
+          <aside className="hidden lg:block w-[250px] shrink-0 bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 shadow-xs">
+            <div className="h-4 w-24 rounded bg-slate-200 animate-pulse" />
+            <div className="space-y-2">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="h-9 w-full rounded-xl bg-slate-50 border border-slate-100 animate-pulse" />
+              ))}
+            </div>
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              <div className="h-16 w-full rounded-xl bg-slate-50 border border-slate-100 animate-pulse" />
+            </div>
+          </aside>
+
+          {/* Central Main Content Skeleton */}
+          <section className="flex-1 min-w-0 w-full space-y-5">
+            {/* Hero / Header Card Skeleton */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-4">
+              <div className="space-y-2">
+                <div className="h-7 w-64 rounded-lg bg-slate-200 animate-pulse" />
+                <div className="h-4 w-80 max-w-full rounded bg-slate-100 animate-pulse" />
+              </div>
+              <div className="flex gap-2.5 pt-2">
+                <div className="h-9 w-32 rounded-xl bg-slate-200 animate-pulse" />
+                <div className="h-9 w-28 rounded-xl bg-slate-100 border border-slate-200 animate-pulse" />
+              </div>
+            </div>
+
+            {/* Grid Cards Skeleton */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {[1, 2].map((i) => (
+                <div key={i} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-slate-200 animate-pulse shrink-0" />
+                    <div className="space-y-1.5 flex-1">
+                      <div className="h-4 w-36 rounded bg-slate-200 animate-pulse" />
+                      <div className="h-3 w-24 rounded bg-slate-100 animate-pulse" />
+                    </div>
+                  </div>
+                  <div className="space-y-2 pt-2 border-t border-slate-100">
+                    <div className="h-3.5 w-full rounded bg-slate-100 animate-pulse" />
+                    <div className="h-3.5 w-4/5 rounded bg-slate-100 animate-pulse" />
+                  </div>
+                  <div className="pt-2 border-t border-slate-100 flex justify-between items-center">
+                    <div className="h-4 w-20 rounded bg-slate-200 animate-pulse" />
+                    <div className="h-8 w-24 rounded-xl bg-slate-100 border border-slate-200 animate-pulse" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+      </main>
     </div>
   );
 }
@@ -129,31 +195,7 @@ function AppRoutes() {
     window.location.pathname === "/find-mentor";
 
   if (isLoading && !isRootOrDiscovery) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-slate-50/50">
-        <style>{`
-          @keyframes zoomInOut {
-            0%, 100% {
-              transform: scale(0.85);
-              opacity: 0.7;
-            }
-            50% {
-              transform: scale(1.15);
-              opacity: 1;
-            }
-          }
-          .animate-zoom-logo {
-            animation: zoomInOut 1.8s ease-in-out infinite;
-          }
-        `}</style>
-        <div className="relative flex items-center justify-center">
-          <MockeefyLogo className="h-16 w-16 rounded-2xl shadow-lg relative z-10 animate-zoom-logo" />
-        </div>
-        <p className="mt-5 text-[10px] font-black tracking-widest text-[#0755E8] uppercase animate-zoom-logo">
-          Loading Mockeefy...
-        </p>
-      </div>
-    );
+    return <PageFallback />;
   }
 
   return (

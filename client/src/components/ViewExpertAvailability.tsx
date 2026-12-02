@@ -158,67 +158,65 @@ const ViewExpertAvailability = () => {
   );
 
   return (
-    <div className="sidebar-main-card relative w-full rounded-2xl border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-3.5 sm:p-5 md:p-6 shadow-[0_4px_24px_-8px_rgba(0,0,0,0.05)] overflow-hidden font-sans text-left space-y-4 animate-in fade-in duration-200">
-      {/* Decorative ambient blue lighting */}
-      <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
-      {/* Content Layer */}
-      <div className="relative z-10 space-y-4">
-      {/* 1. Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
+    <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
+      {/* 1. Executive Top Header Card */}
+      <div className="bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
               Availability &amp; Scheduling
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/90 text-[11px] font-bold shadow-2xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300/80 text-xs font-bold shadow-2xs">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span>{totalWeeklySlots > 0 ? "Accepting Bookings" : "Schedule Inactive"}</span>
             </span>
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
             View your weekly hours and session preferences.
           </p>
         </div>
 
         <button
           onClick={() => navigate('/dashboard/availability/edit')}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 sm:py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-bold rounded-lg transition-all shadow-sm shadow-[#0755E8]/25 hover:shadow-md cursor-pointer whitespace-nowrap self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_12px_rgba(7,85,232,0.35)] active:scale-95 cursor-pointer whitespace-nowrap self-start sm:self-auto"
         >
           <span>Edit Availability</span>
         </button>
       </div>
 
       {/* 2. Main 2-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
         {/* Left Column: Settings & Blocked Dates */}
-        <div className="space-y-4">
+        <div className="space-y-5">
           {/* Session Settings Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-5 relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/20 to-transparent" />
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-100">
-                  <Clock className="w-4 h-4 stroke-[2.2]" />
+                <div className="w-9 h-9 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-200/80 flex items-center justify-center shadow-2xs">
+                  <Clock className="w-4.5 h-4.5 stroke-[2.2]" />
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm">
+                <h3 className="font-black text-slate-900 text-sm sm:text-base">
                   Session Settings
                 </h3>
               </div>
-              <span className="text-[11px] font-bold text-slate-400">PREFERENCES</span>
+              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200/80">
+                PREFERENCES
+              </span>
             </div>
 
             <div className="space-y-4 text-left">
               {/* Durations Offered */}
               <div>
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                   Durations Offered
                 </p>
                 <div className="flex gap-2">
                   {profile.availability.allowedDurations?.map(d => (
                     <span
                       key={d}
-                      className="px-3.5 py-1.5 bg-blue-50 text-[#0755E8] rounded-xl text-xs font-bold border border-blue-200/80 shadow-2xs inline-flex items-center gap-1"
+                      className="px-3.5 py-1.5 bg-[#0755E8]/[0.08] text-[#0755E8] rounded-xl text-xs font-bold border border-[#0755E8]/20 shadow-2xs inline-flex items-center gap-1.5"
                     >
                       <Clock className="w-3.5 h-3.5" />
                       {d} mins
@@ -229,19 +227,19 @@ const ViewExpertAvailability = () => {
 
               {/* Default Meet Link */}
               <div>
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-1.5">
                   Default Meet Link
                 </p>
                 {profile.availability.defaultMeetingLink ? (
-                  <div className="p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl space-y-1.5">
+                  <div className="p-3.5 bg-slate-50/70 border border-slate-200/90 rounded-xl space-y-2 shadow-2xs">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300/80 flex items-center gap-1 shadow-2xs">
                         <Video className="w-3 h-3 text-emerald-600" /> Google Meet
                       </span>
                       <button
                         type="button"
                         onClick={() => handleCopyMeetLink(profile.availability.defaultMeetingLink!)}
-                        className="text-[#0755E8] hover:text-[#0645C7] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs flex items-center gap-1 cursor-pointer active:scale-95"
                         title="Copy link"
                       >
                         {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -252,29 +250,29 @@ const ViewExpertAvailability = () => {
                       href={profile.availability.defaultMeetingLink}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-[#0755E8] hover:underline font-semibold break-all flex items-center gap-1"
+                      className="text-xs text-[#0755E8] hover:underline font-bold break-all flex items-center gap-1.5 mt-1"
                     >
                       <span className="truncate">{profile.availability.defaultMeetingLink}</span>
-                      <ExternalLink className="w-3 h-3 shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     </a>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 italic">Not set</p>
+                  <p className="text-xs text-slate-400 italic font-medium">Not set</p>
                 )}
               </div>
 
               {/* Default Slot Length */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50/60 border border-slate-200/70">
-                <span className="text-xs font-semibold text-slate-600">Default Slot Length</span>
-                <span className="text-xs font-bold text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-200/90 shadow-2xs">
+                <span className="text-xs font-bold text-slate-700">Default Slot Length</span>
+                <span className="text-xs font-black text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-200 shadow-2xs">
                   {profile.availability.sessionDuration} Minutes
                 </span>
               </div>
 
               {/* Max Sessions / Day */}
-              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50/60 border border-slate-200/70">
-                <span className="text-xs font-semibold text-slate-600">Max Sessions / Day</span>
-                <span className="text-xs font-bold text-slate-900 bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-200/90 shadow-2xs">
+                <span className="text-xs font-bold text-slate-700">Max Sessions / Day</span>
+                <span className="text-xs font-black text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-200 shadow-2xs">
                   {profile.availability.maxPerDay} sessions
                 </span>
               </div>
@@ -282,17 +280,18 @@ const ViewExpertAvailability = () => {
           </div>
 
           {/* Blocked Dates Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4 text-left">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-4 text-left relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-rose-400/30 to-transparent" />
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-rose-50 text-rose-600 rounded-xl border border-rose-100">
-                  <CalendarIcon className="w-4 h-4 stroke-[2.2]" />
+                <div className="w-9 h-9 bg-rose-50 text-rose-600 rounded-xl border border-rose-200/80 flex items-center justify-center shadow-2xs">
+                  <CalendarIcon className="w-4.5 h-4.5 stroke-[2.2]" />
                 </div>
-                <h3 className="font-bold text-slate-900 text-sm">
+                <h3 className="font-black text-slate-900 text-sm sm:text-base">
                   Blocked Dates
                 </h3>
               </div>
-              <span className="text-[11px] font-bold text-slate-400">
+              <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
                 {profile.availability.breakDates.length} BLOCKED
               </span>
             </div>
@@ -306,10 +305,10 @@ const ViewExpertAvailability = () => {
                 profile.availability.breakDates.map((date, idx) => (
                   <div
                     key={idx}
-                    className="flex justify-between items-center bg-rose-50/70 border border-rose-100 px-3.5 py-2.5 rounded-xl text-xs text-rose-800 font-semibold"
+                    className="flex justify-between items-center bg-rose-50/70 border border-rose-200/80 px-3.5 py-2.5 rounded-xl text-xs text-rose-900 font-bold shadow-2xs"
                   >
                     <span>{formatKolkataDateString(date.start)}</span>
-                    <span className="text-[10px] uppercase font-bold text-rose-600 bg-white px-2 py-0.5 rounded-md border border-rose-200">
+                    <span className="text-[10px] uppercase font-bold text-rose-600 bg-white px-2 py-0.5 rounded-md border border-rose-200 shadow-2xs">
                       Unavailable
                     </span>
                   </div>
@@ -321,18 +320,19 @@ const ViewExpertAvailability = () => {
 
         {/* Right Column: Weekly Schedule */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6 space-y-4 text-left">
+          <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-5 text-left relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 flex-wrap gap-2">
               <div>
-                <h3 className="font-bold text-slate-900 text-base">Weekly Schedule</h3>
-                <p className="text-xs text-slate-500 mt-0.5">Recurring time slots available for candidate bookings</p>
+                <h3 className="font-black text-slate-900 text-base sm:text-lg">Weekly Schedule</h3>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">Recurring time slots available for candidate bookings</p>
               </div>
-              <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#0755E8] border border-blue-100">
+              <span className="text-xs font-black px-3.5 py-1 rounded-full bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 shadow-2xs">
                 {totalWeeklySlots} Active Slots / Week
               </span>
             </div>
 
-            <div className="divide-y divide-slate-100">
+            <div className="space-y-2.5">
               {days.map((day) => {
                 const slots = profile.availability.weekly[day] || [];
                 const isAvailable = slots.length > 0;
@@ -340,21 +340,29 @@ const ViewExpertAvailability = () => {
                 return (
                   <div
                     key={day}
-                    className={`py-4 transition-colors rounded-xl px-2.5 ${
-                      isAvailable ? 'hover:bg-slate-50/70' : 'opacity-60'
+                    className={`p-3.5 sm:p-4 rounded-xl border transition-all ${
+                      isAvailable
+                        ? 'border-slate-200/90 bg-white hover:bg-slate-50/60 shadow-2xs hover:shadow-xs'
+                        : 'border-slate-100 bg-slate-50/40 opacity-70'
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="w-36 flex items-center gap-2 shrink-0">
-                        <span className={`w-2 h-2 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-slate-300'}`} />
-                        <span className={`text-sm font-bold ${isAvailable ? 'text-slate-900' : 'text-slate-500'}`}>
+                      <div className="w-36 flex items-center gap-2.5 shrink-0">
+                        <span className={`w-2.5 h-2.5 rounded-full ${
+                          isAvailable
+                            ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]'
+                            : 'bg-slate-300'
+                        }`} />
+                        <span className={`text-sm ${
+                          isAvailable ? 'font-extrabold text-slate-900' : 'font-bold text-slate-500'
+                        }`}>
                           {dayLabel[day]}
                         </span>
                       </div>
 
                       <div className="flex-1">
                         {!isAvailable ? (
-                          <span className="text-xs text-slate-400 font-medium italic">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-[11px] font-bold text-slate-400">
                             Unavailable
                           </span>
                         ) : (
@@ -362,7 +370,7 @@ const ViewExpertAvailability = () => {
                             {slots.map((slot, idx) => (
                               <div
                                 key={idx}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 shadow-2xs"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50/80 border border-slate-200/90 text-xs font-bold text-slate-800 shadow-2xs hover:border-[#0755E8]/40 hover:bg-white transition-all"
                               >
                                 <span>{displayTime(slot.from)}</span>
                                 <span className="text-slate-400 font-normal">–</span>
@@ -381,7 +389,6 @@ const ViewExpertAvailability = () => {
         </div>
       </div>
     </div>
-  </div>
   );
 };
 

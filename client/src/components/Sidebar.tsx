@@ -309,22 +309,18 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="Sidebar Navigation"
-      className="sidebar-main-card relative w-full rounded-[24px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-3 sm:p-3.5 space-y-3.5 overflow-hidden font-sans text-left"
+      className="sidebar-main-card relative w-full rounded-2xl border border-slate-300 bg-white p-3.5 space-y-3.5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] font-sans text-left"
     >
-      {/* Decorative ambient blue lighting */}
-      <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-2xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
       <div className="relative z-10 space-y-3.5">
         {/* Primary Navigation */}
         <div className="space-y-1">
         <div className="px-2.5 pb-1">
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <p className="text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider">
             Navigation
           </p>
         </div>
 
-        <nav className="space-y-0.5">
+        <nav className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -350,17 +346,17 @@ export default function Sidebar() {
                     navigate(item.path);
                   }
                 }}
-                className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93B8FF] ${
+                className={`w-full group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all duration-150 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93B8FF] ${
                   item.isActive
-                    ? "bg-white text-[#0755E8] font-bold shadow-xs border border-blue-200/80"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/70 border border-transparent"
+                    ? "bg-[#0755E8]/[0.08] text-[#0755E8] font-bold border border-[#0755E8]/20 shadow-2xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent font-medium"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Icon
                     size={16.5}
                     className={`shrink-0 transition-colors ${
-                      item.isActive ? "text-[#0755E8]" : "text-slate-400"
+                      item.isActive ? "text-[#0755E8]" : "text-slate-400 group-hover:text-slate-600"
                     }`}
                   />
                   <span className="truncate">{item.label}</span>
@@ -368,17 +364,18 @@ export default function Sidebar() {
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {typeof item.count === "number" && item.count > 0 && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200/70 text-slate-700">
+                    <span className={`text-[10.5px] font-bold px-2 py-0.5 rounded-full transition-colors ${
+                      item.isActive
+                        ? "bg-[#0755E8]/15 text-[#0755E8]"
+                        : "bg-slate-100 text-slate-600 group-hover:bg-slate-200/80"
+                    }`}>
                       {item.count}
                     </span>
                   )}
                   {typeof item.count === "string" && (
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-blue-100/70 text-[#0755E8]">
+                    <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#0755E8]/10 text-[#0755E8]">
                       {item.count}
                     </span>
-                  )}
-                  {item.isActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8]" />
                   )}
                 </div>
               </button>
@@ -392,12 +389,12 @@ export default function Sidebar() {
         <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="relative bg-[#E8FAF4] rounded-[18px] p-2.5 sm:p-3 border border-[#7FE3C3] shadow-xs space-y-2.5 transition-all duration-300"
+          className="relative bg-gradient-to-br from-emerald-50/70 via-white to-emerald-50/30 rounded-2xl p-3 border border-emerald-200/90 shadow-xs space-y-2.5 transition-all duration-300"
         >
           {/* Top Row: Upcoming Session Pill + Scheduled Time */}
           <div className="flex items-center justify-between gap-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-[#065F46] bg-white px-2 py-0.5 rounded-full border border-[#7FE3C3]/70 shadow-2xs whitespace-nowrap shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#059669] shrink-0 animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100/90 px-2 py-0.5 rounded-full border border-emerald-200/80 shadow-2xs whitespace-nowrap shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 animate-pulse" />
               <span>UPCOMING SESSION</span>
             </span>
             <span className="text-[11.5px] font-bold text-slate-800 shrink-0 whitespace-nowrap">
@@ -436,7 +433,7 @@ export default function Sidebar() {
                 className="flex items-center gap-2.5 animate-session-fade"
               >
                 {/* Standardized Rounded-Square Avatar Container Matching Available Expert Page */}
-                <div className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
+                <div className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 border border-slate-200/80 overflow-hidden shrink-0 flex items-center justify-center shadow-2xs">
                   <img
                     src={avatarUrl}
                     alt={expertName}
@@ -473,10 +470,10 @@ export default function Sidebar() {
                       navigate(`/live-meeting/${currentSession.sessionId || currentSession._id}`);
                     }
                   }}
-                  className={`w-full py-1.5 sm:py-2 rounded-xl text-[12px] font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 ${
+                  className={`w-full py-2 rounded-xl text-xs font-bold transition-all shadow-2xs flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 ${
                     isJoinable
-                      ? "bg-[#00875A] hover:bg-[#00734D] active:bg-[#005E3E] text-white cursor-pointer focus-visible:ring-[#7FE3C3]"
-                      : "bg-slate-200/90 text-slate-400 border border-slate-300/80 cursor-not-allowed select-none"
+                      ? "bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white cursor-pointer focus-visible:ring-emerald-300"
+                      : "bg-slate-100 text-slate-400 border border-slate-200/80 cursor-not-allowed select-none"
                   }`}
                   title={
                     isJoinable
@@ -493,7 +490,7 @@ export default function Sidebar() {
                 </button>
 
                 {!isJoinable && (
-                  <p className="text-[10px] text-[#065F46]/80 text-center font-semibold leading-tight">
+                  <p className="text-[10px] text-slate-500 text-center font-medium leading-tight pt-0.5">
                     Opens 15 mins before session ({openTimeStr})
                   </p>
                 )}
@@ -550,14 +547,15 @@ export default function Sidebar() {
             ))}
         </div>
       ) : (
-        <div className="bg-[#F5F8FF] rounded-xl p-3 border border-[#E2E8F0] shadow-xs space-y-2">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#F0F5FF] via-white to-[#EAF2FF] rounded-2xl p-3.5 border border-[#BFDBFE] shadow-2xs space-y-2.5">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/50 to-transparent" />
           <div className="flex items-center gap-1.5 text-[#0755E8]">
-            <Sparkles size={14} />
+            <Sparkles size={14} className="text-[#0755E8]" />
             <p className="text-[12.5px] font-bold text-slate-900">
               Need Interview Practice?
             </p>
           </div>
-          <p className="text-[11px] text-slate-600 leading-relaxed">
+          <p className="text-[11px] text-slate-500 leading-relaxed">
             Practice 1-on-1 mock interviews with engineers and managers from top tech companies.
           </p>
           <button
@@ -568,10 +566,10 @@ export default function Sidebar() {
                 navigate("/");
               }
             }}
-            className="w-full py-1.5 bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white rounded-lg text-[11.5px] font-semibold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93B8FF]"
+            className="w-full py-2 bg-gradient-to-r from-[#0755E8] to-[#0A47B8] hover:from-[#0645C7] hover:to-[#083CA3] active:scale-[0.98] text-white rounded-xl text-xs font-bold transition-all shadow-[0_3px_12px_rgba(7,85,232,0.25)] flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93B8FF]"
           >
             <span>Explore Interview Experts</span>
-            <ArrowRight size={12} />
+            <ArrowRight size={13} />
           </button>
         </div>
       )}
@@ -580,7 +578,7 @@ export default function Sidebar() {
       {user && (
         <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-gradient-to-tr from-[#0755E8] to-[#0440B3] border border-[#93B8FF] overflow-hidden flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-2xs">
+            <div className="w-8.5 h-8.5 min-w-[34px] min-h-[34px] rounded-lg bg-gradient-to-tr from-[#0755E8] to-[#0440B3] border border-[#93B8FF]/60 overflow-hidden flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-2xs">
               {profileImg ? (
                 <img
                   src={getProfileImageUrl(profileImg)}
@@ -592,10 +590,10 @@ export default function Sidebar() {
               )}
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] font-semibold text-slate-900 truncate capitalize">
+              <p className="text-[12.5px] font-bold text-slate-800 truncate capitalize leading-tight">
                 {formatDisplayName(userName)}
               </p>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-[10.5px] text-slate-400 truncate leading-tight mt-0.5">
                 {userEmail || "Candidate"}
               </p>
             </div>
@@ -619,60 +617,97 @@ export default function Sidebar() {
 export const SkeletonSidebar = () => (
   <aside
     aria-label="Sidebar Navigation Loading"
-    className="sidebar-main-card relative w-full rounded-[24px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-3 sm:p-3.5 overflow-hidden space-y-3.5 font-sans text-left"
+    className="sidebar-main-card relative w-full rounded-2xl border border-slate-300 bg-white p-3.5 space-y-3.5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] font-sans text-left"
   >
     <div className="relative z-10 space-y-3.5">
       {/* Primary Navigation Skeleton */}
       <div className="space-y-1">
         <div className="px-2.5 pb-1">
-          <div className="h-3 w-20 rounded bg-slate-200/70 shimmer-shining" />
+          <div className="h-3 w-20 rounded bg-slate-200/70 animate-pulse" />
         </div>
 
         <div className="space-y-1">
           {[
-            { w: "w-28", badge: "w-7" },
-            { w: "w-36", badge: "w-5" },
-            { w: "w-24", badge: "" },
-            { w: "w-20", badge: "" },
-            { w: "w-32", badge: "" },
+            { w: "w-28", badge: "w-7", hasDot: true },
+            { w: "w-36", badge: "w-5", hasDot: false },
+            { w: "w-24", badge: "", hasDot: false },
+            { w: "w-20", badge: "", hasDot: false },
+            { w: "w-28", badge: "", hasDot: false },
           ].map((item, idx) => (
             <div
               key={idx}
-              className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50/40 border border-slate-100/60"
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all ${
+                idx === 0
+                  ? "bg-slate-100/70 border-slate-200/80"
+                  : "bg-slate-50/50 border-slate-100/70"
+              }`}
             >
               <div className="flex items-center gap-2.5">
-                <div className="w-4 h-4 rounded-md bg-slate-200/70 shimmer-shining shrink-0" />
-                <div className={`h-3.5 ${item.w} rounded bg-slate-200/60 shimmer-shining`} />
+                <div
+                  className={`w-4 h-4 rounded-md animate-pulse shrink-0 ${
+                    idx === 0 ? "bg-slate-300" : "bg-slate-200/70"
+                  }`}
+                />
+                <div
+                  className={`h-3.5 ${item.w} rounded animate-pulse ${
+                    idx === 0 ? "bg-slate-300" : "bg-slate-200/60"
+                  }`}
+                />
               </div>
-              {item.badge && (
-                <div className={`h-4 ${item.badge} rounded-full bg-[#EAF2FF] shimmer-shining shrink-0`} />
-              )}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {item.badge && (
+                  <div
+                    className="h-4 w-6 rounded-full bg-slate-200/80 animate-pulse"
+                  />
+                )}
+                {item.hasDot && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" />
+                )}
+              </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Practice Promo Card Skeleton */}
-      <div className="bg-[#F5F8FF] rounded-xl p-3 border border-[#E2E8F0] shadow-xs space-y-2">
-        <div className="flex items-center gap-1.5">
-          <div className="w-3.5 h-3.5 rounded bg-blue-200 shimmer-shining" />
-          <div className="h-3.5 w-36 rounded bg-blue-200/80 shimmer-shining" />
+      {/* Upcoming Session Card Skeleton (1:1 pure neutral wireframe) */}
+      <div className="bg-slate-50/60 rounded-xl p-3 border border-slate-200/80 shadow-xs space-y-2.5 font-sans">
+        {/* Header row: Badge + Time */}
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-200/70 border border-slate-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-pulse" />
+            <div className="h-2 w-20 rounded bg-slate-300 animate-pulse" />
+          </div>
+          <div className="h-2.5 w-12 rounded bg-slate-200 animate-pulse" />
         </div>
-        <div className="h-3 w-full rounded bg-slate-200/60 shimmer-shining" />
-        <div className="h-3 w-4/5 rounded bg-slate-200/60 shimmer-shining" />
-        <div className="h-7 w-full rounded-lg bg-[#0755E8]/20 shimmer-shining mt-1" />
+
+        {/* Mentor row: Avatar + Name/Role */}
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-full bg-slate-200/80 animate-pulse shrink-0" />
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="h-3 w-20 rounded bg-slate-300 animate-pulse" />
+            <div className="h-2.5 w-28 rounded bg-slate-200 animate-pulse" />
+          </div>
+        </div>
+
+        {/* Join Button */}
+        <div className="h-7 w-full rounded-lg bg-slate-200/80 border border-slate-200 animate-pulse flex items-center justify-center">
+          <div className="h-2.5 w-20 rounded bg-slate-300" />
+        </div>
+
+        {/* Footer text */}
+        <div className="h-2 w-36 mx-auto rounded bg-slate-200 animate-pulse" />
       </div>
 
       {/* Authenticated User Compact Placeholder */}
       <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <div className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl bg-slate-100 shimmer-shining shrink-0" />
+          <div className="w-8.5 h-8.5 min-w-[34px] min-h-[34px] rounded-full bg-slate-200 border border-slate-200/80 animate-pulse shrink-0" />
           <div className="space-y-1 min-w-0 flex-1">
-            <div className="h-3.5 w-24 rounded bg-slate-200/70 shimmer-shining" />
-            <div className="h-2.5 w-32 rounded bg-slate-100 shimmer-shining" />
+            <div className="h-3.5 w-20 rounded bg-slate-300 animate-pulse" />
+            <div className="h-2.5 w-28 rounded bg-slate-200 animate-pulse" />
           </div>
         </div>
-        <div className="w-6 h-6 rounded-lg bg-slate-100 shimmer-shining shrink-0" />
+        <div className="w-6 h-6 rounded-lg bg-slate-100 animate-pulse shrink-0" />
       </div>
     </div>
   </aside>

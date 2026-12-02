@@ -1,6 +1,7 @@
 // src/components/RegisterForm.tsx
 import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import { Mail } from "lucide-react";
 import api from "../lib/axios";
 import { isAxiosError } from "axios";
 import AuthLayout from "./auth/AuthLayout";
@@ -173,62 +174,69 @@ export const RegisterForm = () => {
   };
 
   const inputClass =
-    "w-full h-11 px-5 rounded-full border border-slate-200 bg-slate-50/30 text-slate-900 placeholder:text-slate-400 focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/40 focus:bg-white outline-none transition-all text-sm";
-  const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
+    "w-full h-11 pl-10 pr-3.5 rounded-xl border border-slate-200/90 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 focus:bg-white outline-none transition-all text-[13px] sm:text-sm";
+  const labelClass = "block text-xs font-bold text-slate-700 mb-1.5";
   const btnPrimary =
-    "w-full h-11 rounded-full bg-[#0755E8] text-white font-bold text-sm hover:bg-[#0645C7] active:bg-[#073AA3] transition-all disabled:opacity-60 disabled:cursor-not-allowed shadow-sm";
+    "w-full h-11 rounded-xl bg-gradient-to-r from-[#0755E8] via-[#0947c6] to-[#032C82] hover:from-[#0645c7] hover:to-[#022163] text-white font-bold text-sm shadow-md shadow-blue-500/25 hover:shadow-lg active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer";
 
   return (
     <AuthLayout title="Sign up">
-      <div className="bg-white rounded-[28px] border border-slate-100 p-8 sm:p-10 shadow-[0_8px_30px_rgb(0,0,0,0.03)]">
-        <div className="flex items-center justify-center gap-2 mb-5">
-          <MockeefyLogo className="h-12 w-12" variant="brand" />
-          <span className="text-2xl font-logo tracking-tight text-[#0755E8]">Mockeefy</span>
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/85 p-5 sm:p-8 shadow-[0_14px_38px_rgba(15,23,42,0.06)] relative overflow-hidden">
+        <div className="h-1 bg-gradient-to-r from-[#0755E8] via-[#2563EB] to-[#032C82] -mx-5 -mt-5 mb-5 sm:-mx-8 sm:-mt-8 sm:mb-6" />
+
+        <div className="text-center">
+          <div className="inline-flex items-center justify-center gap-2 mb-3">
+            <MockeefyLogo className="h-10 w-10 sm:h-11 sm:w-11" variant="brand" />
+            <span className="text-xl sm:text-2xl font-logo tracking-tight text-[#0755E8]">Mockeefy</span>
+          </div>
+
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            {step === "email" ? "Create your account" : "Verify your email"}
+          </h2>
+          <p className="text-slate-500 text-xs sm:text-sm mt-1">
+            {step === "email"
+              ? "Practice 1-on-1 with top industry mentors"
+              : `We sent a 6-digit code to ${formData.email}`}
+          </p>
         </div>
 
-        <h2 className="text-xl font-bold text-slate-900 tracking-tight">
-          {step === "email" ? "Create your account" : "Verify your email"}
-        </h2>
-        <p className="text-slate-500 text-sm mt-1">
-          {step === "email"
-            ? "Join thousands of professionals mastering interviews"
-            : `We sent a code to ${formData.email}`}
-        </p>
-
         {error && (
-          <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+          <div className="mt-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
             {error}
           </div>
         )}
 
         {step === "email" ? (
           <>
-            <form onSubmit={handleEmailSubmit} className="mt-6 space-y-4">
+            <form onSubmit={handleEmailSubmit} className="mt-5 space-y-3.5 sm:space-y-4">
               <div>
                 <label htmlFor="email" className={labelClass}>
-                  Email
+                  Email address
                 </label>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="name@company.com"
-                  value={formData.email}
-                  onChange={(e) => handleInputChange("email", e.target.value)}
-                  className={inputClass}
-                  required
-                />
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="name@company.com"
+                    value={formData.email}
+                    onChange={(e) => handleInputChange("email", e.target.value)}
+                    className={inputClass}
+                    required
+                  />
+                </div>
               </div>
               <button type="submit" disabled={isLoading} className={btnPrimary}>
                 {isLoading ? "Sending code..." : "Send verification code"}
               </button>
             </form>
 
-            <div className="relative my-6">
+            <div className="relative my-5">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-200" />
+                <span className="w-full border-t border-slate-200/80" />
               </div>
               <div className="relative flex justify-center">
-                <span className="bg-white px-3 text-xs font-medium text-slate-400 uppercase tracking-wider">
+                <span className="bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                   Or continue with
                 </span>
               </div>
@@ -242,7 +250,7 @@ export const RegisterForm = () => {
             />
           </>
         ) : (
-          <form onSubmit={handleOtpSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleOtpSubmit} className="mt-5 space-y-4">
             <div>
               <label htmlFor="otp" className={`${labelClass} text-center block`}>
                 Verification code
@@ -254,7 +262,7 @@ export const RegisterForm = () => {
                 placeholder="000000"
                 value={formData.otp}
                 onChange={(e) => handleInputChange("otp", e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className={`${inputClass} text-center text-lg tracking-[0.4em]`}
+                className="w-full h-11 px-4 rounded-xl border border-slate-200/90 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 focus:bg-white outline-none transition-all text-center text-lg font-bold tracking-[0.4em]"
                 required
               />
               <div className="flex justify-between items-center mt-2 px-1">
@@ -263,7 +271,7 @@ export const RegisterForm = () => {
                   type="button"
                   onClick={resendOtp}
                   disabled={countdown > 0 || isLoading}
-                  className="text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] disabled:text-slate-400"
+                  className="text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] disabled:text-slate-400 cursor-pointer"
                 >
                   {countdown > 0 ? `Resend in ${countdown}s` : "Resend code"}
                 </button>
@@ -275,16 +283,16 @@ export const RegisterForm = () => {
             <button
               type="button"
               onClick={() => { setStep("email"); setError(""); }}
-              className="w-full text-sm text-slate-500 hover:text-slate-700 font-medium"
+              className="w-full text-xs sm:text-sm text-slate-500 hover:text-slate-700 font-semibold cursor-pointer"
             >
               ← Use a different email
             </button>
           </form>
         )}
 
-        <p className="text-center text-sm text-slate-500 mt-6">
+        <p className="text-center text-xs sm:text-sm text-slate-500 mt-5">
           Already have an account?{" "}
-          <Link to={"/signin" + location.search} state={location.state} className="font-semibold text-[#0755E8] hover:text-[#0645C7] hover:underline">
+          <Link to={"/signin" + location.search} state={location.state} className="font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline whitespace-nowrap">
             Sign in
           </Link>
         </p>

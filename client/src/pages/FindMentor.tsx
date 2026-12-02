@@ -1,9 +1,11 @@
 import React, { useMemo, useState, useEffect, useRef, useDeferredValue } from "react";
+import { createPortal } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDataSync } from "../context/SocketContext";
 import axios from "../lib/axios";
 import { MentorJobCard, MentorCardSkeleton, MentorProfile } from "../components/MentorJobCard";
 import FindMentorSkeleton from "../components/FindMentorSkeleton";
+import { useSkeleton } from "../context/SkeletonContext";
 import { getProfileImageUrl } from "../lib/imageUtils";
 import {
   calculateProfessionalExperience,
@@ -66,43 +68,43 @@ const getCategoryBadgeStyle = (title: string) => {
   const t = title.toLowerCase();
   if (t.includes("ai") || t.includes("data") || t.includes("machine learning")) {
     return {
-      iconBg: "bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-xs shadow-indigo-500/20",
-      badge: "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+      iconBg: "bg-indigo-50 text-indigo-600 border border-indigo-200/70 shadow-2xs",
+      badge: "bg-indigo-50 text-indigo-700 border-indigo-200/60",
     };
   }
   if (t.includes("agile") || t.includes("project") || t.includes("management")) {
     return {
-      iconBg: "bg-gradient-to-br from-blue-500 to-cyan-600 text-white shadow-xs shadow-blue-500/20",
-      badge: "bg-blue-50 text-blue-700 border-blue-200/80",
+      iconBg: "bg-blue-50 text-[#0755E8] border border-blue-200/70 shadow-2xs",
+      badge: "bg-blue-50 text-[#0755E8] border-blue-200/60",
     };
   }
   if (t.includes("software") || t.includes("web") || t.includes("stack") || t.includes("it")) {
     return {
-      iconBg: "bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs shadow-emerald-500/20",
-      badge: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+      iconBg: "bg-emerald-50 text-emerald-600 border border-emerald-200/70 shadow-2xs",
+      badge: "bg-emerald-50 text-emerald-700 border-emerald-200/60",
     };
   }
   if (t.includes("cloud") || t.includes("devops") || t.includes("system") || t.includes("database")) {
     return {
-      iconBg: "bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-xs shadow-sky-500/20",
-      badge: "bg-sky-50 text-sky-700 border-sky-200/80",
+      iconBg: "bg-sky-50 text-sky-600 border border-sky-200/70 shadow-2xs",
+      badge: "bg-sky-50 text-sky-700 border-sky-200/60",
     };
   }
   if (t.includes("cyber") || t.includes("security")) {
     return {
-      iconBg: "bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-xs shadow-rose-500/20",
-      badge: "bg-rose-50 text-rose-700 border-rose-200/80",
+      iconBg: "bg-rose-50 text-rose-600 border border-rose-200/70 shadow-2xs",
+      badge: "bg-rose-50 text-rose-700 border-rose-200/60",
     };
   }
   if (t.includes("business") || t.includes("product") || t.includes("hr")) {
     return {
-      iconBg: "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs shadow-amber-500/20",
-      badge: "bg-amber-50 text-amber-700 border-amber-200/80",
+      iconBg: "bg-amber-50 text-amber-600 border border-amber-200/70 shadow-2xs",
+      badge: "bg-amber-50 text-amber-700 border-amber-200/60",
     };
   }
   return {
-    iconBg: "bg-gradient-to-br from-[#0755E8] to-[#0440B3] text-white shadow-xs shadow-blue-500/20",
-    badge: "bg-[#EAF2FF] text-[#0755E8] border-blue-200/80",
+    iconBg: "bg-blue-50 text-[#0755E8] border border-blue-200/70 shadow-2xs",
+    badge: "bg-blue-50 text-[#0755E8] border-blue-200/60",
   };
 };
 
@@ -114,8 +116,10 @@ function MentorCategoryScrollRow({
   mentors,
 }: MentorCategoryScrollRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const [activeIdx, setActiveIdx] = useState(0);
   const catStyle = getCategoryBadgeStyle(title);
 
   // Mouse drag-to-scroll state
@@ -124,21 +128,83 @@ function MentorCategoryScrollRow({
   const scrollLeftStart = useRef(0);
   const hasMoved = useRef(false);
 
-  const checkScroll = () => {
+  const applyMobileSlidePhysics = () => {
     const el = rowRef.current;
     if (!el) return;
     const { scrollLeft, scrollWidth, clientWidth } = el;
     setCanScrollLeft(scrollLeft > 4);
     setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 4);
+
+    const children = Array.from(el.children).slice(0, mentors.length) as HTMLElement[];
+    if (children.length === 0) return;
+
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    const containerCenter = scrollLeft + clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+
+    children.forEach((child, idx) => {
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const rawDist = childCenter - containerCenter;
+      const absDist = Math.abs(rawDist);
+
+      if (absDist < minDist) {
+        minDist = absDist;
+        closestIdx = idx;
+      }
+
+      if (isMobile) {
+        const step = Math.max(child.offsetWidth, 240);
+        const norm = rawDist / step;
+        const clampedAbs = Math.min(Math.abs(norm), 1.25);
+        const scale = 1 - clampedAbs * 0.10;
+        const translateY = clampedAbs * 9;
+        const rotateY = Math.max(-12, Math.min(12, norm * -11));
+        const opacity = 1 - Math.min(clampedAbs, 1) * 0.36;
+
+        child.style.transform = `perspective(850px) translate3d(0, ${translateY.toFixed(1)}px, 0) scale(${scale.toFixed(4)}) rotateY(${rotateY.toFixed(2)}deg)`;
+        child.style.opacity = opacity.toFixed(3);
+        child.style.zIndex = clampedAbs < 0.45 ? "10" : "1";
+      } else {
+        if (child.style.transform) child.style.transform = "";
+        if (child.style.opacity) child.style.opacity = "";
+        if (child.style.zIndex) child.style.zIndex = "";
+      }
+    });
+
+    setActiveIdx(closestIdx);
+  };
+
+  const checkScroll = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+    }
+    rafRef.current = requestAnimationFrame(() => {
+      applyMobileSlidePhysics();
+      rafRef.current = null;
+    });
+  };
+
+  const scrollToCard = (idx: number) => {
+    const el = rowRef.current;
+    if (!el) return;
+    const child = el.children[idx] as HTMLElement | undefined;
+    if (!child) return;
+    el.style.scrollBehavior = "smooth";
+    const targetLeft = child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2;
+    el.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
   };
 
   useEffect(() => {
     const el = rowRef.current;
     if (!el) return;
 
-    checkScroll();
-    const t1 = setTimeout(checkScroll, 60);
-    const t2 = setTimeout(checkScroll, 350);
+    applyMobileSlidePhysics();
+    const t1 = setTimeout(applyMobileSlidePhysics, 60);
+    const t2 = setTimeout(applyMobileSlidePhysics, 350);
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
@@ -152,6 +218,7 @@ function MentorCategoryScrollRow({
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       if (ro) ro.disconnect();
       el.removeEventListener("scroll", checkScroll);
       window.removeEventListener("resize", checkScroll);
@@ -161,6 +228,16 @@ function MentorCategoryScrollRow({
   const handleScroll = (dir: "left" | "right") => {
     const el = rowRef.current;
     if (!el) return;
+
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      const nextIdx = dir === "left"
+        ? Math.max(0, activeIdx - 1)
+        : Math.min(mentors.length - 1, activeIdx + 1);
+      el.style.scrollBehavior = "smooth";
+      scrollToCard(nextIdx);
+      setTimeout(checkScroll, 350);
+      return;
+    }
 
     const firstCard = el.querySelector<HTMLElement>(":scope > div");
     const cardWidth = firstCard ? firstCard.offsetWidth : 290;
@@ -225,14 +302,14 @@ function MentorCategoryScrollRow({
             {icon}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-[15px] sm:text-[17px] font-bold text-slate-900 tracking-tight leading-snug m-0 truncate">
+            <div className="flex items-center gap-2 min-w-0">
+              <h3 className="text-[14.5px] sm:text-[17px] font-bold text-slate-900 tracking-tight leading-snug m-0 truncate">
                 {title}
               </h3>
               <span className={`text-[10px] sm:text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${catStyle.badge}`}>
                 {mentors.length}
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100/90 border border-slate-200/80 text-[10.5px] font-semibold text-slate-500 select-none shadow-2xs">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200/80 text-[10.5px] font-medium text-slate-400 select-none shadow-2xs">
                 <Hand size={11} className="text-[#0755E8]" />
                 <span>Drag to scroll</span>
               </span>
@@ -250,7 +327,7 @@ function MentorCategoryScrollRow({
             onClick={() => handleScroll("left")}
             disabled={!canScrollLeft}
             aria-label={`Previous ${title}`}
-            className="w-8 h-8 rounded-full border border-slate-200/90 bg-white hover:bg-[#0755E8] hover:text-white hover:border-[#0755E8] active:scale-95 disabled:opacity-25 disabled:hover:bg-white disabled:hover:text-slate-400 disabled:hover:border-slate-200 disabled:active:scale-100 text-slate-700 flex items-center justify-center transition-all cursor-pointer shadow-2xs disabled:cursor-not-allowed"
+            className="w-8 h-8 rounded-full border border-slate-200/80 bg-white hover:bg-slate-900 hover:text-white hover:border-slate-900 active:scale-95 disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-slate-400 disabled:hover:border-slate-200/80 text-slate-600 flex items-center justify-center transition-all cursor-pointer shadow-2xs disabled:cursor-not-allowed"
           >
             <ChevronLeft size={16} />
           </button>
@@ -259,7 +336,7 @@ function MentorCategoryScrollRow({
             onClick={() => handleScroll("right")}
             disabled={!canScrollRight}
             aria-label={`Next ${title}`}
-            className="w-8 h-8 rounded-full border border-slate-200/90 bg-white hover:bg-[#0755E8] hover:text-white hover:border-[#0755E8] active:scale-95 disabled:opacity-25 disabled:hover:bg-white disabled:hover:text-slate-400 disabled:hover:border-slate-200 disabled:active:scale-100 text-slate-700 flex items-center justify-center transition-all cursor-pointer shadow-2xs disabled:cursor-not-allowed"
+            className="w-8 h-8 rounded-full border border-slate-200/80 bg-white hover:bg-slate-900 hover:text-white hover:border-slate-900 active:scale-95 disabled:opacity-30 disabled:hover:bg-white disabled:hover:text-slate-400 disabled:hover:border-slate-200/80 text-slate-600 flex items-center justify-center transition-all cursor-pointer shadow-2xs disabled:cursor-not-allowed"
           >
             <ChevronRight size={16} />
           </button>
@@ -274,18 +351,62 @@ function MentorCategoryScrollRow({
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
           onClickCapture={handleClickCapture}
-          className="flex items-stretch gap-3 sm:gap-3.5 overflow-x-auto py-1 px-0.5 no-scrollbar select-none cursor-grab active:cursor-grabbing snap-x snap-mandatory scroll-smooth"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto py-2 pl-[6%] sm:px-0.5 no-scrollbar select-none cursor-grab active:cursor-grabbing snap-x snap-mandatory scroll-smooth"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none", perspective: "1000px" }}
         >
-          {mentors.map((mentor) => (
-            <div
-              key={mentor.id}
-              className="w-[285px] sm:w-[calc(50%-7px)] shrink-0 flex flex-col h-auto snap-start"
-            >
-              <MentorJobCard mentor={mentor} />
-            </div>
-          ))}
+          {mentors.map((mentor, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <div
+                key={mentor.id}
+                style={{ willChange: "transform, opacity" }}
+                className={`w-[88%] sm:w-[calc(50%-7px)] shrink-0 flex flex-col h-auto snap-center sm:snap-start origin-center ${
+                  isActive
+                    ? "max-sm:[&>*]:shadow-[0_14px_30px_-8px_rgba(7,85,232,0.18)] max-sm:[&>*]:border-[#93B8FF]/80"
+                    : ""
+                }`}
+              >
+                <MentorJobCard mentor={mentor} isActive={isActive} />
+              </div>
+            );
+          })}
+          <div className="shrink-0 w-[6%] sm:hidden" aria-hidden="true" />
         </div>
+
+        {/* Mobile Interactive Slide Progress Dots */}
+        {mentors.length > 1 && (
+          <div className="flex sm:hidden items-center justify-center gap-1.5 pt-2">
+            {mentors.length <= 8 ? (
+              mentors.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Slide to ${title} mentor ${idx + 1}`}
+                  onClick={() => scrollToCard(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer ${
+                    idx === activeIdx
+                      ? "w-6 bg-[#0755E8] shadow-[0_2px_8px_rgba(7,85,232,0.45)]"
+                      : "w-1.5 bg-slate-300/90 hover:bg-slate-400"
+                  }`}
+                />
+              ))
+            ) : (
+              <div className="flex items-center gap-2">
+                <div className="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#0755E8] rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                    style={{
+                      width: `${Math.max(15, ((activeIdx + 1) / mentors.length) * 100)}%`,
+                    }}
+                  />
+                </div>
+                <span className="text-[10px] font-bold text-slate-400 tabular-nums">
+                  {activeIdx + 1}/{mentors.length}
+                </span>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -1221,52 +1342,56 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
   };
 
   // Dedicated Filter Sidebar Component
-  const renderFilterPanel = () => (
-    <div className="sidebar-main-card relative rounded-[24px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-4.5 space-y-4 text-left overflow-hidden">
-      {/* Decorative ambient blue lighting */}
-      <div className="absolute -top-10 -right-10 w-36 h-36 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-2xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
+  const renderFilterPanel = (isMobileSheet = false) => (
+    <div
+      className={
+        isMobileSheet
+          ? "space-y-4 text-left font-sans"
+          : "sidebar-main-card relative rounded-2xl border border-slate-200/90 bg-white p-4 space-y-4 text-left shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] font-sans"
+      }
+    >
       <div className="relative z-10 space-y-4">
-        <div className="pb-3 border-b border-slate-100 space-y-2">
-          {/* Main Title Row: Filters title & Clear all */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#EAF2FF] text-[#0755E8] flex items-center justify-center shrink-0">
-                <SlidersHorizontal className="w-3.5 h-3.5" />
+        {!isMobileSheet && (
+          <div className="pb-3 border-b border-slate-100 space-y-2">
+            {/* Main Title Row: Filters title & Clear all */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(7,85,232,0.25)] border border-[#0755E8]/30">
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                </div>
+                <h2 className="text-sm font-bold text-slate-900 m-0">Filters</h2>
+                {activeFilterCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white text-[10.5px] font-bold shadow-2xs">
+                    {activeFilterCount}
+                  </span>
+                )}
               </div>
-              <h2 className="text-sm font-bold text-slate-900 m-0">Filters</h2>
-              {activeFilterCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-[#0755E8] text-white text-[10.5px] font-bold shadow-2xs">
-                  {activeFilterCount}
+
+              {activeFilterCount > 0 ? (
+                <button
+                  onClick={handleResetFilters}
+                  className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  Clear all
+                </button>
+              ) : (
+                <span className="text-[11px] font-extrabold text-[#0755E8] bg-[#EAF2FF] border border-blue-200/60 px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-2xs">
+                  {allMentors.length} Experts
                 </span>
               )}
             </div>
 
-            {activeFilterCount > 0 ? (
-              <button
-                onClick={handleResetFilters}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer whitespace-nowrap transition-colors"
-              >
-                Clear all
-              </button>
-            ) : (
-              <span className="text-[11px] font-extrabold text-[#0755E8] bg-[#EAF2FF] border border-blue-200/60 px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-2xs">
-                {allMentors.length} Experts
-              </span>
+            {/* Sub Row: Shown when filters are active so both Clear all and Interview Experts are cleanly aligned without wrapping */}
+            {activeFilterCount > 0 && (
+              <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100/70">
+                <span className="text-slate-500 font-medium">Total:</span>
+                <span className="font-extrabold text-[#0755E8] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                  {allMentors.length} Interview Experts
+                </span>
+              </div>
             )}
           </div>
-
-          {/* Sub Row: Shown when filters are active so both Clear all and Interview Experts are cleanly aligned without wrapping */}
-          {activeFilterCount > 0 && (
-            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-100/70">
-              <span className="text-slate-500 font-medium">Total:</span>
-              <span className="font-extrabold text-[#0755E8] bg-[#EAF2FF] px-2.5 py-0.5 rounded-full whitespace-nowrap">
-                {allMentors.length} Interview Experts
-              </span>
-            </div>
-          )}
-        </div>
+        )}
 
       {/* 1. Track Filter */}
       {(() => {
@@ -1287,7 +1412,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
           <div className="space-y-2">
             <button
               onClick={() => toggleSection("track")}
-              className="w-full flex items-center justify-between text-xs font-bold text-slate-800 uppercase tracking-wider cursor-pointer py-1"
+              className="w-full flex items-center justify-between text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider cursor-pointer py-1"
             >
               <span className="flex items-center gap-1.5">
                 <span>Filter by Track</span>
@@ -1323,16 +1448,16 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                         }}
                         className={`w-full group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all duration-150 cursor-pointer text-left ${
                           isSelected
-                            ? "bg-gradient-to-r from-[#0755E8] to-[#0440B3] text-white font-bold shadow-xs shadow-blue-500/20"
-                            : "text-slate-700 hover:text-[#0755E8] hover:bg-blue-50/50 font-medium"
+                            ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white font-bold shadow-[0_2px_8px_rgba(7,85,232,0.25)]"
+                            : "text-slate-600 hover:text-[#0755E8] hover:bg-slate-50 font-medium"
                         }`}
                       >
                         <span className="truncate pr-1">{cat === "All" ? "All Tracks" : cat}</span>
                         <span
-                          className={`text-[11px] px-1.5 py-0.2 rounded-full shrink-0 transition-colors ${
+                          className={`text-[10.5px] px-2 py-0.5 rounded-md shrink-0 transition-colors ${
                             isSelected
                               ? "bg-white/20 text-white font-bold"
-                              : "text-slate-400 bg-slate-100 group-hover:bg-blue-100/70 group-hover:text-[#0755E8]"
+                              : "text-slate-400 bg-slate-100 group-hover:bg-blue-50 group-hover:text-[#0755E8]"
                           }`}
                         >
                           {count}
@@ -1366,16 +1491,12 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
           { id: "6-10", label: "6-10 Yrs", count: expCounts["6-10"] },
           { id: "10+", label: "10+ Yrs", count: expCounts["10+"] },
         ];
-        const isExpExpanded = !!showAllSubheadings.experience;
-        const visibleExpOptions = isExpExpanded || expOptions.length <= INITIAL_FILTER_ITEMS_LIMIT
-          ? expOptions
-          : expOptions.slice(0, INITIAL_FILTER_ITEMS_LIMIT);
 
         return (
-          <div className="space-y-2 pt-3 border-t border-slate-100">
+          <div className="space-y-2.5 pt-3 border-t border-slate-100">
             <button
               onClick={() => toggleSection("experience")}
-              className="w-full flex items-center justify-between text-xs font-bold text-slate-800 uppercase tracking-wider cursor-pointer py-1"
+              className="w-full flex items-center justify-between text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider cursor-pointer py-1"
             >
               <span className="flex items-center gap-1.5">
                 <span>Experience</span>
@@ -1389,42 +1510,33 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </button>
 
             {expandedSections.experience && (
-              <div className="space-y-1">
-                <div className={`space-y-1 ${isExpExpanded ? "max-h-72 overflow-y-auto no-scrollbar scrollbar-none" : ""}`}>
-                  {visibleExpOptions.map((item) => {
-                    const checked = selectedExpRanges.includes(item.id);
-                    return (
-                      <label
-                        key={item.id}
-                        onClick={() => toggleExpRange(item.id)}
-                        className="group flex items-center gap-2 text-xs text-slate-700 hover:text-slate-900 cursor-pointer select-none py-1 transition-colors"
+              <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                {expOptions.map((item) => {
+                  const checked = selectedExpRanges.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => toggleExpRange(item.id)}
+                      className={`group flex items-center justify-between gap-1.5 px-2.5 py-2 rounded-xl border text-xs transition-all cursor-pointer select-none active:scale-[0.98] ${
+                        checked
+                          ? "bg-[#EAF2FF] border-[#0755E8] text-[#0755E8] font-bold shadow-[0_2px_6px_rgba(7,85,232,0.14)]"
+                          : "bg-white border-slate-200/90 text-slate-700 hover:border-blue-200 hover:bg-slate-50 font-semibold"
+                      }`}
+                    >
+                      <span className="truncate">{item.label}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-md tabular-nums shrink-0 ${
+                          checked
+                            ? "bg-[#0755E8] text-white font-bold"
+                            : "bg-slate-100 text-slate-500 font-semibold"
+                        }`}
                       >
-                        <div
-                          className={`w-3.5 h-3.5 rounded-md border flex items-center justify-center transition-all ${
-                            checked
-                              ? "bg-[#0755E8] border-[#0755E8] text-white shadow-2xs"
-                              : "border-slate-300 bg-white group-hover:border-[#0755E8]"
-                          }`}
-                        >
-                          {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                        </div>
-                        <span className="flex-1 font-medium">{item.label}</span>
-                        <span className="text-slate-400 text-[11px]">({item.count})</span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                {expOptions.length > INITIAL_FILTER_ITEMS_LIMIT && (
-                  <button
-                    type="button"
-                    onClick={() => toggleShowMore("experience")}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 mt-0.5 text-xs font-bold text-[#0755E8] hover:text-[#0645C7] hover:bg-blue-50/70 rounded-xl cursor-pointer transition-all"
-                  >
-                    <span>{isExpExpanded ? "View Less" : "View More"}</span>
-                    {isExpExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                  </button>
-                )}
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1435,19 +1547,15 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
       {(() => {
         const priceOptions = [
           { id: "under-1000", label: "Under ₹1,000", count: priceCounts["under-1000"] },
-          { id: "1000-2000", label: "₹1,000 - ₹2,000", count: priceCounts["1000-2000"] },
+          { id: "1000-2000", label: "₹1,000 – ₹2,000", count: priceCounts["1000-2000"] },
           { id: "2000+", label: "₹2,000+", count: priceCounts["2000+"] },
         ];
-        const isPriceExpanded = !!showAllSubheadings.price;
-        const visiblePriceOptions = isPriceExpanded || priceOptions.length <= INITIAL_FILTER_ITEMS_LIMIT
-          ? priceOptions
-          : priceOptions.slice(0, INITIAL_FILTER_ITEMS_LIMIT);
 
         return (
-          <div className="space-y-2 pt-3 border-t border-slate-100">
+          <div className="space-y-2.5 pt-3 border-t border-slate-100">
             <button
               onClick={() => toggleSection("price")}
-              className="w-full flex items-center justify-between text-xs font-bold text-slate-800 uppercase tracking-wider cursor-pointer py-1"
+              className="w-full flex items-center justify-between text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider cursor-pointer py-1"
             >
               <span className="flex items-center gap-1.5">
                 <span>Session Price</span>
@@ -1461,42 +1569,44 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </button>
 
             {expandedSections.price && (
-              <div className="space-y-1">
-                <div className={`space-y-1 ${isPriceExpanded ? "max-h-72 overflow-y-auto no-scrollbar scrollbar-none" : ""}`}>
-                  {visiblePriceOptions.map((item) => {
-                    const checked = selectedPriceRanges.includes(item.id);
-                    return (
-                      <label
-                        key={item.id}
-                        onClick={() => togglePriceRange(item.id)}
-                        className="group flex items-center gap-2 text-xs text-slate-700 hover:text-slate-900 cursor-pointer select-none py-1 transition-colors"
-                      >
-                        <div
-                          className={`w-3.5 h-3.5 rounded-md border flex items-center justify-center transition-all ${
+              <div className="space-y-1.5">
+                {priceOptions.map((item) => {
+                  const checked = selectedPriceRanges.includes(item.id);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => togglePriceRange(item.id)}
+                      className={`w-full group flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs transition-all cursor-pointer select-none active:scale-[0.99] ${
+                        checked
+                          ? "bg-[#EAF2FF] border-[#0755E8] text-[#0755E8] font-bold shadow-[0_2px_6px_rgba(7,85,232,0.14)]"
+                          : "bg-white border-slate-200/90 text-slate-700 hover:border-blue-200 hover:bg-slate-50 font-semibold"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={`w-4 h-4 rounded-md border flex items-center justify-center transition-all shrink-0 ${
                             checked
-                              ? "bg-[#0755E8] border-[#0755E8] text-white shadow-2xs"
+                              ? "bg-[#0755E8] border-[#0755E8] text-white"
                               : "border-slate-300 bg-white group-hover:border-[#0755E8]"
                           }`}
                         >
                           {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
-                        </div>
-                        <span className="flex-1 font-medium">{item.label}</span>
-                        <span className="text-slate-400 text-[11px]">({item.count})</span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                {priceOptions.length > INITIAL_FILTER_ITEMS_LIMIT && (
-                  <button
-                    type="button"
-                    onClick={() => toggleShowMore("price")}
-                    className="w-full flex items-center justify-center gap-1.5 py-1.5 mt-0.5 text-xs font-bold text-[#0755E8] hover:text-[#0645C7] hover:bg-blue-50/70 rounded-xl cursor-pointer transition-all"
-                  >
-                    <span>{isPriceExpanded ? "View Less" : "View More"}</span>
-                    {isPriceExpanded ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                  </button>
-                )}
+                        </span>
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span
+                        className={`text-[10.5px] px-2 py-0.5 rounded-md tabular-nums shrink-0 ${
+                          checked
+                            ? "bg-[#0755E8] text-white font-bold"
+                            : "bg-slate-100 text-slate-500 font-semibold"
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1512,10 +1622,10 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
         ];
 
         return (
-          <div className="space-y-2 pt-3 border-t border-slate-100">
+          <div className="space-y-2.5 pt-3 border-t border-slate-100">
             <button
               onClick={() => toggleSection("availability")}
-              className="w-full flex items-center justify-between text-xs font-bold text-slate-800 uppercase tracking-wider cursor-pointer py-1"
+              className="w-full flex items-center justify-between text-[10.5px] font-extrabold text-slate-400 uppercase tracking-wider cursor-pointer py-1"
             >
               <span className="flex items-center gap-1.5">
                 <span>Availability</span>
@@ -1529,7 +1639,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </button>
 
             {expandedSections.availability && (
-              <div className="flex items-center gap-1.5 flex-wrap pt-1">
+              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
                 {availabilityOptions.map((opt) => {
                   const isSelected = availabilityFilter === opt.id;
                   return (
@@ -1537,13 +1647,16 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                       key={opt.id}
                       type="button"
                       onClick={() => setAvailabilityFilter(opt.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer select-none ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer select-none active:scale-95 ${
                         isSelected
-                          ? "bg-[#0755E8] text-white shadow-2xs font-bold"
-                          : "bg-white border border-slate-200/90 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                          ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white shadow-[0_2px_8px_rgba(7,85,232,0.24)] font-bold"
+                          : "bg-white border border-slate-200/90 text-slate-700 hover:border-blue-200 hover:bg-slate-50 font-semibold"
                       }`}
                     >
-                      {opt.label}
+                      {opt.id === "Today" && (
+                        <span className={`w-1.5 h-1.5 rounded-full ${isSelected ? "bg-emerald-300" : "bg-emerald-500"}`} />
+                      )}
+                      <span>{opt.label}</span>
                     </button>
                   );
                 })}
@@ -1556,7 +1669,18 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
     </div>
   );
 
-  const isPageLoading = (propShowSkeletons ?? isLoading) && allMentors.length === 0;
+  const { showSkeletons: contextShowSkeletons } = useSkeleton();
+  const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+  useEffect(() => {
+    setInitialMountLoading(true);
+    const timer = setTimeout(() => {
+      setInitialMountLoading(false);
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+
+  const isPageLoading = (propShowSkeletons ?? false) || contextShowSkeletons || isLoading || initialMountLoading;
 
   if (isPageLoading) {
     return <FindMentorSkeleton />;
@@ -1567,44 +1691,38 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
       <div className="flex items-start gap-5 lg:gap-6 w-full">
         {/* CENTER COLUMN: All Experts Content */}
         <div className="flex-1 min-w-0 space-y-3.5">
-          {/* COMPACT Hero Banner (matching user's mockup but sleek and compact as requested) */}
-          <div className="relative rounded-[22px] overflow-hidden bg-gradient-to-r from-[#0755E8] via-[#0848C9] to-[#043394] p-4 sm:py-4.5 sm:px-5 text-white shadow-[0_8px_24px_-6px_rgba(7,85,232,0.3)]">
-            {/* Subtle Blueprint Grid Pattern & Ambient Glow */}
-            <div
-              className="absolute inset-0 opacity-10 pointer-events-none"
-              style={{
-                backgroundImage: `radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px)`,
-                backgroundSize: "16px 16px",
-              }}
-            />
-            <div className="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-blue-300/20 blur-3xl pointer-events-none" />
+          {/* Sleek Sapphire Hero Banner */}
+          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0B54E6] via-[#0844BF] to-[#042878] p-4 sm:p-6 text-white shadow-[0_4px_24px_-4px_rgba(7,85,232,0.28)] border border-blue-400/20">
+            {/* Ambient luxury light glows */}
+            <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-blue-300/20 blur-3xl pointer-events-none" />
+            <div className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5 md:gap-5">
               {/* Left Content */}
-              <div className="space-y-1.5 max-w-xl">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/25 backdrop-blur-md border border-white/20 text-[10px] font-bold text-white shadow-xs">
+              <div className="space-y-2 sm:space-y-2.5 max-w-xl">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[10px] sm:text-[10.5px] font-bold text-white shadow-2xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="tracking-wide uppercase">
+                  <span className="tracking-wider uppercase">
                     {Math.min(12, allMentors.length || 12)} Experts Online Now
                   </span>
                 </div>
 
-                <h2 className="text-base sm:text-lg md:text-xl font-black text-white tracking-tight leading-snug">
+                <h2 className="text-[20px] sm:text-xl md:text-2xl font-black text-white tracking-tight leading-[1.22]">
                   Practice with real interviewers. Walk in ready.
                 </h2>
 
-                <p className="text-xs text-blue-100/90 leading-normal font-normal line-clamp-2 md:line-clamp-none">
+                <p className="text-[12.5px] sm:text-[13px] text-blue-100/90 leading-[1.5] font-normal">
                   One-on-one mock interviews with industry experts — honest feedback, real questions, and a plan to land your offer.
                 </p>
 
-                <div className="flex items-center gap-2 pt-1 flex-wrap">
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       const el = document.getElementById("all-experts-categories");
                       el?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#0755E8] font-bold text-xs shadow-md hover:shadow-lg transition-all active:scale-95 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 h-9.5 sm:h-auto px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] font-bold text-xs shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                   >
                     <span>Browse experts</span>
                     <ArrowRight size={13} />
@@ -1612,7 +1730,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                   <button
                     type="button"
                     onClick={() => navigate("/help")}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 text-white font-semibold text-xs transition-all active:scale-95 cursor-pointer backdrop-blur-xs"
+                    className="inline-flex items-center justify-center gap-1.5 h-9.5 sm:h-auto px-3.5 sm:px-4 py-2 rounded-xl bg-white/12 hover:bg-white/18 border border-white/25 text-white font-semibold text-xs transition-all active:scale-95 cursor-pointer backdrop-blur-xs whitespace-nowrap"
                   >
                     <span>How it works</span>
                   </button>
@@ -1620,15 +1738,13 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
               </div>
 
               {/* Right Sleek Frosted Glass Social Proof Card */}
-              <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-white/[0.14] via-white/[0.08] to-white/[0.04] backdrop-blur-xl border border-white/25 rounded-2xl p-3 sm:p-3.5 space-y-2.5 w-full md:w-auto md:min-w-[250px] shadow-[0_8px_32px_rgba(0,0,0,0.18)]">
+              <div className="relative shrink-0 bg-white/[0.08] backdrop-blur-xl border border-white/20 rounded-2xl p-3 sm:p-3.5 space-y-2.5 w-full md:w-auto md:min-w-[260px] shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
                 {/* Top Glossy Highlight Line */}
-                <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent pointer-events-none" />
-                {/* Ambient Soft Blur */}
-                <div className="absolute -top-8 -right-8 w-24 h-24 bg-blue-300/20 rounded-full blur-xl pointer-events-none" />
+                <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
 
-                {/* Top Row: Overlapping Avatars + Count Badge - Full Width */}
-                <div className="flex items-center justify-between w-full gap-2 relative z-10">
-                  <div className="flex -space-x-2 sm:-space-x-2.5">
+                {/* Top Row: Overlapping Avatars + Count Badge */}
+                <div className="flex items-center justify-center md:justify-between w-full gap-2.5 relative z-10 py-0.5">
+                  <div className="flex items-center -space-x-2 shrink-0">
                     {heroAvatars.map((m, idx) => (
                       <div
                         key={idx}
@@ -1646,38 +1762,37 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                       </div>
                     ))}
                   </div>
-                  <span className="text-[11px] font-black text-white bg-white/20 backdrop-blur-md px-3 py-1 rounded-full border border-white/35 shadow-2xs leading-none shrink-0">
+                  <span className="text-[11px] font-black text-white bg-white/15 backdrop-blur-md px-2.5 sm:px-3 py-1 rounded-full border border-white/25 shadow-2xs leading-none shrink-0">
                     +{Math.max(1, (allMentors.length || 74) - heroAvatars.length)}
                   </span>
                 </div>
 
                 {/* Bottom Row: 3 Frosted Glass Metrics */}
-                <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/15 relative z-10">
-                  <div className="bg-white/[0.08] hover:bg-white/[0.14] rounded-xl py-1.5 px-1 border border-white/10 text-center transition-all">
-                    <div className="text-xs sm:text-sm font-black text-white leading-tight">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2.5 border-t border-white/15 relative z-10">
+                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-2 px-1 border border-white/15 text-center transition-all">
+                    <div className="text-[13px] sm:text-sm font-black text-white leading-tight">
                       {allMentors.length || 74}+
                     </div>
-                    <div className="text-[9px] font-bold text-blue-200/90 uppercase tracking-wider mt-0.5">
+                    <div className="text-[8.5px] sm:text-[9px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
                       Experts
                     </div>
                   </div>
-                  
-                  {/* Metric 2: 100% Vetted & Verified Credential */}
-                  <div className="bg-white/[0.08] hover:bg-white/[0.14] rounded-xl py-1.5 px-1 border border-white/10 text-center transition-all">
-                    <div className="text-xs sm:text-sm font-black text-white leading-tight flex items-center justify-center gap-1">
+
+                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-2 px-1 border border-white/15 text-center transition-all">
+                    <div className="text-[13px] sm:text-sm font-black text-white leading-tight flex items-center justify-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0 drop-shadow-xs" />
                       <span>100%</span>
                     </div>
-                    <div className="text-[9px] font-bold text-blue-200/90 uppercase tracking-wider mt-0.5">
+                    <div className="text-[8.5px] sm:text-[9px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
                       Verified
                     </div>
                   </div>
 
-                  <div className="bg-white/[0.08] hover:bg-white/[0.14] rounded-xl py-1.5 px-1 border border-white/10 text-center transition-all">
-                    <div className="text-xs sm:text-sm font-black text-white leading-tight">
+                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-2 px-1 border border-white/15 text-center transition-all">
+                    <div className="text-[13px] sm:text-sm font-black text-white leading-tight">
                       {categories.filter((c) => c !== "All").length || 21}
                     </div>
-                    <div className="text-[9px] font-bold text-blue-200/90 uppercase tracking-wider mt-0.5">
+                    <div className="text-[8.5px] sm:text-[9px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
                       Tracks
                     </div>
                   </div>
@@ -1686,18 +1801,74 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </div>
           </div>
 
+          {/* Mobile / Tablet On-Page Expert Search Bar (< lg) */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearchParams((prev) => {
+                const next = new URLSearchParams(prev);
+                if (searchQuery.trim()) next.set("q", searchQuery.trim());
+                else next.delete("q");
+                return next;
+              }, { replace: true });
+            }}
+            className="lg:hidden relative w-full"
+          >
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSearchQuery(val);
+                setSearchParams((prev) => {
+                  const next = new URLSearchParams(prev);
+                  if (val.trim()) next.set("q", val);
+                  else next.delete("q");
+                  return next;
+                }, { replace: true });
+              }}
+              placeholder="Search interview experts..."
+              aria-label="Search interview experts"
+              className="w-full h-11 pl-4 pr-16 text-sm bg-white border border-slate-200/90 rounded-full text-slate-800 placeholder:text-slate-400 shadow-[0_2px_12px_rgba(15,23,42,0.04)] focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 transition-all"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSearchParams((prev) => {
+                    const next = new URLSearchParams(prev);
+                    next.delete("q");
+                    return next;
+                  }, { replace: true });
+                }}
+                aria-label="Clear search"
+                className="absolute right-11 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+              >
+                <X size={14} />
+              </button>
+            )}
+            <button
+              type="submit"
+              aria-label="Search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#0755E8] hover:bg-[#0645C7] text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+            >
+              <Search size={14} className="stroke-[2.4]" />
+            </button>
+          </form>
+
           {/* Header Controls: Result Count & Sort Dropdown in the same line */}
-          <div className="space-y-2 px-1 sm:px-1.5">
+          <div className="space-y-2 px-0.5 sm:px-1.5">
             {/* Same Line Header Row: Title, Count & Compact Sort Control */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
               {/* LEFT: Title & Verified Count */}
-              <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
+              <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0 flex-wrap">
+                <h1 className="text-[15px] sm:text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
                   {selectedCategory !== "All"
-                    ? `Available Interview Experts — ${selectedCategory}`
+                    ? `Available Experts — ${selectedCategory}`
                     : "Available Interview Experts"}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap">
+                <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-[11px] sm:text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap shrink-0">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0755E8]"></span>
@@ -1896,79 +2067,73 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
               )}
             </div>
 
-          {/* DIV CARD: All Experts Categories & Content */}
-          <div id="all-experts-categories" className="sidebar-main-card relative rounded-[24px] sm:rounded-[28px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-3.5 sm:p-5 md:p-6 overflow-hidden space-y-4 scroll-mt-24">
-            {/* Decorative ambient blue lighting */}
-            <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-gradient-to-br from-blue-300/35 via-indigo-200/25 to-transparent blur-3xl pointer-events-none" />
-            <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-blue-200/25 to-transparent pointer-events-none" />
-
-            <div className="relative z-10">
-              {/* Mentors Grid / Empty / Error States */}
-              {isLoading && allMentors.length === 0 ? (
-                <div className="space-y-6">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="space-y-3">
-                      <div className="h-6 w-48 bg-slate-100 rounded-lg animate-pulse" />
-                      <div className="flex gap-3 sm:gap-3.5 overflow-hidden">
-                        {[1, 2].map((n) => (
-                          <div key={n} className="w-[calc(50%-6px)] sm:w-[calc(50%-7px)] shrink-0">
-                            <MentorCardSkeleton />
-                          </div>
-                        ))}
-                      </div>
+          {/* All Experts Categories Feed */}
+          <div id="all-experts-categories" className="relative space-y-8 scroll-mt-24 font-sans pt-1">
+            {/* Mentors Grid / Empty / Error States */}
+            {isLoading && allMentors.length === 0 ? (
+              <div className="space-y-8">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="space-y-3">
+                    <div className="h-6 w-48 bg-slate-200/70 rounded-lg animate-pulse" />
+                    <div className="flex gap-3 sm:gap-3.5 overflow-hidden">
+                      {[1, 2].map((n) => (
+                        <div key={n} className="w-[calc(50%-6px)] sm:w-[calc(50%-7px)] shrink-0">
+                          <MentorCardSkeleton />
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              ) : isError ? (
-                <div className="text-center py-12 bg-white rounded-2xl border border-rose-200 p-6 space-y-3">
-                  <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
-                  <h3 className="text-sm font-bold text-slate-900">Failed to load interview experts</h3>
-                  <p className="text-xs text-slate-500">
-                    {error instanceof Error ? error.message : "Error connecting to interview expert API."}
-                  </p>
-                  <button
-                    onClick={() => refetch()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    <RefreshCw size={13} />
-                    <span>Retry</span>
-                  </button>
-                </div>
-              ) : filteredCategoryGroups.length > 0 ? (
-                <div className="space-y-6 sm:space-y-7">
-                  {filteredCategoryGroups.map((group, index) => (
-                    <div key={group.id} className="space-y-6 sm:space-y-7">
-                      <MentorCategoryScrollRow
-                        id={group.id}
-                        title={group.title}
-                        subtitle={group.subtitle}
-                        icon={group.icon}
-                        mentors={group.mentors}
-                      />
-                      {index < filteredCategoryGroups.length - 1 && (
-                        <div className="h-[1px] bg-gradient-to-r from-transparent via-blue-200/60 to-transparent" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="bg-white rounded-2xl p-12 border border-slate-200/80 shadow-xs text-center space-y-3">
-                  <div className="w-12 h-12 rounded-xl bg-[#EAF2FF] text-[#0755E8] flex items-center justify-center mx-auto mb-2">
-                    <Users size={24} />
                   </div>
-                  <h3 className="text-base font-bold text-slate-900">No interview experts found</h3>
-                  <p className="text-xs text-slate-500 max-w-md mx-auto">
-                    We couldn't find any interview experts matching your search or filters. Try resetting to explore all experts.
-                  </p>
-                  <button
-                    onClick={handleResetFilters}
-                    className="px-4 py-2 bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white rounded-xl text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-                  >
-                    Show All Interview Experts
-                  </button>
+                ))}
+              </div>
+            ) : isError ? (
+              <div className="text-center py-12 bg-white rounded-2xl border border-rose-200 p-6 space-y-3 shadow-xs">
+                <AlertCircle className="w-8 h-8 text-rose-500 mx-auto" />
+                <h3 className="text-sm font-bold text-slate-900">Failed to load interview experts</h3>
+                <p className="text-xs text-slate-500">
+                  {error instanceof Error ? error.message : "Error connecting to interview expert API."}
+                </p>
+                <button
+                  onClick={() => refetch()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer shadow-xs"
+                >
+                  <RefreshCw size={13} />
+                  <span>Retry</span>
+                </button>
+              </div>
+            ) : filteredCategoryGroups.length > 0 ? (
+              <div className="space-y-8">
+                {filteredCategoryGroups.map((group, index) => (
+                  <div key={group.id} className="space-y-8">
+                    <MentorCategoryScrollRow
+                      id={group.id}
+                      title={group.title}
+                      subtitle={group.subtitle}
+                      icon={group.icon}
+                      mentors={group.mentors}
+                    />
+                    {index < filteredCategoryGroups.length - 1 && (
+                      <div className="border-b border-slate-300/80" />
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="bg-white rounded-2xl p-12 border border-slate-200/80 shadow-xs text-center space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-[#0755E8] border border-blue-200/60 flex items-center justify-center mx-auto mb-2 shadow-2xs">
+                  <Users size={24} />
                 </div>
-              )}
-            </div>
+                <h3 className="text-base font-bold text-slate-900">No interview experts found</h3>
+                <p className="text-xs text-slate-500 max-w-md mx-auto">
+                  We couldn't find any interview experts matching your search or filters. Try resetting to explore all experts.
+                </p>
+                <button
+                  onClick={handleResetFilters}
+                  className="px-4 py-2 bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                >
+                  Show All Interview Experts
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -1980,9 +2145,9 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
           {renderFilterPanel()}
 
           {/* Finding the right expert - 3 step guide (matching mockup) */}
-          <div className="sidebar-main-card relative rounded-[24px] border border-slate-200/90 bg-gradient-to-b from-[#EBF3FF] via-white to-white p-4 space-y-2.5 text-left overflow-hidden shadow-2xs">
+          <div className="sidebar-main-card relative rounded-2xl border border-slate-300 bg-white p-4 space-y-2.5 text-left shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] font-sans overflow-hidden">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-amber-100/80 text-amber-600 flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-6 h-6 rounded-lg bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shrink-0 shadow-2xs">
                 <Sparkles size={13} />
               </div>
               <span className="text-xs font-bold text-slate-900">Finding the right expert</span>
@@ -1990,19 +2155,19 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
 
             <div className="space-y-2 text-[11px] text-slate-600">
               <div className="flex items-start gap-2">
-                <span className="w-4 h-4 rounded-full bg-blue-100 text-[#0755E8] text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-4.5 h-4.5 rounded-full bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                   1
                 </span>
                 <p className="leading-snug">Pick the track that matches your target role</p>
               </div>
               <div className="flex items-start gap-2">
-                <span className="w-4 h-4 rounded-full bg-blue-100 text-[#0755E8] text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-4.5 h-4.5 rounded-full bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                   2
                 </span>
                 <p className="leading-snug">Check ratings and companies they've worked at</p>
               </div>
               <div className="flex items-start gap-2">
-                <span className="w-4 h-4 rounded-full bg-blue-100 text-[#0755E8] text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-4.5 h-4.5 rounded-full bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
                   3
                 </span>
                 <p className="leading-snug">Book a slot that fits — reschedule anytime</p>
@@ -2010,8 +2175,8 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </div>
           </div>
 
-          {/* Mockeefy Pro Promotional Card (matching mockup) */}
-          <div className="relative rounded-[24px] overflow-hidden bg-gradient-to-br from-[#0755E8] to-[#043394] p-4 text-white shadow-xs space-y-2.5">
+          {/* Mockeefy Pro Promotional Card */}
+          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0B54E6] via-[#0844BF] to-[#042878] p-4 text-white shadow-xs space-y-2.5 font-sans border border-blue-400/20">
             <div className="flex items-center gap-1.5">
               <Crown className="w-4 h-4 text-amber-300 shrink-0" />
               <span className="text-xs font-bold tracking-tight">Get 3 mock interviews every month</span>
@@ -2022,7 +2187,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             <button
               type="button"
               onClick={() => navigate("/plans")}
-              className="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-[#0755E8] font-bold text-xs transition-all shadow-xs cursor-pointer text-center"
+              className="w-full py-2 px-3 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] font-bold text-xs transition-all shadow-xs cursor-pointer text-center active:scale-[0.98]"
             >
               See plans
             </button>
@@ -2030,49 +2195,75 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
         </aside>
       </div>
 
-      {/* Mobile Filter Drawer Modal */}
-      {isMobileFilterOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter Interview Experts"
-          className="xl:hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-150"
-          onClick={() => setIsMobileFilterOpen(false)}
-        >
+      {/* Mobile Filter Drawer Modal (Portaled above sticky nav, bottom bar & BackToTop button) */}
+      {isMobileFilterOpen &&
+        createPortal(
           <div
-            className="w-full max-w-md max-h-[85vh] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col animate-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Interview Experts"
+            className="xl:hidden fixed inset-0 z-[999999] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/55 backdrop-blur-xs animate-in fade-in duration-150"
+            onClick={() => setIsMobileFilterOpen(false)}
           >
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
-              <span className="text-sm font-bold text-slate-900">Filter Interview Experts</span>
-              <button
-                onClick={() => setIsMobileFilterOpen(false)}
-                className="w-7 h-7 rounded-full bg-rose-100 hover:bg-rose-200 active:bg-rose-300 text-rose-600 hover:text-rose-800 border border-rose-200/80 flex items-center justify-center transition-all cursor-pointer shadow-2xs"
-                aria-label="Close filters"
-              >
-                <X size={15} className="stroke-[2.5]" />
-              </button>
-            </div>
+            <div
+              className="w-full max-w-md max-h-[88vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-[0_-12px_40px_rgba(15,23,42,0.28)] border-t sm:border border-slate-200/90 overflow-hidden flex flex-col animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 font-sans"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag indicator for mobile bottom-sheet feel */}
+              <div className="sm:hidden w-10 h-1 rounded-full bg-slate-200 mx-auto mt-2.5 shrink-0" />
 
-            <div className="flex-1 overflow-y-auto p-4">{renderFilterPanel()}</div>
+              {/* Single Clean Header */}
+              <div className="flex items-center justify-between gap-2.5 px-4 py-3 sm:px-5 sm:py-3.5 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] border-b border-slate-200/80 shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(7,85,232,0.25)]">
+                    <SlidersHorizontal className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-extrabold text-slate-900 leading-tight truncate">
+                      Filter Experts
+                    </h2>
+                    <span className="text-[11px] font-semibold text-slate-500 block leading-tight">
+                      {filteredMentors.length} matching {activeFilterCount > 0 ? `· ${activeFilterCount} active` : "experts"}
+                    </span>
+                  </div>
+                </div>
 
-            <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-              <button
-                onClick={handleResetFilters}
-                className="text-xs font-semibold text-slate-600 hover:underline"
-              >
-                Reset All
-              </button>
-              <button
-                onClick={() => setIsMobileFilterOpen(false)}
-                className="px-4 py-2 rounded-xl bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white text-xs font-semibold shadow-xs"
-              >
-                Apply ({filteredMentors.length} Interview Experts)
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterOpen(false)}
+                  className="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-500 hover:text-slate-800 border border-slate-200/90 flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0"
+                  aria-label="Close filters"
+                >
+                  <X size={16} className="stroke-[2.5]" />
+                </button>
+              </div>
+
+              {/* Clean Scrollable Filter Body without double card wrapper */}
+              <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 sm:px-5 sm:py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                {renderFilterPanel(true)}
+              </div>
+
+              {/* Clean Two-Button Action Footer */}
+              <div className="px-4 py-3 sm:px-5 sm:py-3.5 bg-white border-t border-slate-200 flex items-center justify-between gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs font-bold transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap shrink-0"
+                >
+                  Reset{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileFilterOpen(false)}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0755E8] to-[#0A47B8] hover:from-[#0645C7] hover:to-[#083CA3] text-white text-xs font-bold shadow-[0_4px_14px_rgba(7,85,232,0.28)] cursor-pointer transition-all active:scale-98 whitespace-nowrap truncate"
+                >
+                  Show {filteredMentors.length} Experts
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Auto-resume booking modal when redirected back after login/register */}
       {activeResumeBookingMentor && (

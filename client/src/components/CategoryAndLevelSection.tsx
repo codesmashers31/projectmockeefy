@@ -126,38 +126,38 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
           <Award className="w-5 h-5" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-slate-900 tracking-tight flex items-center gap-2">
+          <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
             Category & Level
             {isCompleted ? (
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Check className="w-3 h-3 text-emerald-600" /> Completed
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <Check className="w-3.5 h-3.5 text-emerald-600" /> Completed
               </span>
             ) : (
-              <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Action Required
+              <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Action Required
               </span>
             )}
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Configure your expertise category and choose your expert levels.</p>
+          <p className="text-xs text-slate-500 font-medium mt-1">Configure your expertise category and choose your expert levels.</p>
         </div>
       </div>
 
       <div className="space-y-6">
         {!isEditing ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-4 sm:p-5 space-y-2">
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Expertise Category</label>
-              <p className="text-base font-extrabold text-slate-900">{selectedCategory || "Not specified"}</p>
-              <p className="text-xs text-slate-500">Your primary consulting domain for mock interviews and candidate sessions.</p>
+            <div className="bg-slate-50/70 border border-slate-200/90 rounded-2xl p-5 space-y-2.5 shadow-2xs">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Expertise Category</label>
+              <p className="text-base sm:text-lg font-extrabold text-slate-900">{selectedCategory || "Not specified"}</p>
+              <p className="text-xs text-slate-500 font-medium">Your primary consulting domain for mock interviews and candidate sessions.</p>
             </div>
 
-            <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-4 sm:p-5 space-y-2">
-              <label className="text-xs font-bold text-slate-400 uppercase tracking-wider block">Active Expert Levels</label>
+            <div className="bg-slate-50/70 border border-slate-200/90 rounded-2xl p-5 space-y-2.5 shadow-2xs">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Active Expert Levels</label>
               <div className="flex flex-wrap gap-2 pt-0.5">
                 {selectedLevels.length > 0 ? (
                   selectedLevels.map((level) => (
-                    <span key={level} className="bg-blue-50 text-blue-700 border border-blue-200/80 px-3 py-1.5 rounded-xl text-xs font-bold shadow-2xs inline-flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                    <span key={level} className="bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 px-3.5 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs inline-flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8]" />
                       {level}
                     </span>
                   ))
@@ -165,7 +165,7 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
                   <span className="text-xs text-slate-400 italic">No levels selected yet</span>
                 )}
               </div>
-              <p className="text-xs text-slate-500">Tiers candidates can select when booking an interview with you.</p>
+              <p className="text-xs text-slate-500 font-medium">Tiers candidates can select when booking an interview with you.</p>
             </div>
           </div>
         ) : (
@@ -230,25 +230,27 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
                   fetchInitialData();
                   setIsEditing(false);
                 }}
-                className="px-6 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="px-6 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95"
               >
                 Cancel
               </button>
-              <PrimaryButton
+              <button
+                type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm transition-all shadow-sm shadow-blue-500/20"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
               >
                 {saving ? "Saving Changes..." : "Save Settings"}
-              </PrimaryButton>
+              </button>
             </div>
           ) : (
-            <PrimaryButton
+            <button
+              type="button"
               onClick={() => setIsEditing(true)}
-              className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm transition-all shadow-sm shadow-blue-500/20"
+              className="w-full sm:w-auto px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
             >
               Edit Category & Level
-            </PrimaryButton>
+            </button>
           )}
         </div>
       </div>

@@ -87,7 +87,29 @@ const AiInterview = () => {
     const { startListening, stopListening, isListening, interimTranscript, error: speechError, isSupported: speechSupported } = useSpeechRecognition();
 
     if (isLoading) {
-        return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+        return (
+            <div className="w-full max-w-7xl mx-auto p-4 sm:p-6 space-y-6 font-sans text-left">
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-6">
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                        <div className="space-y-1.5">
+                            <div className="h-6 w-52 bg-slate-200 rounded-lg animate-pulse" />
+                            <div className="h-3.5 w-72 bg-slate-100 rounded animate-pulse" />
+                        </div>
+                        <div className="h-8 w-32 bg-slate-100 rounded-xl animate-pulse" />
+                    </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div className="lg:col-span-5 space-y-4">
+                            <div className="h-10 w-full bg-slate-100 rounded-xl animate-pulse" />
+                            <div className="h-10 w-full bg-slate-100 rounded-xl animate-pulse" />
+                            <div className="h-10 w-full bg-slate-100 rounded-xl animate-pulse" />
+                        </div>
+                        <div className="lg:col-span-7 h-80 bg-slate-50 border border-slate-200/70 rounded-2xl animate-pulse flex items-center justify-center">
+                            <div className="h-16 w-16 rounded-full bg-slate-200 animate-pulse" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
     if (!user) {

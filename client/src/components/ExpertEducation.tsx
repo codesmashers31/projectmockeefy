@@ -126,46 +126,124 @@ const ExpertEducation = ({ onUpdate, isMissing }: ExpertEducationProps) => {
 
     return (
         <div className="h-full">
-            <div className="flex items-start justify-between mb-4">
+            <div className="flex items-start justify-between mb-6 pb-4 border-b border-slate-100">
                 <div>
-                    <h3 className="text-lg font-semibold text-blue-800 flex items-center gap-2">
+                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
                         Education
                         {isMissing ? (
-                            <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-full flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-slate-400" /> Action Required</span>
+                            <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Action Required</span>
                         ) : (
-                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1"><Check className="w-3 h-3 text-emerald-600" /> Completed</span>
+                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1"><Check className="w-3.5 h-3.5 text-emerald-600" /> Completed</span>
                         )}
                     </h3>
-                    <p className="text-sm text-gray-500 mt-1">Add degrees and study periods</p>
+                    <p className="text-xs text-slate-500 font-medium mt-1">Add degrees and study periods</p>
                 </div>
                 {isEditing && (
                     <div>
-                        <SecondaryButton onClick={addEducation}>+ Add</SecondaryButton>
+                        <button
+                            type="button"
+                            onClick={addEducation}
+                            className="px-3.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#0755E8] border border-blue-200/90 rounded-xl font-bold text-xs transition-all shadow-2xs cursor-pointer active:scale-95"
+                        >
+                            + Add Education
+                        </button>
                     </div>
                 )}
             </div>
 
             {profile.education.length === 0 ? (
-                <div className="text-center text-sm text-gray-500 py-4">No education entries yet.</div>
+                <div className="text-center text-xs font-medium text-slate-500 py-8">No education entries yet.</div>
             ) : (
                 <div className="space-y-4">
                     {profile.education.map((edu: any, i: number) => (
-                        <div key={i} className="border border-gray-200 rounded-lg p-10 relative bg-gray-50">
+                        <div key={i} className="border border-slate-200/90 rounded-2xl p-5 sm:p-6 relative bg-slate-50/70 shadow-2xs space-y-3.5">
                             {isEditing && (
-                                <IconButton onClick={() => removeEducation(i)} className="absolute top-2 right-2">
+                                <button
+                                    type="button"
+                                    onClick={() => removeEducation(i)}
+                                    className="absolute top-3.5 right-3.5 p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                                    title="Remove Education"
+                                >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                     </svg>
-                                </IconButton>
+                                </button>
                             )}
 
                             <div className="space-y-3">
-                                <Input disabled={!isEditing} placeholder="Degree" value={edu.degree} onChange={(v) => updateEducation(i, "degree", v)} />
-                                <Input disabled={!isEditing} placeholder="College / Institution" value={edu.institution} onChange={(v) => updateEducation(i, "institution", v)} />
-                                <Input disabled={!isEditing} placeholder="Field of Study" value={edu.field} onChange={(v) => updateEducation(i, "field", v)} />
+                                <div className="space-y-1">
+                                    <label className="text-xs font-bold text-slate-700 tracking-wide">Degree</label>
+                                    <input
+                                        disabled={!isEditing}
+                                        placeholder="Degree (e.g. B.E, B.Tech, M.S)"
+                                        value={edu.degree}
+                                        onChange={(e) => updateEducation(i, "degree", e.target.value)}
+                                        className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+                                            !isEditing
+                                                ? "bg-white/90 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                                                : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+                                        }`}
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-bold text-slate-700 tracking-wide">College / Institution</label>
+                                    <input
+                                        disabled={!isEditing}
+                                        placeholder="College / Institution name"
+                                        value={edu.institution}
+                                        onChange={(e) => updateEducation(i, "institution", e.target.value)}
+                                        className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+                                            !isEditing
+                                                ? "bg-white/90 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                                                : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+                                        }`}
+                                    />
+                                </div>
+                                <div className="space-y-1">
+                                    <label className="text-xs font-bold text-slate-700 tracking-wide">Field of Study</label>
+                                    <input
+                                        disabled={!isEditing}
+                                        placeholder="Field of Study (e.g. CSE, IT, Electronics)"
+                                        value={edu.field}
+                                        onChange={(e) => updateEducation(i, "field", e.target.value)}
+                                        className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+                                            !isEditing
+                                                ? "bg-white/90 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                                                : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+                                        }`}
+                                    />
+                                </div>
                                 <div className="grid grid-cols-2 gap-3">
-                                    <Input disabled={!isEditing} placeholder="Start Year" type="number" value={edu.start} onChange={(v) => updateEducation(i, "start", v)} />
-                                    <Input disabled={!isEditing} placeholder="End Year" type="number" value={edu.end} onChange={(v) => updateEducation(i, "end", v)} />
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-slate-700 tracking-wide">Start Year</label>
+                                        <input
+                                            disabled={!isEditing}
+                                            placeholder="Start Year"
+                                            type="number"
+                                            value={edu.start}
+                                            onChange={(e) => updateEducation(i, "start", e.target.value)}
+                                            className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+                                                !isEditing
+                                                    ? "bg-white/90 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                                                    : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+                                            }`}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-xs font-bold text-slate-700 tracking-wide">End Year</label>
+                                        <input
+                                            disabled={!isEditing}
+                                            placeholder="End Year"
+                                            type="number"
+                                            value={edu.end}
+                                            onChange={(e) => updateEducation(i, "end", e.target.value)}
+                                            className={`w-full border rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all outline-none ${
+                                                !isEditing
+                                                    ? "bg-white/90 text-slate-800 border-slate-200/90 shadow-2xs cursor-default"
+                                                    : "bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs"
+                                            }`}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -173,7 +251,7 @@ const ExpertEducation = ({ onUpdate, isMissing }: ExpertEducationProps) => {
                 </div>
             )}
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-8 flex justify-end pt-4 border-t border-slate-100">
                 {isEditing ? (
                     <div className="flex gap-3">
                         <button
@@ -182,14 +260,26 @@ const ExpertEducation = ({ onUpdate, isMissing }: ExpertEducationProps) => {
                                 fetchEducation();
                                 setIsEditing(false);
                             }}
-                            className="px-6 py-2 border border-gray-300 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors cursor-pointer"
+                            className="px-6 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95"
                         >
                             Cancel
                         </button>
-                        <PrimaryButton onClick={saveEducation}>Save Changes</PrimaryButton>
+                        <button
+                            type="button"
+                            onClick={saveEducation}
+                            className="px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+                        >
+                            Save Changes
+                        </button>
                     </div>
                 ) : (
-                    <PrimaryButton onClick={() => setIsEditing(true)}>Edit Education</PrimaryButton>
+                    <button
+                        type="button"
+                        onClick={() => setIsEditing(true)}
+                        className="px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+                    >
+                        Edit Education
+                    </button>
                 )}
             </div>
         </div>

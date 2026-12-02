@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import axios from "../lib/axios";
+import { SkeletonContext } from "../context/SkeletonContext";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -67,10 +68,19 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     enabled: isHomeOrDiscovery,
   });
 
-  // Skeletons are ONLY shown while the center interviewers are being fetched from the backend.
-  // The moment the interviewers are fetched, showSkeletons is false and all content presents without delay!
+  const [isPageMountLoading, setIsPageMountLoading] = useState(true);
+
+  useEffect(() => {
+    setIsPageMountLoading(true);
+    const timer = setTimeout(() => {
+      setIsPageMountLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+
+  // Synchronized executive skeleton loading: holds navigation, sidebar, and page content together on mount/navigation
   const showSkeletons =
-    propShowSkeletons ?? (isHomeOrDiscovery && isExpertsLoading);
+    propShowSkeletons ?? (isPageMountLoading || (isHomeOrDiscovery && isExpertsLoading));
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -78,14 +88,28 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   }, [location.pathname]);
 
   return (
-    <div className="min-h-screen bg-[#F5F8FF] flex flex-col font-sans text-slate-900 antialiased selection:bg-[#EAF2FF] selection:text-[#0755E8]">
-      {/* Top Navigation - Sticky */}
-      <header className="sticky top-0 z-50 bg-white">
-        <Navigation showSkeletons={showSkeletons} />
-      </header>
+    <SkeletonContext.Provider value={{ showSkeletons }}>
+      <div className="min-h-screen bg-[#EEF2F6] flex flex-col font-sans text-slate-900 antialiased selection:bg-[#EAF2FF] selection:text-[#0755E8] relative overflow-x-clip">
+        {/* Subtle Ambient Brand Gradient Background Mesh */}
+        <div 
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-0 opacity-80"
+          style={{
+            backgroundImage: `
+              radial-gradient(1100px circle at 12% -8%, rgba(7, 85, 232, 0.07), transparent 60%),
+              radial-gradient(900px circle at 88% -10%, rgba(3, 44, 130, 0.05), transparent 50%),
+              radial-gradient(800px circle at 50% 110%, rgba(7, 85, 232, 0.04), transparent 50%)
+            `
+          }}
+        />
 
-      {/* Main Layout Container */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-16">
+        {/* Top Navigation - Sticky */}
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md">
+          <Navigation showSkeletons={showSkeletons} />
+        </header>
+
+        {/* Main Layout Container */}
+        <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 pb-20 lg:pb-16 relative z-10">
         <div className="flex items-start gap-5 lg:gap-6 w-full">
           {/* Left Sidebar - Desktop (Sticky Command Center) */}
           {showLeftSidebar && (
@@ -198,6 +222,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       <Footer showSkeletons={showSkeletons} />
       <BackToTopButton />
     </div>
+    </SkeletonContext.Provider>
   );
 };
 
@@ -227,7 +252,7 @@ const BackToTopButton = () => {
     <button
       type="button"
       onClick={scrollToTop}
-      className={`fixed bottom-16 lg:bottom-6 right-5 z-40 p-3 rounded-full bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white shadow-lg shadow-[#0755E8]/30 hover:shadow-xl hover:shadow-[#0755E8]/45 border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#93B8FF] focus:ring-offset-2 active:scale-95 transition-all duration-200 cursor-pointer group ${
+      className={`fixed bottom-[70px] lg:bottom-6 right-3.5 lg:right-5 z-40 p-2.5 lg:p-3 rounded-full bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white shadow-lg shadow-[#0755E8]/30 hover:shadow-xl hover:shadow-[#0755E8]/45 border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#93B8FF] focus:ring-offset-2 active:scale-95 transition-all duration-200 cursor-pointer group ${
         isVisible
           ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
           : "opacity-0 translate-y-4 scale-75 pointer-events-none"

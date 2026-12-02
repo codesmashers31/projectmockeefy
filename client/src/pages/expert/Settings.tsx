@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Bell, Shield, Clock, Save } from "lucide-react";
+import { Bell, Shield, Clock, Save, Sliders, CheckCircle2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import axios from "../../lib/axios";
 import { useAuth } from "../../context/AuthContext";
@@ -19,21 +19,23 @@ const Toggle = ({
     description?: string;
     disabled?: boolean;
 }) => (
-    <div className="flex items-start justify-between py-4.5 gap-4">
+    <div className="flex items-start justify-between py-4.5 px-5 sm:px-6 gap-4 hover:bg-slate-50/70 transition-colors duration-150">
         <div className="flex-1 min-w-0 pr-2">
             <label
-                className={`text-sm font-bold text-slate-900 select-none ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:text-blue-600"} transition-colors`}
+                className={`text-sm font-bold text-slate-900 select-none ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:text-[#0755E8]"} transition-colors`}
                 onClick={disabled ? undefined : onChange}
             >
                 {label}
             </label>
-            {description && <p className="text-xs text-slate-500 mt-1 leading-relaxed">{description}</p>}
+            {description && <p className="text-xs text-slate-500 mt-1 leading-relaxed font-normal">{description}</p>}
         </div>
         <button
             type="button"
             disabled={disabled}
-            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500/30 ${
-                checked ? 'bg-blue-600' : 'bg-slate-200'
+            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full p-0.5 border transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#0755E8]/30 ${
+                checked
+                    ? 'bg-[#0755E8] border-[#0755E8] shadow-[inset_0_1px_2px_rgba(0,0,0,0.15)]'
+                    : 'bg-slate-200 border-slate-300'
             } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
             role="switch"
             aria-checked={checked}
@@ -41,7 +43,7 @@ const Toggle = ({
         >
             <span
                 aria-hidden="true"
-                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-xs transition duration-200 ease-in-out ${
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2),0_1px_2px_rgba(0,0,0,0.1)] transition duration-200 ease-in-out ${
                     checked ? 'translate-x-5' : 'translate-x-0'
                 }`}
             />
@@ -123,6 +125,13 @@ export default function Settings() {
         setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
     };
 
+    const handleReset = () => {
+        if (initialSettings) {
+            setSettings(initialSettings);
+            toast.info("Unsaved modifications reverted.");
+        }
+    };
+
     const handleSave = async () => {
         if (!isDirty || loading) return;
         setLoading(true);
@@ -150,60 +159,90 @@ export default function Settings() {
     }
 
     return (
-        <div className="sidebar-main-card relative w-full rounded-2xl sm:rounded-[28px] border border-blue-200/80 bg-gradient-to-b from-[#DCEBFF] via-[#F4F8FF] to-white p-4 sm:p-6 md:p-8 shadow-[0_8px_32px_-12px_rgba(7,85,232,0.08)] overflow-hidden font-sans text-left space-y-6 animate-in fade-in duration-200">
-            {/* Decorative ambient blue lighting - Vivid & clearly visible */}
-            <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-blue-400/35 via-indigo-300/25 to-transparent blur-3xl pointer-events-none" />
-            <div className="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-gradient-to-br from-sky-400/25 via-blue-200/20 to-transparent blur-2xl pointer-events-none" />
-            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-blue-200/30 via-blue-100/10 to-transparent pointer-events-none" />
+        <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
+            {/* Executive Top Header Card */}
+            <div className="bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden">
+                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-start sm:items-center gap-3.5">
+                        <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-200/80 text-[#0755E8] flex items-center justify-center shrink-0 shadow-xs">
+                            <Sliders size={20} className="stroke-[2.2]" />
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Settings</h1>
+                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-blue-50 text-[#0755E8] border border-blue-200/70">
+                                    Preferences
+                                </span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 font-normal">
+                                Manage your notifications, privacy, and interview preferences
+                            </p>
+                        </div>
+                    </div>
 
-            {/* Content Layer */}
-            <div className="relative z-10 space-y-6">
-                {/* Header */}
-            <div className="flex justify-between items-center flex-wrap gap-4 pb-2 border-b border-slate-200/70">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Settings</h1>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-1">Manage your notifications, privacy, and interview preferences</p>
-                </div>
-                <div className="flex items-center gap-3">
-                    {isDirty && (
-                        <span className="text-xs font-bold text-amber-700 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 flex items-center gap-1.5 shadow-2xs animate-pulse">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            <span>Unsaved changes</span>
-                        </span>
-                    )}
-                    <button
-                        onClick={handleSave}
-                        disabled={!isDirty || loading}
-                        className={`flex items-center gap-2 px-4.5 py-2.5 text-xs font-bold rounded-xl transition-all shadow-xs ${
-                            isDirty && !loading
-                                ? "bg-blue-600 text-white hover:bg-blue-700 shadow-md cursor-pointer active:scale-95"
-                                : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
-                        }`}
-                    >
-                        {loading ? (
-                            <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+                        {isDirty ? (
+                            <>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300/80 shadow-xs animate-pulse">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                                    <span>Unsaved changes</span>
+                                </span>
+                                <button
+                                    onClick={handleReset}
+                                    disabled={loading}
+                                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95"
+                                    title="Discard unsaved changes"
+                                >
+                                    <RotateCcw size={13} />
+                                    <span>Reset</span>
+                                </button>
+                            </>
                         ) : (
-                            <Save size={15} />
+                            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-500 bg-slate-50 border border-slate-200">
+                                <CheckCircle2 size={13} className="text-emerald-500" />
+                                <span>All changes saved</span>
+                            </span>
                         )}
-                        <span>{loading ? "Saving..." : "Save Changes"}</span>
-                    </button>
+                        <button
+                            onClick={handleSave}
+                            disabled={!isDirty || loading}
+                            className={`inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold rounded-xl transition-all shadow-xs ${
+                                isDirty && !loading
+                                    ? "bg-[#0755E8] text-white hover:bg-[#0544BC] shadow-[0_2px_8px_-2px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+                                    : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+                            }`}
+                        >
+                            {loading ? (
+                                <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            ) : (
+                                <Save size={15} />
+                            )}
+                            <span>{loading ? "Saving..." : "Save Changes"}</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
             {/* Content Cards */}
-            <div className="space-y-6">
+            <div className="space-y-5 sm:space-y-6">
                 {/* Notifications Section Card */}
-                <section className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs">
-                            <Bell size={20} />
+                <section className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden">
+                    <div className="p-5 sm:p-6 pb-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3 bg-gradient-to-r from-slate-50/60 to-white">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/80 text-[#0755E8] flex items-center justify-center shrink-0 shadow-xs">
+                                <Bell size={18} className="stroke-[2.2]" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900 tracking-tight">Notifications</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">Configure your booking notifications and alert channels</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-base font-bold text-slate-900">Notifications</h2>
-                            <p className="text-xs text-slate-500">Configure your booking notifications and alert channels</p>
-                        </div>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-blue-50 text-[#0755E8] border border-blue-200/60">
+                            Alert Channels
+                        </span>
                     </div>
-                    <div className="bg-slate-50/60 rounded-2xl border border-slate-100 px-5 sm:px-6 divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100 bg-white">
                         <Toggle
                             label="Email Notifications"
                             description="Receive updates about new bookings and messages via email."
@@ -226,17 +265,22 @@ export default function Settings() {
                 </section>
 
                 {/* Privacy & Visibility Section Card */}
-                <section className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 shadow-2xs">
-                            <Shield size={20} />
+                <section className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden">
+                    <div className="p-5 sm:p-6 pb-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3 bg-gradient-to-r from-slate-50/60 to-white">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shrink-0 shadow-xs">
+                                <Shield size={18} className="stroke-[2.2]" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900 tracking-tight">Privacy & Visibility</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">Control candidate discoverability and online presence</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-base font-bold text-slate-900">Privacy & Visibility</h2>
-                            <p className="text-xs text-slate-500">Control candidate discoverability and online presence</p>
-                        </div>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                            Discoverability
+                        </span>
                     </div>
-                    <div className="bg-slate-50/60 rounded-2xl border border-slate-100 px-5 sm:px-6 divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100 bg-white">
                         <Toggle
                             label="Public Profile"
                             description="Allow your profile to be visible to candidates searching for experts."
@@ -259,17 +303,22 @@ export default function Settings() {
                 </section>
 
                 {/* Session Preferences Section Card */}
-                <section className="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-2xl bg-purple-50 border border-purple-100 text-purple-600 flex items-center justify-center shrink-0 shadow-2xs">
-                            <Clock size={20} />
+                <section className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden">
+                    <div className="p-5 sm:p-6 pb-4 border-b border-slate-200 flex items-center justify-between flex-wrap gap-3 bg-gradient-to-r from-slate-50/60 to-white">
+                        <div className="flex items-center gap-3.5">
+                            <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200/80 text-purple-600 flex items-center justify-center shrink-0 shadow-xs">
+                                <Clock size={18} className="stroke-[2.2]" />
+                            </div>
+                            <div>
+                                <h2 className="text-base font-bold text-slate-900 tracking-tight">Session Preferences</h2>
+                                <p className="text-xs text-slate-500 mt-0.5">Configure scheduling automation and candidate rescheduling rules</p>
+                            </div>
                         </div>
-                        <div>
-                            <h2 className="text-base font-bold text-slate-900">Session Preferences</h2>
-                            <p className="text-xs text-slate-500">Configure scheduling automation and candidate rescheduling rules</p>
-                        </div>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-50 text-purple-700 border border-purple-200/60">
+                            Booking Engine
+                        </span>
                     </div>
-                    <div className="bg-slate-50/60 rounded-2xl border border-slate-100 px-5 sm:px-6 divide-y divide-slate-100">
+                    <div className="divide-y divide-slate-100 bg-white">
                         <Toggle
                             label="Auto-Accept Bookings"
                             description="Automatically accept booking requests that match your availability."
@@ -286,6 +335,5 @@ export default function Settings() {
                 </section>
             </div>
         </div>
-    </div>
     );
 }
