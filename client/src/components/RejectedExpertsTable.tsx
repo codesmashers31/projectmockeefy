@@ -209,28 +209,28 @@ const RejectedExpertsTable: React.FC = () => {
 
   return (
     // MAIN PAGE CONTAINER - SINGLE CARD LAYOUT
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 min-h-[calc(100vh-8rem)]">
+    <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)]">
 
       {/* Header with Search and Refresh */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Rejected Experts</h2>
-          <p className="text-sm text-gray-500 mt-1">Review and manage rejected expert applications.</p>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Rejected Experts</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">Review and manage rejected expert applications.</p>
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-72">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <div className="flex items-center gap-2.5 sm:gap-3 w-full md:w-auto">
+          <div className="relative flex-1 md:w-72 min-w-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search experts..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500/10 focus:border-red-500 transition-all"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/15 focus:border-rose-500 transition-all"
             />
           </div>
           <button
             onClick={fetchRejectedExperts}
-            className="p-2 text-gray-500 hover:text-red-600 bg-gray-50 hover:bg-red-50 rounded-lg border border-gray-200 transition-colors"
+            className="p-2 text-slate-500 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 rounded-xl border border-slate-200 transition-colors shrink-0 cursor-pointer"
             title="Refresh List"
           >
             <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
@@ -309,31 +309,39 @@ const RejectedExpertsTable: React.FC = () => {
 
       {/* Pagination Footer */}
       {!loading && filteredExperts.length > 0 && (
-        <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
-          <span className="text-sm text-gray-500">
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 pt-4">
+          <span className="text-xs sm:text-sm text-slate-500">
             Showing {startIndex + 1} to {Math.min(endIndex, filteredExperts.length)} of {filteredExperts.length}
           </span>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-1.5 flex-wrap justify-center">
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className={`p-2 rounded-lg border ${currentPage === 1 ? 'border-gray-100 text-gray-300 cursor-not-allowed' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}
+              className={`p-2 rounded-lg border ${currentPage === 1 ? 'border-slate-100 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <button
-                  key={page}
-                  onClick={() => handlePageChange(page)}
-                  className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${currentPage === page
-                    ? 'bg-red-600 text-white'
-                    : 'text-gray-600 hover:bg-gray-50'
-                    }`}
-                >
-                  {page}
-                </button>
-              ))}
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                if (page !== 1 && page !== totalPages && (page < currentPage - 1 || page > currentPage + 1)) {
+                  if (page === currentPage - 2 || page === currentPage + 2) {
+                    return <span key={page} className="px-1 text-slate-400 text-xs">…</span>;
+                  }
+                  return null;
+                }
+                return (
+                  <button
+                    key={page}
+                    onClick={() => handlePageChange(page)}
+                    className={`w-8 h-8 flex items-center justify-center rounded-lg text-xs sm:text-sm font-medium transition-colors ${currentPage === page
+                      ? 'bg-rose-600 text-white'
+                      : 'text-slate-600 hover:bg-slate-50'
+                      }`}
+                  >
+                    {page}
+                  </button>
+                );
+              })}
             </div>
             <button
               onClick={() => handlePageChange(currentPage + 1)}

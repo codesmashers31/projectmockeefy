@@ -233,7 +233,21 @@ function AppRoutes() {
           <Route path="/return-policy" element={<ReturnPolicy />} />
           <Route path="/shipping-policy" element={<ShippingPolicy />} />
           <Route path="/plans" element={<SubscriptionPlans />} />
-          <Route path="/help" element={<DashboardLayout><HelpSupportPage /></DashboardLayout>} />
+          <Route path="/help" element={user?.userType?.toLowerCase() === 'expert' ? <Navigate to="/dashboard/help" replace /> : <DashboardLayout><HelpSupportPage /></DashboardLayout>} />
+
+          {/* LEGACY / NOTIFICATION / BOOKMARK EXPERT REDIRECTS (must sit before /expert/:expertId) */}
+          <Route path="/expert/dashboard" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/expert/sessions" element={<Navigate to="/dashboard/sessions" replace />} />
+          <Route path="/expert/sessions/:sessionId" element={<Navigate to="/dashboard/sessions" replace />} />
+          <Route path="/expert/availability" element={<Navigate to="/dashboard/availability" replace />} />
+          <Route path="/expert/profile" element={<Navigate to="/dashboard/profile" replace />} />
+          <Route path="/expert/skills" element={<Navigate to="/dashboard/skills" replace />} />
+          <Route path="/expert/withdraw" element={<Navigate to="/dashboard/withdraw" replace />} />
+          <Route path="/expert/agreement" element={<Navigate to="/dashboard/agreement" replace />} />
+          <Route path="/expert/reports" element={<Navigate to="/dashboard/reports" replace />} />
+          <Route path="/expert/settings" element={<Navigate to="/dashboard/settings" replace />} />
+          <Route path="/expert/notifications" element={<Navigate to="/dashboard/notifications" replace />} />
+          <Route path="/expert/help" element={<Navigate to="/dashboard/help" replace />} />
 
           {/* PUBLIC & SHARED AVAILABLE EXPERT PROFILE ROUTES */}
           <Route path="/expert-profile/:expertId" element={<ErrorBoundary><ExpertProfilePage /></ErrorBoundary>} />
@@ -261,7 +275,7 @@ function AppRoutes() {
               <Route path="/certificates" element={<CertificatesPage />} />
               <Route path="/wallet" element={user?.userType?.toLowerCase() === 'expert' ? <Navigate to="/dashboard/withdraw" replace /> : <CandidateWalletPage />} />
               <Route path="/profile" element={user?.userType?.toLowerCase() === 'expert' ? <Navigate to="/dashboard/profile" replace /> : <UserProfile />} />
-              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/notifications" element={user?.userType?.toLowerCase() === 'expert' ? <Navigate to="/dashboard/notifications" replace /> : <Notifications />} />
               <Route path="/help" element={<HelpSupportPage />} />
             </Route>
           </Route>
@@ -280,6 +294,7 @@ function AppRoutes() {
               <Route path="agreement" element={<AgreementPage />} />
               <Route path="reports" element={<ReportsPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="notifications" element={<Notifications />} />
               <Route path="help" element={<HelpSupportPage />} />
             </Route>
           </Route>

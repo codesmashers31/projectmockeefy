@@ -78,15 +78,21 @@ export default function AdminAgreements() {
     fetchAgreements();
   }, []);
 
+  // Normalized status helper ('Active' / 'approved' / 'verified' all mean verified expert)
+  const isVerifiedStatus = (status?: string) => {
+    const s = (status || '').toLowerCase();
+    return s === 'verified' || s === 'active' || s === 'approved';
+  };
+
   // Filtered & Searched list
   const filteredAgreements = useMemo(() => {
     return agreements.filter((rec) => {
       // Status filter
       if (statusFilter !== 'ALL') {
-        const normalizedStatus = (rec.expertStatus || '').toUpperCase();
-        if (statusFilter === 'VERIFIED' && normalizedStatus !== 'VERIFIED') return false;
-        if (statusFilter === 'PENDING' && normalizedStatus !== 'PENDING') return false;
-        if (statusFilter === 'REJECTED' && normalizedStatus !== 'REJECTED') return false;
+        const normalizedStatus = (rec.expertStatus || '').toLowerCase();
+        if (statusFilter === 'VERIFIED' && !isVerifiedStatus(rec.expertStatus)) return false;
+        if (statusFilter === 'PENDING' && normalizedStatus !== 'pending') return false;
+        if (statusFilter === 'REJECTED' && normalizedStatus !== 'rejected') return false;
       }
 
       // Search query filter
@@ -111,9 +117,7 @@ export default function AdminAgreements() {
   // Analytics Metrics
   const stats = useMemo(() => {
     const total = agreements.length;
-    const verified = agreements.filter(
-      (a) => (a.expertStatus || '').toLowerCase() === 'verified'
-    ).length;
+    const verified = agreements.filter((a) => isVerifiedStatus(a.expertStatus)).length;
     const pending = agreements.filter(
       (a) => (a.expertStatus || '').toLowerCase() === 'pending'
     ).length;
@@ -385,7 +389,7 @@ export default function AdminAgreements() {
               <tbody className="divide-y divide-gray-100 text-sm">
                 {filteredAgreements.map((rec) => {
                   const pdfUrl = getPdfUrl(rec);
-                  const isVerified = (rec.expertStatus || '').toLowerCase() === 'verified';
+                  const isVerified = isVerifiedStatus(rec.expertStatus);
                   const isPending = (rec.expertStatus || '').toLowerCase() === 'pending';
 
                   return (

@@ -132,17 +132,17 @@ const JobManagement = () => {
     };
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 min-h-[calc(100vh-8rem)]">
-            <div className="flex items-center justify-between mb-8">
+        <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Job Board Management</h1>
-                    <p className="text-gray-500">Post and manage job opportunities for candidates.</p>
+                    <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Job Board Management</h1>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1">Post and manage job opportunities for candidates.</p>
                 </div>
                 <button
                     onClick={openNewJobModal}
-                    className="bg-[#004fcb] text-white px-4 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-blue-700 transition-colors"
+                    className="bg-[#0755E8] text-white px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#0645C7] transition-colors shrink-0 cursor-pointer shadow-xs"
                 >
-                    <Plus size={20} />
+                    <Plus size={18} />
                     Post New Job
                 </button>
             </div>

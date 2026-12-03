@@ -64,7 +64,7 @@ export const ConfirmationLoadingModal: React.FC<ConfirmationLoadingModalProps> =
     >
       <div className="relative w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.25)] ring-1 ring-slate-900/[0.04] p-6 sm:p-8 text-center animate-in zoom-in-95 duration-150 font-sans overflow-hidden flex flex-col items-center">
         {/* Top subtle gradient accent line (cleanly clipped by overflow-hidden) */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-blue-500 via-[#0755E8] to-indigo-600" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
 
         {/* Brand spinner */}
         <div className="w-14 h-14 rounded-2xl bg-[#EAF2FF] text-[#0755E8] border border-[#BFD7FE] flex items-center justify-center mb-4.5 shadow-xs">

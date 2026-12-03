@@ -377,51 +377,53 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
     <div className="w-full space-y-6 animate-in fade-in duration-200">
       {/* Top Banner / Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-black text-slate-900">Expert Service & Compliance Agreement</h1>
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+        <div className="min-w-0">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-2.5">
+            <h1 className="font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-slate-900 leading-snug">
+              Expert Service & Compliance Agreement
+            </h1>
+            <span className={`inline-flex self-start items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 border ${
               isSigned && !isRevising
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-300/80 shadow-2xs'
                 : 'bg-slate-100 text-slate-700 border-slate-200 shadow-2xs'
             }`}>
-              {isSigned && !isRevising ? <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> : <FileText className="w-3.5 h-3.5 text-slate-500" />}
+              {isSigned && !isRevising ? <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> : <FileText className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
               {isSigned && !isRevising ? 'Signed & Active' : 'Signature Required'}
             </span>
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-1">
+          <p className="text-xs text-slate-500 font-medium mt-1.5 leading-relaxed">
             Official platform terms, moonlighting declaration, employer non-conflict warranty, and digital signature execution.
           </p>
         </div>
 
         {isSigned && !isRevising && (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full md:w-auto">
             {agreement.agreementPdf?.url && (
               <>
                 <button
                   type="button"
                   onClick={() => setPdfModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl text-xs font-bold transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] active:scale-95 cursor-pointer"
                   title="View signed agreement"
                 >
-                  <Eye className="w-3.5 h-3.5" /> View PDF
+                  <Eye className="w-3.5 h-3.5 shrink-0" /> View PDF
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-2xs active:scale-95 cursor-pointer"
                   title="Download agreement PDF"
                 >
-                  <Download className="w-3.5 h-3.5" /> Download PDF
+                  <Download className="w-3.5 h-3.5 shrink-0" /> Download
                 </button>
               </>
             )}
             <button
               type="button"
               onClick={() => setIsRevising(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition-all shadow-2xs active:scale-95 cursor-pointer"
+              className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold whitespace-nowrap transition-all shadow-2xs active:scale-95 cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Update / Re-sign
+              <RotateCcw className="w-3.5 h-3.5 shrink-0" /> Update / Re-sign
             </button>
           </div>
         )}
@@ -429,32 +431,34 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
 
       {/* Case 1: Already Signed Card */}
       {isSigned && !isRevising ? (
-        <div className="bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 border border-emerald-300/80 rounded-2xl p-6 sm:p-7 shadow-2xs space-y-5 relative overflow-hidden">
+        <div className="bg-gradient-to-br from-emerald-50/80 via-white to-emerald-50/40 border border-emerald-300/80 rounded-2xl p-4 sm:p-7 shadow-2xs space-y-4 sm:space-y-5 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent opacity-80" />
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-emerald-100/90 border border-emerald-300/60 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs">
-              <ShieldCheck className="w-6 h-6 text-emerald-700" />
+          <div className="flex items-start gap-3 sm:gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-100/90 border border-emerald-300/60 text-emerald-700 flex items-center justify-center shrink-0 shadow-2xs">
+              <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-700" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-base sm:text-lg font-black text-slate-900">Your Agreement is Legally Executed</h3>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                You executed the Mockeefy Expert Service & Compliance Agreement on <span className="font-bold text-slate-900">{formattedSignedDate}</span>.
+            <div className="space-y-1 min-w-0">
+              <h3 className="font-display text-base sm:text-lg font-bold tracking-[-0.015em] text-slate-900 leading-snug">
+                Your Agreement is Legally Executed
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                You executed the Mockeefy Expert Service & Compliance Agreement on <span className="font-semibold text-slate-900">{formattedSignedDate}</span>.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-            <div className="bg-white p-4 rounded-xl border border-emerald-200/90 shadow-2xs space-y-1">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Signed By</p>
-              <p className="text-sm font-bold text-slate-900">{agreement.signedBy || expertDetails.name}</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 pt-1">
+            <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-emerald-200/90 shadow-2xs space-y-1">
+              <p className="font-display text-[10px] font-bold uppercase tracking-wider text-slate-400">Signed By</p>
+              <p className="text-sm font-semibold text-slate-900 break-words">{agreement.signedBy || expertDetails.name}</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-emerald-200/90 shadow-2xs space-y-1">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Associated Company</p>
-              <p className="text-sm font-bold text-slate-900">{agreement.companyName || 'Not Specified'}</p>
+            <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-emerald-200/90 shadow-2xs space-y-1">
+              <p className="font-display text-[10px] font-bold uppercase tracking-wider text-slate-400">Associated Company</p>
+              <p className="text-sm font-semibold text-slate-900 break-words">{agreement.companyName || 'Not Specified'}</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-emerald-200/90 shadow-2xs space-y-1">
-              <p className="text-[10px] font-black uppercase tracking-wider text-slate-400">Designation / Role</p>
-              <p className="text-sm font-bold text-slate-900">{agreement.jobTitle || 'Expert Mentor'}</p>
+            <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-emerald-200/90 shadow-2xs space-y-1">
+              <p className="font-display text-[10px] font-bold uppercase tracking-wider text-slate-400">Designation / Role</p>
+              <p className="text-sm font-semibold text-slate-900 break-words">{agreement.jobTitle || 'Expert Mentor'}</p>
             </div>
           </div>
 
@@ -477,60 +481,64 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-emerald-200/60 text-xs text-slate-500 font-medium">
-            <span className="font-mono text-[11px]">Official Hash Reference: MCK-AGR-{Date.parse(agreement.signedAt || '').toString().slice(-8)}</span>
-            <div className="flex items-center gap-4">
+            <span className="font-display font-semibold text-[11px] text-slate-600 break-all">
+              Official Ref: MCK-AGR-{Date.parse(agreement.signedAt || '').toString().slice(-8)}
+            </span>
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               {agreement.agreementPdf?.url && (
                 <button
                   type="button"
                   onClick={() => setPdfModalOpen(true)}
-                  className="inline-flex items-center gap-1 font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline cursor-pointer whitespace-nowrap"
                 >
-                  <Eye className="w-3.5 h-3.5" /> Preview Document
+                  <Eye className="w-3.5 h-3.5 shrink-0" /> Preview Document
                 </button>
               )}
-              <span className="flex items-center gap-1 text-emerald-700 font-bold">
-                <CheckCircle className="w-3.5 h-3.5" /> Working proof undertaking confirmed
+              <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                <CheckCircle className="w-3.5 h-3.5 shrink-0" /> Working proof confirmed
               </span>
             </div>
           </div>
         </div>
       ) : (
         /* Case 2: Agreement Form (To Sign or Re-sign) */
-        <div className="space-y-8">
+        <div className="space-y-6">
           {/* Section 1: Working Proof & Current Affiliation */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-2xs space-y-4">
             <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Building2 className="w-5 h-5 text-[#004fcb]" />
-              <h3 className="text-base font-bold text-slate-900">Current Employment & Organization Information</h3>
+              <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#0755E8] shrink-0" />
+              <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                Current Employment & Organization Information
+              </h3>
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 leading-relaxed">
               Provide your current organization details for the agreement covenant. You declare that mentoring on Mockeefy complies with your working company's policies.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 pt-1">
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700">Current Working Company *</label>
+                <label className="block text-xs font-bold text-slate-700 tracking-wide">Current Working Company *</label>
                 <div className="relative">
                   <input
                     type="text"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. Google, Microsoft, TCS, Infosys"
-                    className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#004fcb] focus:border-[#004fcb] outline-none transition-all pl-10"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-[#0755E8]/20 focus:border-[#0755E8] outline-none transition-all pl-10 shadow-2xs"
                   />
                   <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-slate-700">Current Job Title / Designation *</label>
+                <label className="block text-xs font-bold text-slate-700 tracking-wide">Current Job Title / Designation *</label>
                 <div className="relative">
                   <input
                     type="text"
                     value={jobTitle}
                     onChange={(e) => setJobTitle(e.target.value)}
                     placeholder="e.g. Senior Software Engineer, Engineering Manager"
-                    className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-[#004fcb] focus:border-[#004fcb] outline-none transition-all pl-10"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:ring-2 focus:ring-[#0755E8]/20 focus:border-[#0755E8] outline-none transition-all pl-10 shadow-2xs"
                   />
                   <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
                 </div>
@@ -539,19 +547,25 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
           </div>
 
           {/* Section 2: Terms & Conditions Agreement Reader */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div className="flex items-center gap-2">
-                <FileCheck2 className="w-5 h-5 text-[#004fcb]" />
-                <h3 className="text-base font-bold text-slate-900">Agreement Terms & Working Declarations</h3>
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-2xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileCheck2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#0755E8] shrink-0" />
+                <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                  Agreement Terms & Declarations
+                </h3>
               </div>
-              <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Please read carefully</span>
+              <span className="self-start sm:self-auto text-[10.5px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">
+                Please read carefully
+              </span>
             </div>
 
-            <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/60 max-h-80 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed custom-scrollbar">
+            <div className="border border-slate-200 rounded-xl p-3.5 sm:p-5 bg-slate-50/60 max-h-72 sm:max-h-80 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed custom-scrollbar">
               <div className="border-b border-slate-200 pb-2">
-                <h4 className="font-bold text-slate-900 text-sm">MOCKEEFY EXPERT SERVICE & EMPLOYMENT COMPLIANCE AGREEMENT</h4>
-                <p className="text-[11px] text-slate-500">Effective between Mockeefy Technologies ("Platform") and the undersigned Expert ("Expert").</p>
+                <h4 className="font-display font-bold text-slate-900 text-xs sm:text-sm leading-snug">
+                  MOCKEEFY EXPERT SERVICE & EMPLOYMENT COMPLIANCE AGREEMENT
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-0.5">Effective between Mockeefy Technologies ("Platform") and the undersigned Expert ("Expert").</p>
               </div>
 
               <div>
@@ -612,26 +626,26 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
           </div>
 
           {/* Section 3: Signature Section (Upload PDF/Image OR Draw) */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-2xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <PenTool className="w-5 h-5 text-[#004fcb]" />
-                <h3 className="text-base font-bold text-slate-900">Affix Your Signature</h3>
+                <PenTool className="w-4 h-4 sm:w-5 sm:h-5 text-[#0755E8] shrink-0" />
+                <h3 className="font-display text-sm sm:text-base font-bold text-slate-900">Affix Your Signature</h3>
               </div>
-              <div className="flex items-center bg-slate-100 p-1 rounded-lg">
+              <div className="grid grid-cols-2 sm:inline-flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => setSignatureMode('upload')}
-                  className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center whitespace-nowrap ${
                     signatureMode === 'upload' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
-                  Upload PDF / Image
+                  Upload File
                 </button>
                 <button
                   type="button"
                   onClick={() => setSignatureMode('draw')}
-                  className={`px-3 py-1 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                  className={`px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer text-center whitespace-nowrap ${
                     signatureMode === 'draw' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
@@ -645,7 +659,7 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
               <div className="space-y-4">
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-slate-300 hover:border-[#004fcb] bg-slate-50/50 hover:bg-blue-50/20 rounded-xl p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all"
+                  className="border-2 border-dashed border-slate-300 hover:border-[#0755E8] bg-slate-50/50 hover:bg-blue-50/20 rounded-xl p-5 sm:p-8 flex flex-col items-center justify-center text-center cursor-pointer transition-all"
                 >
                   <input
                     ref={fileInputRef}
@@ -654,12 +668,12 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
                     onChange={handleSignatureFileUpload}
                     className="hidden"
                   />
-                  <Upload className="w-10 h-10 text-slate-400 mb-2" />
+                  <Upload className="w-9 h-9 text-slate-400 mb-2" />
                   <p className="text-sm font-bold text-slate-800">Click to upload signature</p>
-                  <p className="text-xs text-slate-500 mt-1">Upload your signature as a PDF or image (PNG, JPG) up to 5MB</p>
+                  <p className="text-xs text-slate-500 mt-1">PDF, PNG, JPG up to 5MB</p>
                   {signatureFile && (
-                    <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-[#004fcb] text-xs font-semibold rounded-full">
-                      <FileCheck2 className="w-3.5 h-3.5" /> {signatureFile.name}
+                    <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-blue-100 text-[#0755E8] text-xs font-semibold rounded-full max-w-full truncate">
+                      <FileCheck2 className="w-3.5 h-3.5 shrink-0" /> {signatureFile.name}
                     </span>
                   )}
                 </div>
@@ -680,14 +694,14 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
                     onTouchStart={startDrawing}
                     onTouchMove={draw}
                     onTouchEnd={stopDrawing}
-                    className="w-full h-40 cursor-crosshair touch-none"
+                    className="w-full h-36 sm:h-40 cursor-crosshair touch-none"
                   />
                 </div>
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={clearCanvas}
-                    className="text-xs text-red-500 hover:text-red-700 font-medium hover:underline cursor-pointer"
+                    className="text-xs text-red-500 hover:text-red-700 font-semibold hover:underline cursor-pointer"
                   >
                     Clear Signature
                   </button>
@@ -697,10 +711,10 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
 
             {/* Live Signature Preview Box */}
             {signatureImage && (
-              <div className="mt-4 p-4 border border-slate-200 bg-slate-50/60 rounded-xl space-y-2">
-                <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">Preview of Embedded Signature</p>
+              <div className="mt-4 p-3.5 sm:p-4 border border-slate-200 bg-slate-50/60 rounded-xl space-y-2">
+                <p className="font-display text-[11px] font-bold text-slate-700 uppercase tracking-wider">Preview of Embedded Signature</p>
                 <div className="bg-white p-3 rounded-lg border border-slate-200 inline-block">
-                  <img src={signatureImage} alt="Signature Preview" className="h-16 object-contain max-w-[220px]" />
+                  <img src={signatureImage} alt="Signature Preview" className="h-14 sm:h-16 object-contain max-w-[200px]" />
                 </div>
                 <p className="text-[11px] text-slate-400">This signature will be embedded into your official generated Agreement PDF.</p>
               </div>
@@ -708,34 +722,34 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
           </div>
 
           {/* Action Bar */}
-          <div className="pt-4 flex items-center justify-between border-t border-slate-100">
+          <div className="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 border-t border-slate-100">
             {isRevising ? (
               <button
                 type="button"
                 onClick={() => setIsRevising(false)}
-                className="px-6 py-2.5 border border-slate-300 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-5 sm:px-6 py-2.5 border border-slate-300 text-slate-700 rounded-xl text-xs sm:text-sm font-semibold hover:bg-slate-50 transition-colors cursor-pointer text-center whitespace-nowrap"
               >
                 Cancel
               </button>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
 
             <button
               type="button"
               onClick={handleSignAndGeneratePdf}
               disabled={isSubmitting || !agreedTerms || !signatureImage || !companyName.trim()}
-              className="inline-flex items-center gap-2 bg-[#004fcb] hover:bg-[#003bb5] text-white px-8 py-3 rounded-xl font-bold text-sm shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0755E8] hover:bg-[#0645C7] text-white px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl font-bold text-xs sm:text-sm shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-95 whitespace-nowrap"
             >
               {isSubmitting ? (
                 <>
-                  <RotateCcw className="w-4 h-4 animate-spin" />
-                  Generating & Signing PDF...
+                  <RotateCcw className="w-4 h-4 animate-spin shrink-0" />
+                  <span>Generating PDF...</span>
                 </>
               ) : (
                 <>
-                  <Download className="w-4 h-4" />
-                  Sign & Generate Agreement PDF
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span>Sign & Generate PDF</span>
                 </>
               )}
             </button>
@@ -767,7 +781,7 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
             padding: '24px 30px',
             backgroundColor: '#ffffff',
             color: '#1e293b',
-            fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             fontSize: '11px',
             lineHeight: '1.45',
             wordWrap: 'break-word',
@@ -981,31 +995,28 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
 
       {/* PDF VIEWER MODAL */}
       {pdfModalOpen && agreement.agreementPdf?.url && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-gray-100">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl w-full max-w-5xl h-[92vh] sm:h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-slate-200">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-gray-200 bg-gray-50/80 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-blue-100 text-[#004fcb] flex items-center justify-center">
-                  <FileText className="w-5 h-5" />
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-blue-100 text-[#0755E8] flex items-center justify-center shrink-0">
+                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-slate-900 text-sm sm:text-base truncate">
                     Your Signed Agreement
-                    <span className="text-xs font-normal text-gray-500">
-                      • {agreement.signedBy || expertDetails.name}
-                    </span>
                   </h3>
-                  <p className="text-xs text-gray-500">
-                    Executed on {formattedSignedDate} for {agreement.companyName || expertDetails.company || 'Mockeefy'}
+                  <p className="text-[11px] sm:text-xs text-slate-500 truncate">
+                    {agreement.signedBy || expertDetails.name} • {formattedSignedDate} • {agreement.companyName || expertDetails.company || 'Mockeefy'}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => setPdfModalOpen(false)}
-                  className="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-200 rounded-lg transition-colors ml-1 cursor-pointer"
+                  className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
                   title="Close viewer"
                 >
                   <X className="w-5 h-5" />
@@ -1023,15 +1034,15 @@ export default function AgreementPage({ onUpdate }: { onUpdate?: () => void } = 
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-2.5 border-t border-gray-200 bg-white flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-2">
+            <div className="px-4 sm:px-6 py-2.5 border-t border-slate-200 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between text-[11px] sm:text-xs text-slate-500 gap-1.5 sm:gap-2">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Legally executed platform agreement on Mockeefy.</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span>Signer: <strong className="text-gray-700">{agreement.signedBy || expertDetails.name}</strong></span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span>Signer: <strong className="text-slate-700">{agreement.signedBy || expertDetails.name}</strong></span>
                 <span>•</span>
-                <span>Company: <strong className="text-gray-700">{agreement.companyName || expertDetails.company || 'Mockeefy'}</strong></span>
+                <span>Company: <strong className="text-slate-700">{agreement.companyName || expertDetails.company || 'Mockeefy'}</strong></span>
               </div>
             </div>
           </div>

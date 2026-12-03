@@ -15,7 +15,10 @@ import {
     UserPlus,
     Ban,
     FileText,
-    Headphones
+    Headphones,
+    X,
+    Award,
+    Building2
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import MockeefyLogo from "./MockeefyLogo";
@@ -32,7 +35,12 @@ export type NavItem = {
     badgeVariant?: "pending" | "verified" | "rejected" | "default";
 };
 
-export default function AdminSidebar() {
+interface AdminSidebarProps {
+    isOpen?: boolean;
+    onClose?: () => void;
+}
+
+export default function AdminSidebar({ isOpen = false, onClose }: AdminSidebarProps) {
     const { logout } = useAuth();
     const navigate = useNavigate();
     const [counts, setCounts] = useState<{ pending?: number; verified?: number; rejected?: number; supportOpen?: number }>({});
@@ -119,25 +127,44 @@ export default function AdminSidebar() {
         },
         { id: "expert-agreements", label: "Expert Agreements", to: "/admin/agreements", icon: <FileText size={20} /> },
         { id: "users", label: "User Management", to: "/admin/users", icon: <Users size={20} /> },
+        { id: "jobs", label: "Job Board", to: "/admin/jobs", icon: <Building2 size={20} /> },
         { id: "skills", label: "Skill Management", to: "/admin/skills", icon: <Hexagon size={20} /> },
         { id: "pricing", label: "Pricing Rules", to: "/admin/pricing", icon: <CreditCard size={20} /> },
         { id: "payouts", label: "Payout Management", to: "/admin/payouts", icon: <DollarSign size={20} /> },
         { id: "hr-contacts", label: "HR Contacts", to: "/admin/hr-contacts", icon: <Briefcase size={20} /> },
         { id: "reports", label: "Reports & Certs", to: "/admin/reports", icon: <PieChart size={20} /> },
+        { id: "certifications", label: "Certification Rules", to: "/admin/certifications", icon: <Award size={20} /> },
         { id: "categories", label: "Categories", to: "/admin/categories", icon: <Layers size={20} /> },
     ];
 
-    return (
-        <aside className="hidden lg:flex flex-col w-64 bg-white border-r border-gray-200 h-full">
-            <div className="h-[80px] flex items-center px-6 border-b border-blue-100/50 overflow-hidden">
-                <div className="flex items-center gap-3">
-                    <MockeefyLogo className="h-10 w-10" variant="brand" />
-                    <span className="text-2xl font-logo tracking-tight text-[#004fcb]">Mockeefy</span>
+    const renderSidebarContent = () => (
+        <>
+            <div className="h-16 flex items-center justify-between px-5 border-b border-slate-200/80 shrink-0">
+                <div className="flex items-center gap-2.5">
+                    <MockeefyLogo className="h-9 w-9" variant="brand" />
+                    <div className="flex flex-col">
+                        <span className="text-[19px] font-logo font-extrabold tracking-tight text-[#0755E8] leading-none">
+                            Mockeefy
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
+                            Admin Console
+                        </span>
+                    </div>
                 </div>
+                {onClose && (
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                        aria-label="Close Admin Menu"
+                    >
+                        <X size={18} />
+                    </button>
+                )}
             </div>
 
-            <div className="flex-1 overflow-y-auto py-6 px-3 space-y-1">
-                <div className="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1 thin-scrollbar">
+                <div className="px-3 mb-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Main Menu
                 </div>
 
@@ -146,16 +173,17 @@ export default function AdminSidebar() {
                         key={item.id}
                         to={item.to}
                         end={item.end}
+                        onClick={() => onClose?.()}
                         className={({ isActive }) =>
-                            `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200 ${isActive
-                                ? 'bg-[#004fcb] text-white shadow-sm'
-                                : 'text-gray-500 hover:text-gray-900 hover:bg-gray-100'
+                            `flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-all duration-150 ${isActive
+                                ? 'bg-[#0755E8] text-white shadow-sm'
+                                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                             }`
                         }
                     >
                         {({ isActive }) => (
                             <>
-                                <span className={isActive ? "text-white" : "text-gray-400"}>
+                                <span className={isActive ? "text-white" : "text-slate-400"}>
                                     {item.icon}
                                 </span>
                                 <span className="flex-1 text-left truncate">{item.label}</span>
@@ -165,14 +193,14 @@ export default function AdminSidebar() {
                                             isActive
                                                 ? 'bg-white/20 text-white'
                                                 : item.badge === 0
-                                                ? 'bg-gray-100 text-gray-500'
+                                                ? 'bg-slate-100 text-slate-500'
                                                 : item.badgeVariant === 'pending'
                                                 ? 'bg-amber-100 text-amber-800'
                                                 : item.badgeVariant === 'verified'
                                                 ? 'bg-emerald-100 text-emerald-800'
                                                 : item.badgeVariant === 'rejected'
                                                 ? 'bg-rose-100 text-rose-700'
-                                                : 'bg-gray-100 text-gray-600'
+                                                : 'bg-slate-100 text-slate-600'
                                         }`}
                                     >
                                         {item.badge}
@@ -184,12 +212,39 @@ export default function AdminSidebar() {
                 ))}
             </div>
 
-            <div className="p-4 border-t border-gray-100 flex-shrink-0">
-                <button onClick={handleSignOut} className="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                    <LogOut size={20} />
+            <div className="p-3.5 border-t border-slate-200/80 flex-shrink-0">
+                <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex items-center gap-3 w-full px-3 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                >
+                    <LogOut size={18} />
                     <span>Sign Out</span>
                 </button>
             </div>
-        </aside>
+        </>
+    );
+
+    return (
+        <>
+            {/* Desktop Fixed Sidebar */}
+            <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-white border-r border-slate-200/80 h-full">
+                {renderSidebarContent()}
+            </aside>
+
+            {/* Mobile / Tablet Slide-over Drawer */}
+            {isOpen && (
+                <div className="fixed inset-0 z-50 lg:hidden flex">
+                    <div
+                        className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] animate-in fade-in duration-150"
+                        onClick={onClose}
+                        aria-hidden="true"
+                    />
+                    <aside className="relative z-10 flex flex-col w-72 max-w-[85vw] bg-white border-r border-slate-200 h-full shadow-2xl animate-in slide-in-from-left duration-200">
+                        {renderSidebarContent()}
+                    </aside>
+                </div>
+            )}
+        </>
     );
 }

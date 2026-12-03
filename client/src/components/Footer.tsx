@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import MockeefyLogo from './MockeefyLogo';
+import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   minimal?: boolean;
@@ -396,6 +397,12 @@ const TopMentorsCompanySlider = () => {
 // Main Footer Component (Naukri Alignment + Mockeefy Web Identity)
 // ============================================================================
 const Footer = ({ minimal = false, showSkeletons = false, showAppBanner = true, maxWidth = "max-w-7xl" }: FooterProps) => {
+  const { user } = useAuth();
+
+  if (user?.userType?.toLowerCase() === 'expert') {
+    return null;
+  }
+
   if (showSkeletons) {
     return <SkeletonFooter minimal={minimal} />;
   }

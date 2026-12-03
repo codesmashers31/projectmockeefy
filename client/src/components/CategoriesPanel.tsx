@@ -171,35 +171,37 @@ const CategoriesPanel = () => {
 
   return (
     // MAIN PAGE CONTAINER - SINGLE CARD LAYOUT
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 min-h-[calc(100vh-8rem)]">
+    <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)]">
 
       {/* Header with Search, Refresh and Add Action */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 sm:mb-8">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Category Management</h2>
-          <p className="text-sm text-gray-500 mt-1">Organize and manage service categories.</p>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Category Management</h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">Organize and manage service categories.</p>
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search categories..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
-            />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <div className="relative flex-1 sm:w-64 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Search categories..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0755E8]/15 focus:border-[#0755E8] transition-all"
+              />
+            </div>
+            <button
+              onClick={fetchCategories}
+              className="p-2 text-slate-500 hover:text-[#0755E8] bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-200 transition-colors shrink-0 cursor-pointer"
+              title="Refresh List"
+            >
+              <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
+            </button>
           </div>
           <button
-            onClick={fetchCategories}
-            className="p-2 text-gray-500 hover:text-blue-600 bg-gray-50 hover:bg-blue-50 rounded-lg border border-gray-200 transition-colors"
-            title="Refresh List"
-          >
-            <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
-          </button>
-          <button
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors shadow-sm"
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-[#0755E8] text-white text-sm font-semibold rounded-xl hover:bg-[#0645C7] transition-colors shadow-xs shrink-0 cursor-pointer"
           >
             <Plus size={16} />
             Add Category
@@ -215,8 +217,9 @@ const CategoriesPanel = () => {
       )}
 
       {/* Table Container */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden min-h-[400px]">
-        <table className="w-full text-left text-sm">
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden min-h-[400px]">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-left text-sm">
           <thead className="bg-gray-50/50 border-b border-gray-100">
             <tr>
               <th
@@ -291,11 +294,12 @@ const CategoriesPanel = () => {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Pagination Footer */}
       {!loading && sortedCategories.length > 0 && (
-        <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
+        <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <span className="text-sm text-gray-500">
             Showing {(page - 1) * pageSize + 1}-{Math.min(page * pageSize, sortedCategories.length)} of {sortedCategories.length}
           </span>

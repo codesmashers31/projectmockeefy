@@ -29,6 +29,7 @@ import {
   Monitor,
   ShieldCheck,
   Radio,
+  Wallet,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import axios from "../lib/axios";
@@ -43,7 +44,7 @@ interface FAQ {
   actionUrl?: string;
 }
 
-const FAQS: FAQ[] = [
+const CANDIDATE_FAQS: FAQ[] = [
   {
     id: "faq-1",
     category: "interviews",
@@ -105,36 +106,107 @@ const FAQS: FAQ[] = [
   },
 ];
 
+const EXPERT_FAQS: FAQ[] = [
+  {
+    id: "efaq-1",
+    category: "interviews",
+    question: "What if the candidate doesn't join or is late?",
+    answer:
+      "Please wait at least 10 minutes inside the live meeting room if a candidate is delayed. If the candidate does not show up, submit a ticket below with the Session ID so our team can verify attendance logs and process your session compensation.",
+    actionText: "View Expert Sessions →",
+    actionUrl: "/dashboard/sessions",
+  },
+  {
+    id: "efaq-2",
+    category: "wallet",
+    question: "How do weekly Wednesday payouts and wallet balance work?",
+    answer:
+      "Earnings are credited to your mentor wallet once the session is completed and scorecard feedback is submitted. Withdrawal requests submitted before Wednesday 10:00 AM IST are audited and paid out in that week's payout batch.",
+    actionText: "Manage Payouts & Bank →",
+    actionUrl: "/dashboard/withdraw",
+  },
+  {
+    id: "efaq-3",
+    category: "certificates",
+    question: "When should I submit the candidate feedback scorecard?",
+    answer:
+      "Submit competency ratings and written feedback within 2 hours (at most 24 hours) after concluding your mock interview. Submitting the scorecard notifies the candidate and unlocks your payout balance cleanly.",
+    actionText: "Open Interview Reports →",
+    actionUrl: "/dashboard/reports",
+  },
+  {
+    id: "efaq-4",
+    category: "interviews",
+    question: "How do availability slots and the 11:30 PM cutoff work?",
+    answer:
+      "You can publish 30-min or 60-min recurring availability slots. Slots cannot start after 11:30 PM IST (or 11:00 PM for 60m sessions), and active recurring slots automatically roll forward daily. Please reschedule at least 6 hours in advance for emergencies.",
+    actionText: "Manage Availability Slots →",
+    actionUrl: "/dashboard/availability",
+  },
+  {
+    id: "efaq-5",
+    category: "tech",
+    question: "Camera, microphone, or Google Meet link issues?",
+    answer:
+      "Check the lock/padlock icon next to the URL bar to ensure Camera and Mic permissions are Allowed, close competing video apps like Zoom/Teams, and confirm your valid Google Meet URL is saved on the session or default schedule.",
+  },
+  {
+    id: "efaq-6",
+    category: "certificates",
+    question: "How do I update my skills, pricing, or verification profile?",
+    answer:
+      "Visit Profile & Credentials to update your bio, work history, seniority, or hourly pricing, and open Skills & Experience to manage your interview tracks. Verified updates reflect immediately on your public profile.",
+    actionText: "Update Mentor Profile →",
+    actionUrl: "/dashboard/profile",
+  },
+];
+
 export default function HelpSupportPage() {
   const { user } = useAuth();
+  const location = useLocation();
+  const isExpert =
+    user?.userType?.toLowerCase() === "expert" ||
+    location.pathname.startsWith("/dashboard");
+
+  const activeFaqList = isExpert ? EXPERT_FAQS : CANDIDATE_FAQS;
+
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [openFaq, setOpenFaq] = useState<string | null>("faq-1");
+  const [openFaq, setOpenFaq] = useState<string | null>(() =>
+    isExpert ? "efaq-1" : "faq-1"
+  );
 
   // Simple Contact Form State
-  const [topic, setTopic] = useState("Interviewer Issue or No-Show");
+  const [topic, setTopic] = useState(() =>
+    isExpert ? "Candidate No-Show or Session Issue" : "Interviewer Issue or No-Show"
+  );
   const [sessionId, setSessionId] = useState("");
   const [message, setMessage] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
   const [isSent, setIsSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const location = useLocation();
   const { showSkeletons: contextShowSkeletons } = useSkeleton();
   const [initialMountLoading, setInitialMountLoading] = useState(true);
+
+  useEffect(() => {
+    setOpenFaq(isExpert ? "efaq-1" : "faq-1");
+    setTopic(isExpert ? "Candidate No-Show or Session Issue" : "Interviewer Issue or No-Show");
+    setActiveCategory("all");
+  }, [isExpert]);
 
   useEffect(() => {
     setInitialMountLoading(true);
     const timer = setTimeout(() => {
       setInitialMountLoading(false);
-    }, 700);
+    }, 450);
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
   // Filter FAQs based on search and category
   const filteredFaqs = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return FAQS.filter((item) => {
+    return activeFaqList.filter((item) => {
       const matchesCategory =
         activeCategory === "all" || item.category === activeCategory;
       if (!matchesCategory) return false;
@@ -144,7 +216,7 @@ export default function HelpSupportPage() {
         item.answer.toLowerCase().includes(q)
       );
     });
-  }, [searchQuery, activeCategory]);
+  }, [searchQuery, activeCategory, activeFaqList]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -334,39 +406,181 @@ export default function HelpSupportPage() {
     );
   }
 
+  const quickHelpCards = isExpert
+    ? [
+        {
+          title: "Candidate didn't join or left early?",
+          desc: "Wait 10 mins in the room, then report candidate no-show with your Session ID for attendance credit.",
+          icon: <Users size={16} />,
+          iconClass: "from-rose-50 to-pink-100/70 text-rose-600 border-rose-200/80",
+          hoverBorder: "hover:border-rose-300",
+          actionType: "button" as const,
+          actionLabel: "Report no-show & get help",
+          onClick: () => handleQuickTopic("Candidate No-Show or Session Issue", "efaq-1"),
+        },
+        {
+          title: "Weekly Wednesday payouts & wallet",
+          desc: "Withdrawal requests submitted before Wednesday 10:00 AM IST are verified and paid weekly.",
+          icon: <Wallet size={16} />,
+          iconClass: "from-blue-50 to-indigo-100/70 text-[#0755E8] border-blue-200/80",
+          hoverBorder: "hover:border-blue-300",
+          actionType: "link" as const,
+          actionLabel: "Go to Payouts & Banking",
+          to: "/dashboard/withdraw",
+        },
+        {
+          title: "Need to manage or open slots?",
+          desc: "Publish 30-min or 60-min recurring slots before the 11:30 PM cutoff to accept bookings.",
+          icon: <Calendar size={16} />,
+          iconClass: "from-emerald-50 to-teal-100/70 text-emerald-600 border-emerald-200/80",
+          hoverBorder: "hover:border-emerald-300",
+          actionType: "link" as const,
+          actionLabel: "Manage Availability Slots",
+          to: "/dashboard/availability",
+        },
+        {
+          title: "Camera or mic not working?",
+          desc: "Click the lock icon in your browser bar and verify Camera & Microphone permissions are Allowed.",
+          icon: <Video size={16} />,
+          iconClass: "from-purple-50 to-indigo-100/70 text-purple-600 border-purple-200/80",
+          hoverBorder: "hover:border-purple-300",
+          actionType: "button" as const,
+          actionLabel: "See quick camera tips",
+          onClick: openCameraTipsModal,
+        },
+      ]
+    : [
+        {
+          title: "Interviewer didn't join or left early?",
+          desc: "If an interviewer is 10 minutes late, you automatically receive a 100% wallet refund to re-book anytime.",
+          icon: <Users size={16} />,
+          iconClass: "from-rose-50 to-pink-100/70 text-rose-600 border-rose-200/80",
+          hoverBorder: "hover:border-rose-300",
+          actionType: "button" as const,
+          actionLabel: "Report interviewer & get help",
+          onClick: () => handleQuickTopic("Interviewer Issue or No-Show", "faq-1"),
+        },
+        {
+          title: "Where is my certificate?",
+          desc: "You receive an official certificate after completing 3 mock interviews in the same category.",
+          icon: <Award size={16} />,
+          iconClass: "from-blue-50 to-indigo-100/70 text-[#0755E8] border-blue-200/80",
+          hoverBorder: "hover:border-blue-300",
+          actionType: "link" as const,
+          actionLabel: "Check certificate progress",
+          to: "/certificates",
+        },
+        {
+          title: "Need to reschedule or cancel?",
+          desc: "Reschedule or cancel your session for free up to 4 hours before your start time.",
+          icon: <Calendar size={16} />,
+          iconClass: "from-emerald-50 to-teal-100/70 text-emerald-600 border-emerald-200/80",
+          hoverBorder: "hover:border-emerald-300",
+          actionType: "link" as const,
+          actionLabel: "Go to My Bookings",
+          to: "/my-sessions",
+        },
+        {
+          title: "Camera or mic not working?",
+          desc: "Click the lock icon in your address bar and make sure Camera & Mic permissions are set to 'Allow'.",
+          icon: <Video size={16} />,
+          iconClass: "from-purple-50 to-indigo-100/70 text-purple-600 border-purple-200/80",
+          hoverBorder: "hover:border-purple-300",
+          actionType: "button" as const,
+          actionLabel: "See quick camera tips",
+          onClick: openCameraTipsModal,
+        },
+      ];
+
+  const popularChips = isExpert
+    ? [
+        { label: "Payouts", q: "payout" },
+        { label: "Scorecards", q: "scorecard" },
+        { label: "Availability", q: "slot" },
+        { label: "Camera", q: "camera" },
+      ]
+    : [
+        { label: "Refunds", q: "refund" },
+        { label: "Certificate", q: "certificate" },
+        { label: "Reschedule", q: "reschedule" },
+        { label: "Camera", q: "camera" },
+      ];
+
+  const categoryTabs = isExpert
+    ? [
+        { id: "all", label: "All" },
+        { id: "interviews", label: "Sessions" },
+        { id: "wallet", label: "Payouts" },
+        { id: "certificates", label: "Reports" },
+        { id: "tech", label: "Camera/Mic" },
+      ]
+    : [
+        { id: "all", label: "All" },
+        { id: "interviews", label: "Interviews" },
+        { id: "certificates", label: "Certificates" },
+        { id: "wallet", label: "Refunds" },
+        { id: "tech", label: "Camera/Mic" },
+      ];
+
+  const ticketTopics = isExpert
+    ? [
+        "Candidate No-Show or Session Issue",
+        "Payout or Wallet Balance Question",
+        "Availability or Scheduling Issue",
+        "Scorecard or Profile Verification Help",
+        "Audio or Video Problem",
+        "Other Question",
+      ]
+    : [
+        "Interviewer Issue or No-Show",
+        "Certificate Did Not Come",
+        "Wallet or Refund Issue",
+        "Audio or Video Problem",
+        "Other Question",
+      ];
+
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-6 pb-4 sm:pb-6 font-sans text-left">
+    <div className="w-full max-w-4xl mx-auto space-y-4 sm:space-y-5 pb-4 sm:pb-6 font-sans text-left">
       {/* ========================================================= */}
       {/* 1. FRIENDLY HEADER & SEARCH                               */}
       {/* ========================================================= */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 border border-blue-200/70 rounded-2xl p-4 sm:p-7 space-y-4 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
-        <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
-        {/* Subtle decorative background gradient accent */}
-        <div 
-          className="absolute -right-20 -top-20 w-64 h-64 rounded-full pointer-events-none opacity-40 blur-3xl"
-          style={{
-            background: "radial-gradient(circle, rgba(7, 85, 232, 0.25), transparent 70%)"
-          }}
-        />
+      <section className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 border border-blue-200/70 rounded-2xl p-3.5 sm:p-7 space-y-3.5 sm:space-y-4 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/45 to-transparent pointer-events-none" />
 
-        <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 relative z-10">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0755E8] via-[#0947c6] to-[#032C82] text-white flex items-center justify-center shadow-md shadow-blue-500/25 shrink-0 ring-2 sm:ring-4 ring-blue-50">
-            <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
+        <div className="space-y-1.5 relative z-10">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0755E8] via-[#0947c6] to-[#032C82] text-white flex items-center justify-center shadow-md shadow-blue-500/25 shrink-0 ring-2 sm:ring-4 ring-blue-50">
+              <HelpCircle className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="font-display text-[19px] sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
+                  How can we{" "}
+                  <span className="bg-gradient-to-r from-[#0755E8] via-[#0A47B8] to-[#032C82] bg-clip-text text-transparent">
+                    help you?
+                  </span>
+                </h1>
+                {isExpert && (
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EAF2FF] text-[#0755E8] border border-blue-200/80 whitespace-nowrap">
+                    Mentor Desk
+                  </span>
+                )}
+              </div>
+              <p className="hidden sm:block text-sm text-slate-500 font-normal mt-0.5 leading-snug">
+                {isExpert
+                  ? "Quick answers & direct support for mentor sessions, payouts, and availability."
+                  : "Quick answers & instant support for mock interviews, certificates, and refunds."}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[18px] sm:text-3xl font-black text-slate-900 tracking-tight leading-tight">
-              How can we{" "}
-              <span className="bg-gradient-to-r from-[#0755E8] via-[#0A47B8] to-[#032C82] bg-clip-text text-transparent">
-                help you?
-              </span>
-            </h1>
-            <p className="text-[11.5px] sm:text-sm text-slate-500 font-medium mt-0.5 leading-snug">
-              Quick answers &amp; instant support for interviews and certificates.
-            </p>
-          </div>
+          <p className="sm:hidden text-[12px] text-slate-500 font-normal leading-relaxed">
+            {isExpert
+              ? "Quick answers & direct support for mentor sessions, payouts, and availability."
+              : "Quick answers & instant support for mock interviews, certificates, and refunds."}
+          </p>
         </div>
 
-        {/* Clean, Simple Search Input + Quick Topic Chips */}
+        {/* Search Input + Quick Topic Chips */}
         <div className="space-y-2.5 relative z-10 max-w-xl">
           <div className="relative">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -374,8 +588,12 @@ export default function HelpSupportPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search refunds, certificates, camera..."
-              className="w-full h-10 sm:h-11 pl-10 pr-9 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl sm:rounded-2xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-4 focus:ring-[#0755E8]/10 shadow-2xs transition-all font-medium"
+              placeholder={
+                isExpert
+                  ? "Search FAQs, payouts, slots..."
+                  : "Search refunds, certificates, FAQs..."
+              }
+              className="w-full h-10 sm:h-11 pl-10 pr-9 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl sm:rounded-2xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:ring-4 focus:ring-[#0755E8]/10 shadow-2xs transition-all font-medium"
             />
             {searchQuery && (
               <button
@@ -389,18 +607,15 @@ export default function HelpSupportPage() {
           </div>
 
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mr-0.5">Popular:</span>
-            {[
-              { label: "Refunds", q: "refund" },
-              { label: "Certificate", q: "certificate" },
-              { label: "Reschedule", q: "reschedule" },
-              { label: "Camera", q: "camera" },
-            ].map((chip) => (
+            <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider mr-0.5">
+              Popular:
+            </span>
+            {popularChips.map((chip) => (
               <button
                 key={chip.label}
                 type="button"
                 onClick={() => setSearchQuery(chip.q)}
-                className={`px-2 py-0.5 rounded-lg text-[10.5px] font-bold transition-all cursor-pointer border active:scale-95 ${
+                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer border active:scale-95 ${
                   searchQuery.toLowerCase() === chip.q
                     ? "bg-[#0755E8] text-white border-[#0755E8]"
                     : "bg-white/90 hover:bg-blue-50 text-slate-600 hover:text-[#0755E8] border-slate-200/90"
@@ -417,136 +632,70 @@ export default function HelpSupportPage() {
       {/* 2. FOUR EASY 1-CLICK RESOLUTION CARDS                     */}
       {/* ========================================================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        {/* Card 1: Interviewer Issue */}
-        <div className="bg-white border border-slate-200/90 hover:border-rose-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(244,63,94,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:60ms]">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
-              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-rose-50 to-pink-100/70 text-rose-600 border border-rose-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                <Users size={16} />
-              </div>
-              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-rose-950 transition-colors leading-snug">
-                Interviewer didn&apos;t join or left early?
-              </h2>
-            </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
-              If an interviewer is 10 minutes late, you automatically receive a 100% wallet refund to re-book anytime.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleQuickTopic("Interviewer Issue or No-Show", "faq-1")}
-            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 text-left cursor-pointer transition-colors"
+        {quickHelpCards.map((card) => (
+          <div
+            key={card.title}
+            className={`relative overflow-hidden bg-white border border-slate-200/90 ${card.hoverBorder} rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between group`}
           >
-            <span>Report interviewer &amp; get help</span>
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
-
-        {/* Card 2: Certificate Status */}
-        <div className="bg-white border border-slate-200/90 hover:border-blue-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(7,85,232,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:110ms]">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
-              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100/70 text-[#0755E8] border border-blue-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                <Award size={16} />
+            <div className="space-y-2">
+              <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
+                <div className={`w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br ${card.iconClass} border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}>
+                  {card.icon}
+                </div>
+                <h2 className="font-display text-[13.5px] sm:text-sm font-bold text-slate-900 tracking-tight leading-snug">
+                  {card.title}
+                </h2>
               </div>
-              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-[#032C82] transition-colors leading-snug">
-                Where is my certificate?
-              </h2>
+              <p className="text-[12px] text-slate-500 leading-relaxed font-normal">
+                {card.desc}
+              </p>
             </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
-              You receive an official certificate after completing 3 mock interviews in the same category.
-            </p>
+            {card.actionType === "link" ? (
+              <Link
+                to={card.to!}
+                className="text-xs font-semibold text-[#0755E8] group-hover:text-[#032C82] inline-flex items-center gap-1.5 pt-1 transition-colors"
+              >
+                <span>{card.actionLabel}</span>
+                <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={card.onClick}
+                className="text-xs font-semibold text-[#0755E8] group-hover:text-[#032C82] inline-flex items-center gap-1.5 pt-1 text-left cursor-pointer transition-colors"
+              >
+                <span>{card.actionLabel}</span>
+                <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+              </button>
+            )}
           </div>
-          <Link
-            to="/certificates"
-            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 transition-colors"
-          >
-            <span>Check certificate progress</span>
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
-
-        {/* Card 3: Reschedule or Cancel */}
-        <div className="bg-white border border-slate-200/90 hover:border-emerald-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(16,185,129,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:160ms]">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
-              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100/70 text-emerald-600 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                <Calendar size={16} />
-              </div>
-              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-emerald-950 transition-colors leading-snug">
-                Need to reschedule or cancel?
-              </h2>
-            </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
-              Reschedule or cancel your session for free up to 4 hours before your start time.
-            </p>
-          </div>
-          <Link
-            to="/my-sessions"
-            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 transition-colors"
-          >
-            <span>Go to My Bookings</span>
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-          </Link>
-        </div>
-
-        {/* Card 4: Audio / Video Help */}
-        <div className="bg-white border border-slate-200/90 hover:border-purple-300 rounded-2xl p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_8px_24px_rgba(147,51,234,0.08)] transition-all duration-200 flex flex-col justify-between group animate-saved-card [animation-delay:210ms]">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5 sm:block sm:space-y-2">
-              <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-purple-50 to-indigo-100/70 text-purple-600 border border-purple-200/80 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                <Video size={16} />
-              </div>
-              <h2 className="text-[13.5px] sm:text-sm font-black text-slate-900 tracking-tight group-hover:text-purple-950 transition-colors leading-snug">
-                Camera or mic not working?
-              </h2>
-            </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-500 leading-relaxed font-medium">
-              Click the lock icon in your address bar and make sure Camera and Mic permissions are set to &apos;Allow&apos;.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={openCameraTipsModal}
-            className="text-xs font-bold text-[#0755E8] group-hover:text-[#032C82] flex items-center gap-1.5 pt-1 text-left cursor-pointer transition-colors"
-            title="Open camera & microphone troubleshooting diagnostic"
-          >
-            <span>See quick camera tips</span>
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-          </button>
-        </div>
+        ))}
       </div>
 
       {/* ========================================================= */}
       {/* 3. SIMPLE, EXPANDABLE QUESTIONS                           */}
       {/* ========================================================= */}
-      <section className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] animate-saved-card [animation-delay:240ms]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5 sm:pb-4">
-          <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
-            <h2 className="text-[15px] sm:text-lg font-black text-slate-900 tracking-tight truncate">
+      <section className="relative overflow-hidden bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-5 shadow-xs">
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/35 to-transparent pointer-events-none" />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
+          <div className="flex items-start sm:items-center justify-between sm:justify-start gap-2 min-w-0">
+            <h2 className="font-display text-[15px] sm:text-lg font-bold text-slate-900 tracking-tight leading-snug">
               Frequently Asked Questions
             </h2>
-            <span className="text-[10px] sm:text-[10.5px] font-black uppercase tracking-wider text-[#0755E8] bg-[#EAF2FF] border border-blue-200/70 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
-              {filteredFaqs.length} Guides
+            <span className="text-[10.5px] font-semibold text-[#0755E8] bg-[#EAF2FF] border border-blue-200/70 px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0">
+              {filteredFaqs.length} {filteredFaqs.length === 1 ? "Guide" : "Guides"}
             </span>
           </div>
 
-          {/* Category Filter Buttons */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {[
-              { id: "all", label: "All" },
-              { id: "interviews", label: "Interviews" },
-              { id: "certificates", label: "Certificates" },
-              { id: "wallet", label: "Refunds" },
-              { id: "tech", label: "Camera/Mic" },
-            ].map((cat) => (
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {categoryTabs.map((cat) => (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 active:scale-95 ${
                   activeCategory === cat.id
-                    ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white shadow-xs"
+                    ? "bg-[#0755E8] text-white shadow-xs"
                     : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 border border-slate-200/70"
                 }`}
               >
@@ -576,7 +725,7 @@ export default function HelpSupportPage() {
                     onClick={() => setOpenFaq(isOpen ? null : faq.id)}
                     className="w-full px-3.5 py-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3 text-left cursor-pointer"
                   >
-                    <span className={`text-[12.5px] sm:text-sm font-bold leading-snug transition-colors ${
+                    <span className={`font-display text-[13px] sm:text-sm font-bold leading-snug transition-colors ${
                       isOpen ? "text-[#0755E8]" : "text-slate-800"
                     }`}>
                       {faq.question}
@@ -589,13 +738,13 @@ export default function HelpSupportPage() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-3.5 pb-4 pt-2 sm:px-5 sm:pb-5 sm:pt-2 text-[11.5px] sm:text-xs text-slate-600 leading-relaxed border-t border-slate-100/90 space-y-2.5 animate-in fade-in duration-150 font-medium">
+                    <div className="px-3.5 pb-4 pt-2 sm:px-5 sm:pb-5 sm:pt-2 text-[12px] sm:text-[13px] text-slate-600 leading-relaxed border-t border-slate-100/90 space-y-2.5 animate-in fade-in duration-150 font-normal">
                       <p>{faq.answer}</p>
                       {faq.actionUrl && (
                         <div>
                           <Link
                             to={faq.actionUrl}
-                            className="inline-flex items-center gap-1 font-bold text-[#0755E8] hover:text-[#032C82] hover:underline"
+                            className="inline-flex items-center gap-1 font-semibold text-[#0755E8] hover:text-[#032C82] hover:underline"
                           >
                             <span>{faq.actionText}</span>
                           </Link>
@@ -609,7 +758,7 @@ export default function HelpSupportPage() {
           </div>
         ) : (
           <div className="text-center py-8 space-y-1.5 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200">
-            <p className="text-xs font-bold text-slate-700">No matching answers found</p>
+            <p className="font-display text-xs font-bold text-slate-700">No matching answers found</p>
             <p className="text-xs text-slate-400">
               Send us a message below and our support team will help you immediately!
             </p>
@@ -622,17 +771,18 @@ export default function HelpSupportPage() {
       {/* ========================================================= */}
       <section
         id="contact-support-box"
-        className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-7 space-y-4 sm:space-y-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] relative overflow-hidden"
+        className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl p-3.5 sm:p-7 space-y-4 sm:space-y-5 shadow-xs relative overflow-hidden"
       >
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/35 to-transparent pointer-events-none" />
         <div className="flex items-start sm:items-center gap-3">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100/70 border border-blue-200/80 text-[#0755E8] flex items-center justify-center shrink-0 shadow-xs">
             <MessageSquare size={17} />
           </div>
           <div className="min-w-0">
-            <h2 className="text-[15px] sm:text-lg font-black text-slate-900 tracking-tight leading-tight">
+            <h2 className="font-display text-[15px] sm:text-lg font-bold text-slate-900 tracking-tight leading-tight">
               Still need help? Send us a message
             </h2>
-            <p className="text-[11.5px] sm:text-xs text-slate-500 font-medium mt-0.5 leading-snug">
+            <p className="text-[11.5px] sm:text-xs text-slate-500 font-normal mt-0.5 leading-snug">
               Tell us what happened and our team will reply within 2 hours.
             </p>
           </div>
@@ -643,7 +793,7 @@ export default function HelpSupportPage() {
             <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center mx-auto shadow-md shadow-emerald-500/25">
               <CheckCircle2 size={28} />
             </div>
-            <h3 className="text-base font-black text-emerald-950">
+            <h3 className="font-display text-base font-bold text-emerald-950">
               Message Delivered to Admin!
             </h3>
             {submittedTicketId && (
@@ -652,7 +802,7 @@ export default function HelpSupportPage() {
                 Ticket #{submittedTicketId}
               </div>
             )}
-            <p className="text-xs text-emerald-800 max-w-md mx-auto leading-relaxed font-medium">
+            <p className="text-xs text-emerald-800 max-w-md mx-auto leading-relaxed font-normal">
               Our support team has logged your ticket and is actively reviewing it. We will reach out to{" "}
               <strong>{user?.email || guestEmail || "your email"}</strong> shortly.
             </p>
@@ -663,7 +813,7 @@ export default function HelpSupportPage() {
                   setIsSent(false);
                   setSubmittedTicketId(null);
                 }}
-                className="text-xs font-bold text-emerald-700 hover:text-emerald-900 underline cursor-pointer"
+                className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline cursor-pointer"
               >
                 Send another message
               </button>
@@ -672,25 +822,21 @@ export default function HelpSupportPage() {
         ) : (
           <form onSubmit={handleSendMessage} className="space-y-3.5 sm:space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
-              {/* Topic */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700">What is your issue about?</label>
+                <label className="text-[11.5px] font-semibold text-slate-700">What is your issue about?</label>
                 <select
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
+                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
                 >
-                  <option value="Interviewer Issue or No-Show">Interviewer Issue or No-Show</option>
-                  <option value="Certificate Did Not Come">Certificate Did Not Come</option>
-                  <option value="Wallet or Refund Issue">Wallet or Refund Issue</option>
-                  <option value="Audio or Video Problem">Audio or Video Problem</option>
-                  <option value="Other Question">Other Question</option>
+                  {ticketTopics.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
                 </select>
               </div>
 
-              {/* Session ID */}
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700">
+                <label className="text-[11.5px] font-semibold text-slate-700">
                   Session ID <span className="text-slate-400 font-normal">(optional)</span>
                 </label>
                 <input
@@ -698,48 +844,50 @@ export default function HelpSupportPage() {
                   placeholder="Paste session ID if applicable"
                   value={sessionId}
                   onChange={(e) => setSessionId(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
+                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
                 />
               </div>
             </div>
 
-            {/* If user is not logged in, ask for their email */}
             {!user && (
               <div className="space-y-1.5">
-                <label className="text-[11px] font-bold text-slate-700">Your Email Address *</label>
+                <label className="text-[11.5px] font-semibold text-slate-700">Your Email Address *</label>
                 <input
                   type="email"
                   required
                   placeholder="Enter your email to receive our reply"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
+                  className="w-full h-10 px-3 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 transition-all"
                 />
               </div>
             )}
 
-            {/* Message */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-slate-700">How can we help? *</label>
+              <label className="text-[11.5px] font-semibold text-slate-700">How can we help? *</label>
               <textarea
                 required
                 rows={3}
-                placeholder="Briefly describe what happened (e.g. mentor did not join, or certificate request)..."
+                placeholder={
+                  isExpert
+                    ? "Briefly describe what happened (e.g. candidate no-show, payout question, or scheduling issue)..."
+                    : "Briefly describe what happened (e.g. mentor did not join, or certificate request)..."
+                }
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                className="w-full p-3 text-xs bg-slate-50/80 border border-slate-300 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 leading-relaxed transition-all"
+                className="w-full p-3 text-xs bg-slate-50/80 border border-slate-200 rounded-xl text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#0755E8] focus:bg-white focus:ring-4 focus:ring-[#0755E8]/10 leading-relaxed transition-all"
               />
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pt-1">
-              <p className="text-[11px] text-slate-500 font-medium truncate">
-                Replying to: <span className="font-bold text-slate-700">{user?.email || guestEmail || "your email"}</span>
+              <p className="text-[11px] text-slate-500 font-normal truncate">
+                Replying to: <span className="font-semibold text-slate-700">{user?.email || guestEmail || "your email"}</span>
               </p>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-[#0755E8] via-[#0947c6] to-[#032C82] hover:from-[#0645c7] hover:to-[#022163] text-white rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 hover:shadow-lg hover:shadow-blue-500/35 active:scale-98 disabled:opacity-50 whitespace-nowrap"
+                className="w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-[#0755E8] via-[#0947c6] to-[#032C82] hover:from-[#0645c7] hover:to-[#022163] text-white rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 active:scale-98 disabled:opacity-50 whitespace-nowrap"
               >
                 {isSubmitting ? (
                   <span>Sending message...</span>
@@ -910,7 +1058,7 @@ export default function HelpSupportPage() {
                 </div>
 
                 {/* Browser Select Tabs */}
-                <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100 rounded-xl border border-slate-200/80">
                   {[
                     { id: "chrome", label: "Chrome / Brave" },
                     { id: "edge", label: "MS Edge" },
@@ -1019,9 +1167,10 @@ export default function HelpSupportPage() {
                   onClick={() => {
                     closeCameraTipsModal();
                     setActiveCategory("tech");
-                    setOpenFaq("faq-6");
+                    const techFaqId = isExpert ? "efaq-5" : "faq-6";
+                    setOpenFaq(techFaqId);
                     setTimeout(() => {
-                      const el = document.getElementById("faq-6-container");
+                      const el = document.getElementById(`${techFaqId}-container`);
                       if (el) el.scrollIntoView({ behavior: "smooth" });
                     }, 150);
                   }}

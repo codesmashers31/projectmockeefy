@@ -181,16 +181,16 @@ export const RegisterForm = () => {
 
   return (
     <AuthLayout title="Sign up">
-      <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/85 p-5 sm:p-8 shadow-[0_14px_38px_rgba(15,23,42,0.06)] relative overflow-hidden">
-        <div className="h-1 bg-gradient-to-r from-[#0755E8] via-[#2563EB] to-[#032C82] -mx-5 -mt-5 mb-5 sm:-mx-8 sm:-mt-8 sm:mb-6" />
+      <div className="bg-gradient-to-b from-[#F4F8FF] via-white to-white rounded-2xl sm:rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-[0_14px_38px_rgba(15,23,42,0.06)] relative overflow-hidden">
+        <div className="absolute top-0 inset-x-8 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/60 to-transparent pointer-events-none" />
 
-        <div className="text-center">
+        <div className="relative z-10 text-center">
           <div className="inline-flex items-center justify-center gap-2 mb-3">
             <MockeefyLogo className="h-10 w-10 sm:h-11 sm:w-11" variant="brand" />
             <span className="text-xl sm:text-2xl font-logo tracking-tight text-[#0755E8]">Mockeefy</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             {step === "email" ? "Create your account" : "Verify your email"}
           </h2>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
@@ -262,7 +262,7 @@ export const RegisterForm = () => {
                 placeholder="000000"
                 value={formData.otp}
                 onChange={(e) => handleInputChange("otp", e.target.value.replace(/\D/g, "").slice(0, 6))}
-                className="w-full h-11 px-4 rounded-xl border border-slate-200/90 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 focus:bg-white outline-none transition-all text-center text-lg font-bold tracking-[0.4em]"
+                className="w-full h-11 px-4 rounded-xl border border-slate-200/90 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 focus:bg-white outline-none transition-all text-center font-display text-lg font-bold tracking-[0.4em] tabular-nums"
                 required
               />
               <div className="flex justify-between items-center mt-2 px-1">

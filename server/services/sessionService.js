@@ -431,138 +431,216 @@ export const getAllSessions = async () => {
     const mongoose = (await import('mongoose')).default;
 
     const sessions = await Session.find().sort({ startTime: -1 }).lean();
+    if (!sessions.length) return [];
 
-    const enrichedSessions = await Promise.all(
-        sessions.map(async (session) => {
-            let expert = null;
-            let expertUser = null;
-            let candidate = null;
-            const lookupId = session.expertId;
+    // Batch-collect all lookup IDs and emails so we resolve 650+ sessions in 2 queries instead of 4,000+
+    const idStrings = new Set();
+    const objectIds = [];
+    const emails = new Set();
 
-            try {
-                if (mongoose.Types.ObjectId.isValid(lookupId)) {
-                    const oid = new mongoose.Types.ObjectId(lookupId);
-                    expert = await Expert.findOne({ userId: oid }).populate('userId').lean();
-                    if (!expert) expert = await Expert.findById(oid).populate('userId').lean();
-                    if (!expert) expert = await Expert.findOne({ userId: lookupId.toString() }).populate('userId').lean();
-                } else if (typeof lookupId === 'string' && lookupId.includes('@')) {
-                    const userByEmail = await User.findOne({ email: lookupId.toLowerCase() }).lean();
-                    if (userByEmail) {
-                        expert = await Expert.findOne({ userId: userByEmail._id }).populate('userId').lean();
+    const collectLookup = (val) => {
+        if (!val) return;
+        const s = String(val).trim();
+        if (!s) return;
+        idStrings.add(s);
+        if (mongoose.Types.ObjectId.isValid(s)) {
+            objectIds.push(new mongoose.Types.ObjectId(s));
+        } else if (s.includes('@')) {
+            emails.add(s.toLowerCase());
+        }
+    };
+
+    for (const s of sessions) {
+        collectLookup(s.expertId);
+        collectLookup(s.candidateId);
+    }
+
+    const userOrClauses = [];
+    if (objectIds.length) userOrClauses.push({ _id: { $in: objectIds } });
+    if (emails.size) userOrClauses.push({ email: { $in: Array.from(emails) } });
+
+    const expertOrClauses = [];
+    if (objectIds.length) {
+        expertOrClauses.push({ userId: { $in: objectIds } });
+        expertOrClauses.push({ _id: { $in: objectIds } });
+    }
+    if (idStrings.size) {
+        expertOrClauses.push({ userId: { $in: Array.from(idStrings) } });
+    }
+
+    const [users, experts] = await Promise.all([
+        userOrClauses.length ? User.find({ $or: userOrClauses }).lean() : Promise.resolve([]),
+        expertOrClauses.length ? Expert.find({ $or: expertOrClauses }).lean() : Promise.resolve([]),
+    ]);
+
+    const userById = new Map();
+    const userByEmail = new Map();
+    for (const u of users) {
+        if (u._id) userById.set(String(u._id), u);
+        if (u.email) userByEmail.set(u.email.toLowerCase(), u);
+    }
+
+    // Fetch any missing users referenced by expert.userId that weren't in session.expertId directly
+    const missingUserIds = [];
+    for (const exp of experts) {
+        if (exp.userId && mongoose.Types.ObjectId.isValid(exp.userId)) {
+            const uid = String(exp.userId);
+            if (!userById.has(uid)) {
+                missingUserIds.push(new mongoose.Types.ObjectId(uid));
+            }
+        }
+    }
+    if (missingUserIds.length) {
+        const extraUsers = await User.find({ _id: { $in: missingUserIds } }).lean();
+        for (const u of extraUsers) {
+            if (u._id) userById.set(String(u._id), u);
+            if (u.email) userByEmail.set(u.email.toLowerCase(), u);
+        }
+    }
+
+    // Also find experts linked by email->userId when session.expertId stored an email
+    if (emails.size) {
+        const emailUserIds = Array.from(emails)
+            .map((e) => userByEmail.get(e)?._id)
+            .filter(Boolean);
+        if (emailUserIds.length) {
+            const extraExperts = await Expert.find({ userId: { $in: emailUserIds } }).lean();
+            for (const exp of extraExperts) {
+                experts.push(exp);
+            }
+        }
+    }
+
+    const expertById = new Map();
+    const expertByUserId = new Map();
+    for (const exp of experts) {
+        if (exp._id) expertById.set(String(exp._id), exp);
+        if (exp.userId) expertByUserId.set(String(exp.userId), exp);
+    }
+
+    const isObjectIdStr = (str) => /^[0-9a-fA-F]{24}$/.test(String(str));
+
+    return sessions.map((session) => {
+        const lookupId = session.expertId;
+        const lookupStr = lookupId ? String(lookupId).trim() : '';
+
+        let expert = null;
+        let expertUser = null;
+
+        if (lookupStr) {
+            if (mongoose.Types.ObjectId.isValid(lookupStr)) {
+                expert = expertByUserId.get(lookupStr) || expertById.get(lookupStr) || null;
+                if (!expert) {
+                    expertUser = userById.get(lookupStr) || null;
+                    if (expertUser?._id) {
+                        expert = expertByUserId.get(String(expertUser._id)) || null;
                     }
                 }
-
-                if (expert && expert.userId && typeof expert.userId === 'object' && expert.userId.name) {
-                    expertUser = expert.userId;
-                } else if (expert && expert.userId && mongoose.Types.ObjectId.isValid(expert.userId)) {
-                    expertUser = await User.findById(expert.userId).lean();
-                } else if (mongoose.Types.ObjectId.isValid(lookupId)) {
-                    expertUser = await User.findById(lookupId).lean();
-                    if (expertUser && !expert) {
-                        expert = await Expert.findOne({ userId: expertUser._id }).lean();
-                    }
+            } else if (lookupStr.includes('@')) {
+                expertUser = userByEmail.get(lookupStr.toLowerCase()) || null;
+                if (expertUser?._id) {
+                    expert = expertByUserId.get(String(expertUser._id)) || null;
                 }
-            } catch (err) {
-                console.error("Session expert lookup error:", err);
             }
+        }
 
-            try {
-                if (mongoose.Types.ObjectId.isValid(session.candidateId)) {
-                    candidate = await User.findById(session.candidateId).lean();
-                } else if (typeof session.candidateId === 'string' && session.candidateId.includes('@')) {
-                    candidate = await User.findOne({ email: session.candidateId.toLowerCase() }).lean();
-                }
-            } catch (err) {
-                console.error("Session candidate lookup error:", err);
+        if (expert?.userId && !expertUser) {
+            expertUser = userById.get(String(expert.userId)) || null;
+        }
+
+        const candStr = session.candidateId ? String(session.candidateId).trim() : '';
+        let candidate = null;
+        if (candStr) {
+            if (mongoose.Types.ObjectId.isValid(candStr)) {
+                candidate = userById.get(candStr) || null;
+            } else if (candStr.includes('@')) {
+                candidate = userByEmail.get(candStr.toLowerCase()) || null;
             }
+        }
 
-            let expertName = 'Unknown Expert';
-            if (expert) {
-                expertName = expert.personalInformation?.userName || expertUser?.name || 'Expert';
-            } else if (expertUser) {
-                expertName = expertUser.name || 'Expert';
-            } else if (typeof lookupId === 'string' && !mongoose.Types.ObjectId.isValid(lookupId)) {
-                expertName = lookupId;
-            } else {
-                expertName = lookupId || 'Unknown Expert';
-            }
+        let expertName = 'Unknown Expert';
+        if (expert) {
+            expertName = expert.personalInformation?.userName || expertUser?.name || 'Expert';
+        } else if (expertUser) {
+            expertName = expertUser.name || 'Expert';
+        } else if (typeof lookupId === 'string' && !mongoose.Types.ObjectId.isValid(lookupId)) {
+            expertName = lookupId;
+        } else {
+            expertName = lookupId || 'Unknown Expert';
+        }
 
-            const isObjectId = (str) => /^[0-9a-fA-F]{24}$/.test(String(str));
-            if (expertName === 'Unknown Expert' || isObjectId(expertName)) {
-                expertName = expertUser?.name || 'Expert';
-            }
+        if (expertName === 'Unknown Expert' || isObjectIdStr(expertName)) {
+            expertName = expertUser?.name || 'Expert';
+        }
 
-            const candidateName = candidate?.name || (typeof session.candidateId === 'string' ? session.candidateId : 'Candidate');
+        const candidateName = candidate?.name || (typeof session.candidateId === 'string' ? session.candidateId : 'Candidate');
 
-            const expertDetails = {
-                id: expert?._id ? expert._id.toString() : null,
-                userId: expertUser?._id ? expertUser._id.toString() : (session.expertId ? session.expertId.toString() : null),
-                name: expertName,
-                email: expertUser?.email || (typeof lookupId === 'string' && lookupId.includes('@') ? lookupId : null),
-                phone: expertUser?.personalInfo?.phone || expertUser?.phone || null,
-                profileImage: expert?.profileImage || expertUser?.profileImage || null,
-                title: expert?.professionalDetails?.title || expertUser?.experience?.[0]?.position || 'Domain Expert',
-                company: expert?.professionalDetails?.company || expertUser?.experience?.[0]?.company || 'Mockeefy Mentor',
-                category: expert?.personalInformation?.category || null,
-                level: expert?.professionalDetails?.level || session.level || 'Rising Mentor',
-                totalExperience: expert?.professionalDetails?.totalExperience ?? null,
-                domains: expert?.skillsAndExpertise?.domains || [],
-                tools: expert?.skillsAndExpertise?.tools || [],
-                languages: expert?.skillsAndExpertise?.languages || [],
-                linkedin: expert?.verification?.linkedin || null,
-                status: expert?.status || expertUser?.status || 'Active',
-                avgRating: expert?.metrics?.avgRating || null,
-                totalSessions: expert?.metrics?.totalSessions || 0,
-                city: expertUser?.personalInfo?.city || null,
-                state: expertUser?.personalInfo?.state || null,
-                country: expertUser?.personalInfo?.country || null,
-                bio: expertUser?.personalInfo?.bio || null,
-            };
+        const expertDetails = {
+            id: expert?._id ? expert._id.toString() : null,
+            userId: expertUser?._id ? expertUser._id.toString() : (session.expertId ? session.expertId.toString() : null),
+            name: expertName,
+            email: expertUser?.email || (typeof lookupId === 'string' && lookupId.includes('@') ? lookupId : null),
+            phone: expertUser?.personalInfo?.phone || expertUser?.phone || null,
+            profileImage: expert?.profileImage || expertUser?.profileImage || null,
+            title: expert?.professionalDetails?.title || expertUser?.experience?.[0]?.position || 'Domain Expert',
+            company: expert?.professionalDetails?.company || expertUser?.experience?.[0]?.company || 'Mockeefy Mentor',
+            category: expert?.personalInformation?.category || null,
+            level: expert?.professionalDetails?.level || session.level || 'Rising Mentor',
+            totalExperience: expert?.professionalDetails?.totalExperience ?? null,
+            domains: expert?.skillsAndExpertise?.domains || [],
+            tools: expert?.skillsAndExpertise?.tools || [],
+            languages: expert?.skillsAndExpertise?.languages || [],
+            linkedin: expert?.verification?.linkedin || null,
+            status: expert?.status || expertUser?.status || 'Active',
+            avgRating: expert?.metrics?.avgRating || null,
+            totalSessions: expert?.metrics?.totalSessions || 0,
+            city: expertUser?.personalInfo?.city || null,
+            state: expertUser?.personalInfo?.state || null,
+            country: expertUser?.personalInfo?.country || null,
+            bio: expertUser?.personalInfo?.bio || null,
+        };
 
-            const candidateDetails = candidate ? {
-                id: candidate._id ? candidate._id.toString() : (session.candidateId ? session.candidateId.toString() : null),
-                name: candidate.name || candidateName,
-                email: candidate.email || (typeof session.candidateId === 'string' && session.candidateId.includes('@') ? session.candidateId : null),
-                phone: candidate.personalInfo?.phone || candidate.phone || null,
-                profileImage: candidate.profileImage || null,
-                city: candidate.personalInfo?.city || null,
-                state: candidate.personalInfo?.state || null,
-                country: candidate.personalInfo?.country || null,
-                gender: candidate.personalInfo?.gender || null,
-                title: candidate.experience?.[0]?.position || null,
-                company: candidate.experience?.[0]?.company || null,
-                education: candidate.education?.[0]
-                    ? `${candidate.education[0].degree || ''}${candidate.education[0].institution ? ' (' + candidate.education[0].institution + ')' : ''}`.trim()
-                    : null,
-                experienceLevel: candidate.preferences?.experienceLevel || null,
-                jobType: candidate.preferences?.jobType || null,
-                technicalSkills: candidate.skills?.technical || [],
-                userType: candidate.userType || 'candidate',
-                status: candidate.status || 'Active',
-                bio: candidate.personalInfo?.bio || null,
-            } : {
-                id: session.candidateId ? session.candidateId.toString() : null,
-                name: candidateName,
-                email: typeof session.candidateId === 'string' && session.candidateId.includes('@') ? session.candidateId : null,
-                phone: null,
-                profileImage: null,
-                status: 'Active'
-            };
+        const candidateDetails = candidate ? {
+            id: candidate._id ? candidate._id.toString() : (session.candidateId ? session.candidateId.toString() : null),
+            name: candidate.name || candidateName,
+            email: candidate.email || (typeof session.candidateId === 'string' && session.candidateId.includes('@') ? session.candidateId : null),
+            phone: candidate.personalInfo?.phone || candidate.phone || null,
+            profileImage: candidate.profileImage || null,
+            city: candidate.personalInfo?.city || null,
+            state: candidate.personalInfo?.state || null,
+            country: candidate.personalInfo?.country || null,
+            gender: candidate.personalInfo?.gender || null,
+            title: candidate.experience?.[0]?.position || null,
+            company: candidate.experience?.[0]?.company || null,
+            education: candidate.education?.[0]
+                ? `${candidate.education[0].degree || ''}${candidate.education[0].institution ? ' (' + candidate.education[0].institution + ')' : ''}`.trim()
+                : null,
+            experienceLevel: candidate.preferences?.experienceLevel || null,
+            jobType: candidate.preferences?.jobType || null,
+            technicalSkills: candidate.skills?.technical || [],
+            userType: candidate.userType || 'candidate',
+            status: candidate.status || 'Active',
+            bio: candidate.personalInfo?.bio || null,
+        } : {
+            id: session.candidateId ? session.candidateId.toString() : null,
+            name: candidateName,
+            email: typeof session.candidateId === 'string' && session.candidateId.includes('@') ? session.candidateId : null,
+            phone: null,
+            profileImage: null,
+            status: 'Active'
+        };
 
-            return {
-                ...session,
-                expertName,
-                candidateName,
-                expertDetails,
-                candidateDetails,
-                topic: session.topics?.[0] || "General Consultation",
-                status: session.status,
-                amount: session.price,
-                date: session.startTime,
-                duration: session.duration || "N/A"
-            };
-        })
-    );
-
-    return enrichedSessions;
+        return {
+            ...session,
+            expertName,
+            candidateName,
+            expertDetails,
+            candidateDetails,
+            topic: session.topics?.[0] || "General Consultation",
+            status: session.status,
+            amount: session.price,
+            date: session.startTime,
+            duration: session.duration || "N/A"
+        };
+    });
 };

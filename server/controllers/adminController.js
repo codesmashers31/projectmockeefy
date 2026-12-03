@@ -12,7 +12,28 @@ import { syncDataChange } from "../services/socketService.js";
 // @access  Private/Admin
 export const getDashboardStats = async (req, res) => {
     try {
-        // Parallel fetching for performance
+        const currentYear = new Date().getFullYear();
+        const requestedYear = parseInt(req.query.year, 10);
+        const targetYear = Number.isFinite(requestedYear) && requestedYear >= 2020 && requestedYear <= currentYear + 1
+            ? requestedYear
+            : currentYear;
+
+        const now = new Date();
+        const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+
+        // Helper for real percentage trend between last 30d vs previous 30d
+        const calcTrend = (recent, prev) => {
+            if (!recent && !prev) return { direction: "flat", value: "0%" };
+            if (!prev) return { direction: "up", value: `+${recent}` };
+            const pct = Math.round(((recent - prev) / prev) * 100);
+            if (pct === 0) return { direction: "flat", value: "0%" };
+            return {
+                direction: pct > 0 ? "up" : "down",
+                value: `${pct > 0 ? "+" : ""}${pct}%`
+            };
+        };
+
         const [
             totalExperts,
             totalUsers,
@@ -23,9 +44,17 @@ export const getDashboardStats = async (req, res) => {
             activeSessions,
             revenueData,
             recentUsers,
-            categoryStats
+            categoryStats,
+            monthlyRevenue,
+            usersLast30,
+            usersPrev30,
+            expertsLast30,
+            expertsPrev30,
+            sessionsLast30,
+            sessionsPrev30,
+            revLast30,
+            revPrev30
         ] = await Promise.all([
-            // 1. Basic Counts
             User.countDocuments({ userType: "expert" }),
             User.countDocuments({ userType: "candidate" }),
             Session.countDocuments({}),
@@ -35,69 +64,61 @@ export const getDashboardStats = async (req, res) => {
             })(),
             ExpertDetails.countDocuments({ status: { $in: ["Active", "approved"] } }),
             ExpertDetails.countDocuments({ status: "rejected" }),
-            Session.countDocuments({ status: "live" }), // or 'confirmed' depending on definition
+            Session.countDocuments({ status: { $in: ["live", "confirmed"] } }),
 
-            // 2. Revenue Aggregation (Total & Monthly)
             Session.aggregate([
-                { $match: { status: { $in: ["completed", "confirmed"] } } }, // Only count valid sessions
-                {
-                    $group: {
-                        _id: null,
-                        totalRevenue: { $sum: "$price" }
-                    }
-                }
+                { $match: { status: { $in: ["completed", "confirmed"] } } },
+                { $group: { _id: null, totalRevenue: { $sum: "$price" } } }
             ]),
 
-            // 3. Recent Activity (Last 5 users)
             User.find({ userType: "candidate" })
                 .sort({ createdAt: -1 })
                 .limit(5)
                 .select("name email userType status createdAt"),
 
-            // 4. Top Categories Distribution
             ExpertDetails.aggregate([
-                { $match: { "personalInformation.category": { $exists: true, $ne: null } } },
-                {
-                    $group: {
-                        _id: "$personalInformation.category",
-                        count: { $sum: 1 }
-                    }
-                },
+                { $match: { "personalInformation.category": { $exists: true, $nin: [null, ""] } } },
+                { $group: { _id: "$personalInformation.category", count: { $sum: 1 } } },
                 { $sort: { count: -1 } },
                 { $limit: 5 }
+            ]),
+
+            Session.aggregate([
+                {
+                    $match: {
+                        status: { $in: ["completed", "confirmed"] },
+                        startTime: {
+                            $gte: new Date(Date.UTC(targetYear, 0, 1)),
+                            $lte: new Date(Date.UTC(targetYear, 11, 31, 23, 59, 59, 999))
+                        }
+                    }
+                },
+                { $group: { _id: { $month: "$startTime" }, revenue: { $sum: "$price" } } },
+                { $sort: { "_id": 1 } }
+            ]),
+
+            User.countDocuments({ userType: "candidate", createdAt: { $gte: thirtyDaysAgo } }),
+            User.countDocuments({ userType: "candidate", createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo } }),
+            User.countDocuments({ userType: "expert", createdAt: { $gte: thirtyDaysAgo } }),
+            User.countDocuments({ userType: "expert", createdAt: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo } }),
+            Session.countDocuments({ startTime: { $gte: thirtyDaysAgo } }),
+            Session.countDocuments({ startTime: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo } }),
+            Session.aggregate([
+                { $match: { status: { $in: ["completed", "confirmed"] }, startTime: { $gte: thirtyDaysAgo } } },
+                { $group: { _id: null, total: { $sum: "$price" } } }
+            ]),
+            Session.aggregate([
+                { $match: { status: { $in: ["completed", "confirmed"] }, startTime: { $gte: sixtyDaysAgo, $lt: thirtyDaysAgo } } },
+                { $group: { _id: null, total: { $sum: "$price" } } }
             ])
         ]);
 
-        // Monthly Revenue Data (Mock vs Real Strategy)
-        // Ideally we aggregate by month here. For now, we'll send a simplified structure
-        // that the frontend can eventually chart.
-        // REAL IMPLEMENTATION:
-        const currentYear = new Date().getFullYear();
-        const monthlyRevenue = await Session.aggregate([
-            {
-                $match: {
-                    status: { $in: ["completed", "confirmed"] },
-                    startTime: {
-                        $gte: new Date(`${currentYear}-01-01`),
-                        $lte: new Date(`${currentYear}-12-31`)
-                    }
-                }
-            },
-            {
-                $group: {
-                    _id: { $month: "$startTime" },
-                    revenue: { $sum: "$price" }
-                }
-            },
-            { $sort: { "_id": 1 } }
-        ]);
-
-        // Transform monthly data for frontend [0...11]
         const monthlyRevenueArray = Array(12).fill(0);
         monthlyRevenue.forEach(item => {
-            monthlyRevenueArray[item._id - 1] = item.revenue;
+            if (item._id >= 1 && item._id <= 12) {
+                monthlyRevenueArray[item._id - 1] = item.revenue;
+            }
         });
-
 
         res.status(200).json({
             success: true,
@@ -106,10 +127,17 @@ export const getDashboardStats = async (req, res) => {
                 totalUsers,
                 sessionsBooked,
                 pendingExperts,
-            verifiedExperts,
-            rejectedExperts,
+                verifiedExperts,
+                rejectedExperts,
                 activeSessions,
                 totalRevenue: revenueData[0]?.totalRevenue || 0,
+                selectedYear: targetYear,
+                trends: {
+                    users: calcTrend(usersLast30, usersPrev30),
+                    experts: calcTrend(expertsLast30, expertsPrev30),
+                    sessions: calcTrend(sessionsLast30, sessionsPrev30),
+                    revenue: calcTrend(revLast30[0]?.total || 0, revPrev30[0]?.total || 0),
+                },
                 recentUsers,
                 topCategories: categoryStats.map(cat => ({
                     name: cat._id,

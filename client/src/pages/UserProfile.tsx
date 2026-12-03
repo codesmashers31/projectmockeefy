@@ -651,7 +651,7 @@ export default function UserProfile() {
 
       {/* 1. Header Card */}
       <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 rounded-2xl border border-blue-200/70 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] p-3.5 sm:p-5.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 sm:gap-4 animate-saved-card">
-        <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
         <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] shrink-0">
             <UserIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white stroke-[2.2]" />

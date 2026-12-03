@@ -62,7 +62,7 @@ export const initScheduler = () => {
                             type: 'meeting_reminder',
                             title: 'Meeting Starting Soon',
                             message: `Your session on ${session.topics?.[0] || 'Topics'} starts in 10 minutes.`,
-                            metadata: { sessionId: session.sessionId, link: `/expert/sessions` }
+                            metadata: { sessionId: session.sessionId, link: `/dashboard/sessions` }
                         });
                     }
                 }

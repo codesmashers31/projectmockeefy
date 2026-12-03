@@ -189,7 +189,7 @@ export default function CandidateWalletPage() {
       {/* 1. Header Banner Card */}
       <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 border border-blue-200/70 rounded-2xl p-3.5 sm:p-5.5 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 animate-saved-card">
         {/* Top Hairline Accent */}
-        <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
 
         <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
           <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] border border-[#0755E8]/30 shrink-0">
@@ -341,7 +341,7 @@ export default function CandidateWalletPage() {
 
       {/* 4. Transactions Ledger Section */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_4px_20px_-6px_rgba(15,23,42,0.07)] overflow-hidden relative animate-saved-card [animation-delay:250ms]">
-        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#0755E8]/60 via-blue-400/50 to-indigo-500/50 pointer-events-none" />
+        <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
         {/* Header & Filter Tabs */}
         <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-slate-200 bg-gradient-to-r from-white via-[#F8FAFF] to-[#EFF6FF] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import axios from '../lib/axios';
-import { Bell, Clock, CheckCheck, Calendar, Award, ArrowRight } from "lucide-react";
+import { Bell, Clock, CheckCheck, Calendar, Award, ArrowRight, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 interface Notification {
@@ -21,6 +21,7 @@ interface Notification {
 const Notifications = () => {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const isExpert = user?.userType?.toLowerCase() === "expert";
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
     const [activeFilter, setActiveFilter] = useState<'all' | 'unread'>('all');
@@ -71,11 +72,20 @@ const Notifications = () => {
                 navigate(link);
             }
         } else if (
+            isExpert &&
+            (notification.title?.toLowerCase().includes("payout") ||
+                notification.message?.toLowerCase().includes("credited"))
+        ) {
+            navigate("/dashboard/withdraw");
+        } else if (isExpert && notification.metadata?.sessionId) {
+            navigate(`/dashboard/sessions?sessionId=${notification.metadata.sessionId}&action=feedback`);
+        } else if (
             notification.title?.toLowerCase().includes("session") ||
             notification.title?.toLowerCase().includes("meeting") ||
+            notification.title?.toLowerCase().includes("booking") ||
             notification.message?.toLowerCase().includes("session")
         ) {
-            navigate(user?.userType === "expert" ? "/expert/dashboard" : "/my-sessions");
+            navigate(isExpert ? "/dashboard/sessions" : "/my-sessions");
         }
     };
 
@@ -123,6 +133,9 @@ const Notifications = () => {
 
     const getCardIcon = (notification: Notification) => {
         const lower = (notification.title || '').toLowerCase();
+        if (lower.includes('payout') || lower.includes('wallet') || lower.includes('credited')) {
+            return <Wallet className="w-4 h-4 sm:w-4.5 sm:h-4.5" />;
+        }
         if (lower.includes('meeting') || lower.includes('session') || lower.includes('booking')) {
             return <Calendar className="w-4 h-4 sm:w-4.5 sm:h-4.5" />;
         }
@@ -136,7 +149,7 @@ const Notifications = () => {
         <div className="w-full space-y-3.5 sm:space-y-5 font-sans text-left pb-4 sm:pb-6">
             {/* Executive Notifications Header Card */}
             <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 rounded-2xl border border-blue-200/70 p-3.5 sm:p-5.5 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
-                <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+                <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
                 <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                     <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                         <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] shrink-0">
@@ -144,18 +157,20 @@ const Notifications = () => {
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h1 className="text-[16px] sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight m-0">
+                                <h1 className="font-display text-[17px] sm:text-xl font-bold text-slate-900 tracking-tight leading-tight m-0">
                                     Notifications
                                 </h1>
                                 {unreadCount > 0 && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF2FF] border border-blue-200 text-[#0755E8] font-extrabold text-[10.5px] sm:text-[11px] whitespace-nowrap">
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF2FF] border border-blue-200 text-[#0755E8] font-bold text-[10.5px] sm:text-[11px] whitespace-nowrap">
                                         <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8] animate-pulse shrink-0" />
                                         {unreadCount} New
                                     </span>
                                 )}
                             </div>
                             <p className="text-[11.5px] sm:text-[13px] font-medium text-slate-500 mt-0.5 leading-snug">
-                                Stay updated with your sessions &amp; expert feedback
+                                {isExpert
+                                    ? 'Stay updated with candidate bookings, payouts & mentor alerts'
+                                    : 'Stay updated with your sessions & expert feedback'}
                             </p>
                         </div>
                     </div>
@@ -186,7 +201,7 @@ const Notifications = () => {
                         }`}
                     >
                         <span>All</span>
-                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black tabular-nums ${
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                             activeFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                         }`}>
                             {notifications.length}
@@ -202,7 +217,7 @@ const Notifications = () => {
                         }`}
                     >
                         <span>Unread</span>
-                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black tabular-nums ${
+                        <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold tabular-nums ${
                             activeFilter === 'unread' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                         }`}>
                             {unreadCount}
@@ -217,13 +232,15 @@ const Notifications = () => {
                     <div className="w-12 h-12 bg-[#EAF2FF] text-[#0755E8] rounded-2xl border border-blue-200/80 flex items-center justify-center mx-auto mb-3 shadow-2xs">
                         <Bell className="w-5.5 h-5.5" />
                     </div>
-                    <h3 className="text-sm font-black text-slate-900">
+                    <h3 className="font-display text-sm sm:text-base font-bold text-slate-900">
                         {activeFilter === 'unread' ? 'No unread notifications' : 'All caught up!'}
                     </h3>
                     <p className="text-xs font-medium text-slate-500 mt-1 max-w-xs mx-auto">
                         {activeFilter === 'unread'
                             ? 'You have read all recent updates.'
-                            : 'Session alerts, reminders, and expert feedback will appear here.'}
+                            : isExpert
+                                ? 'Booking alerts, payouts, and mentor updates will appear here.'
+                                : 'Session alerts, reminders, and expert feedback will appear here.'}
                     </p>
                 </div>
             ) : (
@@ -258,7 +275,7 @@ const Notifications = () => {
                                 <div className="flex-1 min-w-0">
                                     {/* Top Row: Clean Full-Width Title + Unread Dot / Desktop Timestamp */}
                                     <div className="flex items-start justify-between gap-2">
-                                        <p className={`text-[13.5px] sm:text-[15px] font-extrabold leading-snug min-w-0 ${
+                                        <p className={`font-display text-[13.5px] sm:text-[15px] font-bold leading-snug min-w-0 break-words ${
                                             notification.isRead ? 'text-slate-700' : 'text-slate-900'
                                         }`}>
                                             {notification.title}
@@ -280,7 +297,7 @@ const Notifications = () => {
                                         </div>
                                     </div>
 
-                                    <p className="text-xs sm:text-[13px] text-slate-600 font-medium mt-1 leading-relaxed">
+                                    <p className="text-xs sm:text-[13px] text-slate-600 font-medium mt-1 leading-relaxed break-words">
                                         {notification.message}
                                     </p>
 
@@ -298,7 +315,9 @@ const Notifications = () => {
 
                                         {(notification.metadata?.link ||
                                             notification.title?.toLowerCase().includes("session") ||
-                                            notification.title?.toLowerCase().includes("meeting")) && (
+                                            notification.title?.toLowerCase().includes("meeting") ||
+                                            notification.title?.toLowerCase().includes("booking") ||
+                                            (isExpert && notification.title?.toLowerCase().includes("payout"))) && (
                                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EAF2FF] group-hover:bg-[#0755E8] text-[#0755E8] group-hover:text-white text-[11px] font-bold transition-colors whitespace-nowrap shrink-0">
                                                 <span>View Details</span>
                                                 <ArrowRight className="w-3 h-3" />

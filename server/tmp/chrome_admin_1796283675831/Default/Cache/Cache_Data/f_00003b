@@ -1,0 +1,558 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/pages/admin/CertificationRules.tsx");import __vite__cjsImport0_react_jsxDevRuntime from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=92f38c84"; const jsxDEV = __vite__cjsImport0_react_jsxDevRuntime["jsxDEV"];
+var _s = $RefreshSig$();
+import __vite__cjsImport1_react from "/node_modules/.vite/deps/react.js?v=92f38c84"; const useState = __vite__cjsImport1_react["useState"]; const useEffect = __vite__cjsImport1_react["useEffect"]; const useRef = __vite__cjsImport1_react["useRef"];
+import { Award, Save, Info } from "/node_modules/.vite/deps/lucide-react.js?v=92f38c84";
+import axios from "/src/lib/axios.ts";
+import { toast } from "/node_modules/.vite/deps/sonner.js?v=92f38c84";
+import AdminPageSkeleton, { AdminPageError } from "/src/components/AdminPageSkeleton.tsx";
+export default function CertificationRules() {
+  _s();
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [rule, setRule] = useState({
+    categoryId: "",
+    minInterviews: 5,
+    passingPercentage: 70,
+    validityMonths: 12,
+    weightage: {
+      technical: 40,
+      communication: 30,
+      confidence: 30
+    }
+  });
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoriesError, setCategoriesError] = useState(null);
+  const [ruleLoading, setRuleLoading] = useState(false);
+  const [ruleError, setRuleError] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const ruleRequestId = useRef(0);
+  const fetchCategories = async () => {
+    setCategoriesLoading(true);
+    setCategoriesError(null);
+    try {
+      const res = await axios.get("/api/categories");
+      if (!Array.isArray(res.data)) {
+        throw new Error("Invalid categories response");
+      }
+      setCategories(res.data);
+    } catch (error) {
+      console.error("Error fetching categories", error);
+      setCategoriesError("Categories could not be loaded. Check your connection and try again.");
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+  const loadRule = async (categoryId) => {
+    if (!categoryId) return;
+    const requestId = ++ruleRequestId.current;
+    setRuleLoading(true);
+    setRuleError(null);
+    try {
+      const res = await axios.get(`/api/certification-rules/category/${categoryId}`);
+      if (requestId !== ruleRequestId.current) return;
+      if (!res.data) {
+        throw new Error("Invalid certification rule response");
+      }
+      setRule({
+        ...res.data,
+        weightage: {
+          technical: 40,
+          communication: 30,
+          confidence: 30,
+          ...res.data.weightage || {}
+        }
+      });
+    } catch (error) {
+      if (requestId !== ruleRequestId.current) return;
+      const status = error.response?.status;
+      if (status === 404) {
+        setRule({
+          categoryId,
+          minInterviews: 5,
+          passingPercentage: 70,
+          validityMonths: 12,
+          weightage: { technical: 40, communication: 30, confidence: 30 }
+        });
+      } else {
+        console.error("Error fetching certification rule", error);
+        setRuleError("Certification rules could not be loaded. Check your connection and try again.");
+      }
+    } finally {
+      if (requestId === ruleRequestId.current) {
+        setRuleLoading(false);
+      }
+    }
+  };
+  useEffect(() => {
+    if (selectedCategory) {
+      loadRule(selectedCategory);
+    }
+    return () => {
+      ruleRequestId.current += 1;
+    };
+  }, [selectedCategory]);
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (!selectedCategory) return;
+    try {
+      setSaving(true);
+      const payload = { ...rule, categoryId: selectedCategory };
+      await axios.post("/api/certification-rules", payload);
+      toast.success("Certification rules saved successfully");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to save rules");
+    } finally {
+      setSaving(false);
+    }
+  };
+  const totalWeightage = (rule.weightage?.technical || 0) + (rule.weightage?.communication || 0) + (rule.weightage?.confidence || 0);
+  if (categoriesLoading && categories.length === 0) {
+    return /* @__PURE__ */ jsxDEV(AdminPageSkeleton, { variant: "form" }, void 0, false, {
+      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+      lineNumber: 139,
+      columnNumber: 12
+    }, this);
+  }
+  if (categoriesError && categories.length === 0) {
+    return /* @__PURE__ */ jsxDEV(
+      AdminPageError,
+      {
+        title: "Certification categories unavailable",
+        message: categoriesError,
+        onRetry: fetchCategories
+      },
+      void 0,
+      false,
+      {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 144,
+        columnNumber: 7
+      },
+      this
+    );
+  }
+  return /* @__PURE__ */ jsxDEV("div", { className: "space-y-6", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "flex items-center justify-between", children: /* @__PURE__ */ jsxDEV("div", { children: [
+      /* @__PURE__ */ jsxDEV("h1", { className: "text-2xl font-bold text-gray-900", children: "Certification Rules" }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 156,
+        columnNumber: 21
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "text-gray-500 mt-1", children: "Configure eligibility and scoring criteria for domain certifications." }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 157,
+        columnNumber: 21
+      }, this)
+    ] }, void 0, true, {
+      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+      lineNumber: 155,
+      columnNumber: 17
+    }, this) }, void 0, false, {
+      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+      lineNumber: 154,
+      columnNumber: 13
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "bg-white rounded-xl shadow-sm border border-gray-200 p-6", children: /* @__PURE__ */ jsxDEV("div", { className: "max-w-3xl", children: [
+      /* @__PURE__ */ jsxDEV("div", { className: "mb-6", children: [
+        /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Select Category" }, void 0, false, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 164,
+          columnNumber: 25
+        }, this),
+        /* @__PURE__ */ jsxDEV(
+          "select",
+          {
+            value: selectedCategory,
+            onChange: (e) => setSelectedCategory(e.target.value),
+            className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent",
+            children: [
+              /* @__PURE__ */ jsxDEV("option", { value: "", children: "-- Choose a Domain --" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 170,
+                columnNumber: 29
+              }, this),
+              categories.map((cat) => {
+                const categoryId = cat.id || cat._id || "";
+                return /* @__PURE__ */ jsxDEV("option", { value: categoryId, children: cat.name }, categoryId || cat.name, false, {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                  lineNumber: 173,
+                  columnNumber: 24
+                }, this);
+              })
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 165,
+            columnNumber: 25
+          },
+          this
+        ),
+        categoriesError && /* @__PURE__ */ jsxDEV("div", { role: "alert", className: "mt-2 text-sm text-red-700", children: [
+          /* @__PURE__ */ jsxDEV("span", { children: [
+            categoriesError,
+            " "
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 178,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("button", { type: "button", onClick: fetchCategories, className: "font-semibold underline", disabled: categoriesLoading, children: "Retry" }, void 0, false, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 179,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 177,
+          columnNumber: 13
+        }, this),
+        !categoriesLoading && !categoriesError && categories.length === 0 && /* @__PURE__ */ jsxDEV("p", { className: "mt-2 text-sm text-gray-500", children: "No categories are available to configure." }, void 0, false, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 183,
+          columnNumber: 13
+        }, this)
+      ] }, void 0, true, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 163,
+        columnNumber: 21
+      }, this),
+      selectedCategory && (ruleLoading ? /* @__PURE__ */ jsxDEV(AdminPageSkeleton, { variant: "form" }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 189,
+        columnNumber: 11
+      }, this) : ruleError ? /* @__PURE__ */ jsxDEV("div", { role: "alert", className: "rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800", children: [
+        /* @__PURE__ */ jsxDEV("p", { children: ruleError }, void 0, false, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 192,
+          columnNumber: 33
+        }, this),
+        /* @__PURE__ */ jsxDEV("button", { type: "button", onClick: () => loadRule(selectedCategory), className: "mt-2 font-semibold underline", children: "Retry" }, void 0, false, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 193,
+          columnNumber: 33
+        }, this)
+      ] }, void 0, true, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 191,
+        columnNumber: 11
+      }, this) : /* @__PURE__ */ jsxDEV("form", { onSubmit: handleSave, className: "space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500", children: [
+        /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-6", children: [
+          /* @__PURE__ */ jsxDEV("div", { children: [
+            /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Min Interviews Required" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 198,
+              columnNumber: 37
+            }, this),
+            /* @__PURE__ */ jsxDEV(
+              "input",
+              {
+                type: "number",
+                min: "1",
+                value: rule.minInterviews,
+                onChange: (e) => setRule({ ...rule, minInterviews: parseInt(e.target.value) }),
+                className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent"
+              },
+              void 0,
+              false,
+              {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 199,
+                columnNumber: 37
+              },
+              this
+            ),
+            /* @__PURE__ */ jsxDEV("p", { className: "text-xs text-gray-500 mt-1", children: "To be eligible for certification" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 206,
+              columnNumber: 37
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 197,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { children: [
+            /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Passing Percentage" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 209,
+              columnNumber: 37
+            }, this),
+            /* @__PURE__ */ jsxDEV(
+              "input",
+              {
+                type: "number",
+                min: "1",
+                max: "100",
+                value: rule.passingPercentage,
+                onChange: (e) => setRule({ ...rule, passingPercentage: parseInt(e.target.value) }),
+                className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent"
+              },
+              void 0,
+              false,
+              {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 210,
+                columnNumber: 37
+              },
+              this
+            )
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 208,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { children: [
+            /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Validity Period (Months)" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 220,
+              columnNumber: 37
+            }, this),
+            /* @__PURE__ */ jsxDEV(
+              "input",
+              {
+                type: "number",
+                min: "1",
+                value: rule.validityMonths,
+                onChange: (e) => setRule({ ...rule, validityMonths: parseInt(e.target.value) }),
+                className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent"
+              },
+              void 0,
+              false,
+              {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 221,
+                columnNumber: 37
+              },
+              this
+            )
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 219,
+            columnNumber: 33
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 196,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "border-t border-gray-100 pt-6", children: [
+          /* @__PURE__ */ jsxDEV("h3", { className: "text-lg font-medium text-gray-900 mb-4 flex items-center gap-2", children: [
+            /* @__PURE__ */ jsxDEV(Award, { className: "w-5 h-5 text-[#004fcb]" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 233,
+              columnNumber: 37
+            }, this),
+            "Uncommon Score Weightage"
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 232,
+            columnNumber: 33
+          }, this),
+          /* @__PURE__ */ jsxDEV("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6", children: [
+            /* @__PURE__ */ jsxDEV("div", { children: [
+              /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Technical Skill (%)" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 238,
+                columnNumber: 41
+              }, this),
+              /* @__PURE__ */ jsxDEV(
+                "input",
+                {
+                  type: "number",
+                  min: "0",
+                  max: "100",
+                  value: rule.weightage?.technical || 0,
+                  onChange: (e) => setRule({ ...rule, weightage: { ...rule.weightage, technical: parseInt(e.target.value) } }),
+                  className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent"
+                },
+                void 0,
+                false,
+                {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                  lineNumber: 239,
+                  columnNumber: 41
+                },
+                this
+              )
+            ] }, void 0, true, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 237,
+              columnNumber: 37
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { children: [
+              /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Communication (%)" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 249,
+                columnNumber: 41
+              }, this),
+              /* @__PURE__ */ jsxDEV(
+                "input",
+                {
+                  type: "number",
+                  min: "0",
+                  max: "100",
+                  value: rule.weightage?.communication || 0,
+                  onChange: (e) => setRule({ ...rule, weightage: { ...rule.weightage, communication: parseInt(e.target.value) } }),
+                  className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent"
+                },
+                void 0,
+                false,
+                {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                  lineNumber: 250,
+                  columnNumber: 41
+                },
+                this
+              )
+            ] }, void 0, true, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 248,
+              columnNumber: 37
+            }, this),
+            /* @__PURE__ */ jsxDEV("div", { children: [
+              /* @__PURE__ */ jsxDEV("label", { className: "block text-sm font-medium text-gray-700 mb-2", children: "Confidence (%)" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 260,
+                columnNumber: 41
+              }, this),
+              /* @__PURE__ */ jsxDEV(
+                "input",
+                {
+                  type: "number",
+                  min: "0",
+                  max: "100",
+                  value: rule.weightage?.confidence || 0,
+                  onChange: (e) => setRule({ ...rule, weightage: { ...rule.weightage, confidence: parseInt(e.target.value) } }),
+                  className: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#004fcb] focus:border-transparent"
+                },
+                void 0,
+                false,
+                {
+                  fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                  lineNumber: 261,
+                  columnNumber: 41
+                },
+                this
+              )
+            ] }, void 0, true, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 259,
+              columnNumber: 37
+            }, this)
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 236,
+            columnNumber: 33
+          }, this),
+          totalWeightage !== 100 && /* @__PURE__ */ jsxDEV("div", { className: "mt-3 flex items-center gap-2 text-amber-600 bg-amber-50 px-3 py-2 rounded-lg text-sm", children: [
+            /* @__PURE__ */ jsxDEV(Info, { className: "w-4 h-4" }, void 0, false, {
+              fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+              lineNumber: 273,
+              columnNumber: 41
+            }, this),
+            "Total weightage is ",
+            totalWeightage,
+            "%. It should ideally be 100%."
+          ] }, void 0, true, {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 272,
+            columnNumber: 15
+          }, this)
+        ] }, void 0, true, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 231,
+          columnNumber: 29
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { className: "pt-4", children: /* @__PURE__ */ jsxDEV(
+          "button",
+          {
+            type: "submit",
+            disabled: saving,
+            className: "flex items-center gap-2 bg-[#004fcb] text-white px-6 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:opacity-50",
+            children: [
+              /* @__PURE__ */ jsxDEV(Save, { className: "w-4 h-4" }, void 0, false, {
+                fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+                lineNumber: 285,
+                columnNumber: 37
+              }, this),
+              saving ? "Saving..." : "Save Configuration"
+            ]
+          },
+          void 0,
+          true,
+          {
+            fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+            lineNumber: 280,
+            columnNumber: 33
+          },
+          this
+        ) }, void 0, false, {
+          fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+          lineNumber: 279,
+          columnNumber: 29
+        }, this)
+      ] }, void 0, true, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 195,
+        columnNumber: 11
+      }, this)),
+      !selectedCategory && /* @__PURE__ */ jsxDEV("div", { className: "text-center py-12 bg-gray-50 rounded-lg border border-dashed border-gray-300", children: /* @__PURE__ */ jsxDEV("p", { className: "text-gray-500", children: "Please select a category above to configure its certification rules." }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 294,
+        columnNumber: 29
+      }, this) }, void 0, false, {
+        fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+        lineNumber: 293,
+        columnNumber: 11
+      }, this)
+    ] }, void 0, true, {
+      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+      lineNumber: 162,
+      columnNumber: 17
+    }, this) }, void 0, false, {
+      fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+      lineNumber: 161,
+      columnNumber: 13
+    }, this)
+  ] }, void 0, true, {
+    fileName: "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx",
+    lineNumber: 153,
+    columnNumber: 5
+  }, this);
+}
+_s(CertificationRules, "O1lQ6FhD23Vzn8mNeVlg71w9iNA=");
+_c = CertificationRules;
+var _c;
+$RefreshReg$(_c, "CertificationRules");
+import * as RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.$RefreshReg$) {
+    throw new Error(
+      "@vitejs/plugin-react can't detect preamble. Something is wrong."
+    );
+  }
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+function $RefreshReg$(type, id) {
+  return RefreshRuntime.register(type, "E:/Projects/mockeefy/projectmockeefy/client/src/pages/admin/CertificationRules.tsx " + id);
+}
+function $RefreshSig$() {
+  return RefreshRuntime.createSignatureFunctionForTransform();
+}
+
+//# sourceMappingURL=data:application/json;base64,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LEtBQWxCekQ7QUFBa0IsSUFBQXlEO0FBQUFDLGFBQUFELElBQUEiLCJuYW1lcyI6WyJ1c2VTdGF0ZSIsInVzZUVmZmVjdCIsInVzZVJlZiIsIkF3YXJkIiwiU2F2ZSIsIkluZm8iLCJheGlvcyIsInRvYXN0IiwiQWRtaW5QYWdlU2tlbGV0b24iLCJBZG1pblBhZ2VFcnJvciIsIkNlcnRpZmljYXRpb25SdWxlcyIsIl9zIiwiY2F0ZWdvcmllcyIsInNldENhdGVnb3JpZXMiLCJzZWxlY3RlZENhdGVnb3J5Iiwic2V0U2VsZWN0ZWRDYXRlZ29yeSIsInJ1bGUiLCJzZXRSdWxlIiwiY2F0ZWdvcnlJZCIsIm1pbkludGVydmlld3MiLCJwYXNzaW5nUGVyY2VudGFnZSIsInZhbGlkaXR5TW9udGhzIiwid2VpZ2h0YWdlIiwidGVjaG5pY2FsIiwiY29tbXVuaWNhdGlvbiIsImNvbmZpZGVuY2UiLCJjYXRlZ29yaWVzTG9hZGluZyIsInNldENhdGVnb3JpZXNMb2FkaW5nIiwiY2F0ZWdvcmllc0Vycm9yIiwic2V0Q2F0ZWdvcmllc0Vycm9yIiwicnVsZUxvYWRpbmciLCJzZXRSdWxlTG9hZGluZyIsInJ1bGVFcnJvciIsInNldFJ1bGVFcnJvciIsInNhdmluZyIsInNldFNhdmluZyIsInJ1bGVSZXF1ZXN0SWQiLCJmZXRjaENhdGVnb3JpZXMiLCJyZXMiLCJnZXQiLCJBcnJheSIsImlzQXJyYXkiLCJkYXRhIiwiRXJyb3IiLCJlcnJvciIsImNvbnNvbGUiLCJsb2FkUnVsZSIsInJlcXVlc3RJZCIsImN1cnJlbnQiLCJzdGF0dXMiLCJyZXNwb25zZSIsImhhbmRsZVNhdmUiLCJlIiwicHJldmVudERlZmF1bHQiLCJwYXlsb2FkIiwicG9zdCIsInN1Y2Nlc3MiLCJ0b3RhbFdlaWdodGFnZSIsImxlbmd0aCIsInRhcmdldCIsInZhbHVlIiwibWFwIiwiY2F0IiwiaWQiLCJfaWQiLCJuYW1lIiwicGFyc2VJbnQiLCJfYyIsIiRSZWZyZXNoUmVnJCJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJDZXJ0aWZpY2F0aW9uUnVsZXMudHN4Il0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB7IHVzZVN0YXRlLCB1c2VFZmZlY3QsIHVzZVJlZiB9IGZyb20gJ3JlYWN0JztcclxuaW1wb3J0IHsgQXdhcmQsIFNhdmUsIEluZm8gfSBmcm9tICdsdWNpZGUtcmVhY3QnO1xyXG5pbXBvcnQgYXhpb3MgZnJvbSAnLi4vLi4vbGliL2F4aW9zJztcclxuaW1wb3J0IHsgdG9hc3QgfSBmcm9tICdzb25uZXInO1xyXG5pbXBvcnQgQWRtaW5QYWdlU2tlbGV0b24sIHsgQWRtaW5QYWdlRXJyb3IgfSBmcm9tICcuLi8uLi9jb21wb25lbnRzL0FkbWluUGFnZVNrZWxldG9uJztcclxuXHJcbmludGVyZmFjZSBDZXJ0aWZpY2F0aW9uUnVsZSB7XHJcbiAgICBpZD86IHN0cmluZztcclxuICAgIGNhdGVnb3J5SWQ6IHN0cmluZztcclxuICAgIG1pbkludGVydmlld3M6IG51bWJlcjtcclxuICAgIHBhc3NpbmdQZXJjZW50YWdlOiBudW1iZXI7XHJcbiAgICB2YWxpZGl0eU1vbnRoczogbnVtYmVyO1xyXG4gICAgd2VpZ2h0YWdlOiB7XHJcbiAgICAgICAgdGVjaG5pY2FsOiBudW1iZXI7XHJcbiAgICAgICAgY29tbXVuaWNhdGlvbjogbnVtYmVyO1xyXG4gICAgICAgIGNvbmZpZGVuY2U6IG51bWJlcjtcclxuICAgIH07XHJcbn1cclxuXHJcbmludGVyZmFjZSBDYXRlZ29yeSB7XHJcbiAgICBpZD86IHN0cmluZztcclxuICAgIF9pZD86IHN0cmluZztcclxuICAgIG5hbWU6IHN0cmluZztcclxufVxyXG5cclxuZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gQ2VydGlmaWNhdGlvblJ1bGVzKCkge1xyXG4gICAgY29uc3QgW2NhdGVnb3JpZXMsIHNldENhdGVnb3JpZXNdID0gdXNlU3RhdGU8Q2F0ZWdvcnlbXT4oW10pO1xyXG4gICAgY29uc3QgW3NlbGVjdGVkQ2F0ZWdvcnksIHNldFNlbGVjdGVkQ2F0ZWdvcnldID0gdXNlU3RhdGU8c3RyaW5nPignJyk7XHJcbiAgICBjb25zdCBbcnVsZSwgc2V0UnVsZV0gPSB1c2VTdGF0ZTxDZXJ0aWZpY2F0aW9uUnVsZT4oe1xyXG4gICAgICAgIGNhdGVnb3J5SWQ6ICcnLFxyXG4gICAgICAgIG1pbkludGVydmlld3M6IDUsXHJcbiAgICAgICAgcGFzc2luZ1BlcmNlbnRhZ2U6IDcwLFxyXG4gICAgICAgIHZhbGlkaXR5TW9udGhzOiAxMixcclxuICAgICAgICB3ZWlnaHRhZ2U6IHtcclxuICAgICAgICAgICAgdGVjaG5pY2FsOiA0MCxcclxuICAgICAgICAgICAgY29tbXVuaWNhdGlvbjogMzAsXHJcbiAgICAgICAgICAgIGNvbmZpZGVuY2U6IDMwXHJcbiAgICAgICAgfVxyXG4gICAgfSk7XHJcbiAgICBjb25zdCBbY2F0ZWdvcmllc0xvYWRpbmcsIHNldENhdGVnb3JpZXNMb2FkaW5nXSA9IHVzZVN0YXRlKHRydWUpO1xyXG4gICAgY29uc3QgW2NhdGVnb3JpZXNFcnJvciwgc2V0Q2F0ZWdvcmllc0Vycm9yXSA9IHVzZVN0YXRlPHN0cmluZyB8IG51bGw+KG51bGwpO1xyXG4gICAgY29uc3QgW3J1bGVMb2FkaW5nLCBzZXRSdWxlTG9hZGluZ10gPSB1c2VTdGF0ZShmYWxzZSk7XHJcbiAgICBjb25zdCBbcnVsZUVycm9yLCBzZXRSdWxlRXJyb3JdID0gdXNlU3RhdGU8c3RyaW5nIHwgbnVsbD4obnVsbCk7XHJcbiAgICBjb25zdCBbc2F2aW5nLCBzZXRTYXZpbmddID0gdXNlU3RhdGUoZmFsc2UpO1xyXG4gICAgY29uc3QgcnVsZVJlcXVlc3RJZCA9IHVzZVJlZigwKTtcclxuXHJcbiAgICBjb25zdCBmZXRjaENhdGVnb3JpZXMgPSBhc3luYyAoKSA9PiB7XHJcbiAgICAgICAgc2V0Q2F0ZWdvcmllc0xvYWRpbmcodHJ1ZSk7XHJcbiAgICAgICAgc2V0Q2F0ZWdvcmllc0Vycm9yKG51bGwpO1xyXG4gICAgICAgIHRyeSB7XHJcbiAgICAgICAgICAgIGNvbnN0IHJlcyA9IGF3YWl0IGF4aW9zLmdldCgnL2FwaS9jYXRlZ29yaWVzJyk7XHJcbiAgICAgICAgICAgIGlmICghQXJyYXkuaXNBcnJheShyZXMuZGF0YSkpIHtcclxuICAgICAgICAgICAgICAgIHRocm93IG5ldyBFcnJvcignSW52YWxpZCBjYXRlZ29yaWVzIHJlc3BvbnNlJyk7XHJcbiAgICAgICAgICAgIH1cclxuICAgICAgICAgICAgc2V0Q2F0ZWdvcmllcyhyZXMuZGF0YSk7XHJcbiAgICAgICAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgICAgICAgICAgY29uc29sZS5lcnJvcihcIkVycm9yIGZldGNoaW5nIGNhdGVnb3JpZXNcIiwgZXJyb3IpO1xyXG4gICAgICAgICAgICBzZXRDYXRlZ29yaWVzRXJyb3IoXCJDYXRlZ29yaWVzIGNvdWxkIG5vdCBiZSBsb2FkZWQuIENoZWNrIHlvdXIgY29ubmVjdGlvbiBhbmQgdHJ5IGFnYWluLlwiKTtcclxuICAgICAgICB9IGZpbmFsbHkge1xyXG4gICAgICAgICAgICBzZXRDYXRlZ29yaWVzTG9hZGluZyhmYWxzZSk7XHJcbiAgICAgICAgfVxyXG4gICAgfTtcclxuXHJcbiAgICB1c2VFZmZlY3QoKCkgPT4ge1xyXG4gICAgICAgIGZldGNoQ2F0ZWdvcmllcygpO1xyXG4gICAgfSwgW10pO1xyXG5cclxuICAgIGNvbnN0IGxvYWRSdWxlID0gYXN5bmMgKGNhdGVnb3J5SWQ6IHN0cmluZykgPT4ge1xyXG4gICAgICAgIGlmICghY2F0ZWdvcnlJZCkgcmV0dXJuO1xyXG4gICAgICAgIGNvbnN0IHJlcXVlc3RJZCA9ICsrcnVsZVJlcXVlc3RJZC5jdXJyZW50O1xyXG4gICAgICAgIHNldFJ1bGVMb2FkaW5nKHRydWUpO1xyXG4gICAgICAgIHNldFJ1bGVFcnJvcihudWxsKTtcclxuICAgICAgICB0cnkge1xyXG4gICAgICAgICAgICBjb25zdCByZXMgPSBhd2FpdCBheGlvcy5nZXQoYC9hcGkvY2VydGlmaWNhdGlvbi1ydWxlcy9jYXRlZ29yeS8ke2NhdGVnb3J5SWR9YCk7XHJcbiAgICAgICAgICAgIGlmIChyZXF1ZXN0SWQgIT09IHJ1bGVSZXF1ZXN0SWQuY3VycmVudCkgcmV0dXJuO1xyXG4gICAgICAgICAgICBpZiAoIXJlcy5kYXRhKSB7XHJcbiAgICAgICAgICAgICAgICB0aHJvdyBuZXcgRXJyb3IoJ0ludmFsaWQgY2VydGlmaWNhdGlvbiBydWxlIHJlc3BvbnNlJyk7XHJcbiAgICAgICAgICAgIH1cclxuICAgICAgICAgICAgc2V0UnVsZSh7XHJcbiAgICAgICAgICAgICAgICAuLi5yZXMuZGF0YSxcclxuICAgICAgICAgICAgICAgIHdlaWdodGFnZToge1xyXG4gICAgICAgICAgICAgICAgICAgIHRlY2huaWNhbDogNDAsXHJcbiAgICAgICAgICAgICAgICAgICAgY29tbXVuaWNhdGlvbjogMzAsXHJcbiAgICAgICAgICAgICAgICAgICAgY29uZmlkZW5jZTogMzAsXHJcbiAgICAgICAgICAgICAgICAgICAgLi4uKHJlcy5kYXRhLndlaWdodGFnZSB8fCB7fSlcclxuICAgICAgICAgICAgICAgIH1cclxuICAgICAgICAgICAgfSk7XHJcbiAgICAgICAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgICAgICAgICAgaWYgKHJlcXVlc3RJZCAhPT0gcnVsZVJlcXVlc3RJZC5jdXJyZW50KSByZXR1cm47XHJcbiAgICAgICAgICAgIGNvbnN0IHN0YXR1cyA9IChlcnJvciBhcyB7IHJlc3BvbnNlPzogeyBzdGF0dXM/OiBudW1iZXIgfSB9KS5yZXNwb25zZT8uc3RhdHVzO1xyXG4gICAgICAgICAgICBpZiAoc3RhdHVzID09PSA0MDQpIHtcclxuICAgICAgICAgICAgICAgIHNldFJ1bGUoe1xyXG4gICAgICAgICAgICAgICAgICAgIGNhdGVnb3J5SWQsXHJcbiAgICAgICAgICAgICAgICAgICAgbWluSW50ZXJ2aWV3czogNSxcclxuICAgICAgICAgICAgICAgICAgICBwYXNzaW5nUGVyY2VudGFnZTogNzAsXHJcbiAgICAgICAgICAgICAgICAgICAgdmFsaWRpdHlNb250aHM6IDEyLFxyXG4gICAgICAgICAgICAgICAgICAgIHdlaWdodGFnZTogeyB0ZWNobmljYWw6IDQwLCBjb21tdW5pY2F0aW9uOiAzMCwgY29uZmlkZW5jZTogMzAgfVxyXG4gICAgICAgICAgICAgICAgfSk7XHJcbiAgICAgICAgICAgIH0gZWxzZSB7XHJcbiAgICAgICAgICAgICAgICBjb25zb2xlLmVycm9yKFwiRXJyb3IgZmV0Y2hpbmcgY2VydGlmaWNhdGlvbiBydWxlXCIsIGVycm9yKTtcclxuICAgICAgICAgICAgICAgIHNldFJ1bGVFcnJvcihcIkNlcnRpZmljYXRpb24gcnVsZXMgY291bGQgbm90IGJlIGxvYWRlZC4gQ2hlY2sgeW91ciBjb25uZWN0aW9uIGFuZCB0cnkgYWdhaW4uXCIpO1xyXG4gICAgICAgICAgICB9XHJcbiAgICAgICAgfSBmaW5hbGx5IHtcclxuICAgICAgICAgICAgaWYgKHJlcXVlc3RJZCA9PT0gcnVsZVJlcXVlc3RJZC5jdXJyZW50KSB7XHJcbiAgICAgICAgICAgICAgICBzZXRSdWxlTG9hZGluZyhmYWxzZSk7XHJcbiAgICAgICAgICAgIH1cclxuICAgICAgICB9XHJcbiAgICB9O1xyXG5cclxuICAgIHVzZUVmZmVjdCgoKSA9PiB7XHJcbiAgICAgICAgaWYgKHNlbGVjdGVkQ2F0ZWdvcnkpIHtcclxuICAgICAgICAgICAgbG9hZFJ1bGUoc2VsZWN0ZWRDYXRlZ29yeSk7XHJcbiAgICAgICAgfVxyXG4gICAgICAgIHJldHVybiAoKSA9PiB7XHJcbiAgICAgICAgICAgIHJ1bGVSZXF1ZXN0SWQuY3VycmVudCArPSAxO1xyXG4gICAgICAgIH07XHJcbiAgICB9LCBbc2VsZWN0ZWRDYXRlZ29yeV0pO1xyXG5cclxuICAgIGNvbnN0IGhhbmRsZVNhdmUgPSBhc3luYyAoZTogUmVhY3QuRm9ybUV2ZW50KSA9PiB7XHJcbiAgICAgICAgZS5wcmV2ZW50RGVmYXVsdCgpO1xyXG4gICAgICAgIGlmICghc2VsZWN0ZWRDYXRlZ29yeSkgcmV0dXJuO1xyXG5cclxuICAgICAgICB0cnkge1xyXG4gICAgICAgICAgICBzZXRTYXZpbmcodHJ1ZSk7XHJcbiAgICAgICAgICAgIGNvbnN0IHBheWxvYWQgPSB7IC4uLnJ1bGUsIGNhdGVnb3J5SWQ6IHNlbGVjdGVkQ2F0ZWdvcnkgfTtcclxuICAgICAgICAgICAgYXdhaXQgYXhpb3MucG9zdCgnL2FwaS9jZXJ0aWZpY2F0aW9uLXJ1bGVzJywgcGF5bG9hZCk7XHJcbiAgICAgICAgICAgIHRvYXN0LnN1Y2Nlc3MoJ0NlcnRpZmljYXRpb24gcnVsZXMgc2F2ZWQgc3VjY2Vzc2Z1bGx5Jyk7XHJcbiAgICAgICAgfSBjYXRjaCAoZXJyb3IpIHtcclxuICAgICAgICAgICAgY29uc29sZS5lcnJvcihlcnJvcik7XHJcbiAgICAgICAgICAgIHRvYXN0LmVycm9yKCdGYWlsZWQgdG8gc2F2ZSBydWxlcycpO1xyXG4gICAgICAgIH0gZmluYWxseSB7XHJcbiAgICAgICAgICAgIHNldFNhdmluZyhmYWxzZSk7XHJcbiAgICAgICAgfVxyXG4gICAgfTtcclxuXHJcbiAgICBjb25zdCB0b3RhbFdlaWdodGFnZSA9IChydWxlLndlaWdodGFnZT8udGVjaG5pY2FsIHx8IDApICsgKHJ1bGUud2VpZ2h0YWdlPy5jb21tdW5pY2F0aW9uIHx8IDApICsgKHJ1bGUud2VpZ2h0YWdlPy5jb25maWRlbmNlIHx8IDApO1xyXG5cclxuICAgIGlmIChjYXRlZ29yaWVzTG9hZGluZyAmJiBjYXRlZ29yaWVzLmxlbmd0aCA9PT0gMCkge1xyXG4gICAgICAgIHJldHVybiA8QWRtaW5QYWdlU2tlbGV0b24gdmFyaWFudD1cImZvcm1cIiAvPjtcclxuICAgIH1cclxuXHJcbiAgICBpZiAoY2F0ZWdvcmllc0Vycm9yICYmIGNhdGVnb3JpZXMubGVuZ3RoID09PSAwKSB7XHJcbiAgICAgICAgcmV0dXJuIChcclxuICAgICAgICAgICAgPEFkbWluUGFnZUVycm9yXHJcbiAgICAgICAgICAgICAgICB0aXRsZT1cIkNlcnRpZmljYXRpb24gY2F0ZWdvcmllcyB1bmF2YWlsYWJsZVwiXHJcbiAgICAgICAgICAgICAgICBtZXNzYWdlPXtjYXRlZ29yaWVzRXJyb3J9XHJcbiAgICAgICAgICAgICAgICBvblJldHJ5PXtmZXRjaENhdGVnb3JpZXN9XHJcbiAgICAgICAgICAgIC8+XHJcbiAgICAgICAgKTtcclxuICAgIH1cclxuXHJcbiAgICByZXR1cm4gKFxyXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwic3BhY2UteS02XCI+XHJcbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIganVzdGlmeS1iZXR3ZWVuXCI+XHJcbiAgICAgICAgICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgIDxoMSBjbGFzc05hbWU9XCJ0ZXh0LTJ4bCBmb250LWJvbGQgdGV4dC1ncmF5LTkwMFwiPkNlcnRpZmljYXRpb24gUnVsZXM8L2gxPlxyXG4gICAgICAgICAgICAgICAgICAgIDxwIGNsYXNzTmFtZT1cInRleHQtZ3JheS01MDAgbXQtMVwiPkNvbmZpZ3VyZSBlbGlnaWJpbGl0eSBhbmQgc2NvcmluZyBjcml0ZXJpYSBmb3IgZG9tYWluIGNlcnRpZmljYXRpb25zLjwvcD5cclxuICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICA8L2Rpdj5cclxuXHJcbiAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiYmctd2hpdGUgcm91bmRlZC14bCBzaGFkb3ctc20gYm9yZGVyIGJvcmRlci1ncmF5LTIwMCBwLTZcIj5cclxuICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwibWF4LXctM3hsXCI+XHJcbiAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtYi02XCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxsYWJlbCBjbGFzc05hbWU9XCJibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtZ3JheS03MDAgbWItMlwiPlNlbGVjdCBDYXRlZ29yeTwvbGFiZWw+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDxzZWxlY3RcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlPXtzZWxlY3RlZENhdGVnb3J5fVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRTZWxlY3RlZENhdGVnb3J5KGUudGFyZ2V0LnZhbHVlKX1cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctZnVsbCBweC0zIHB5LTIgYm9yZGVyIGJvcmRlci1ncmF5LTMwMCByb3VuZGVkLWxnIGZvY3VzOnJpbmctMiBmb2N1czpyaW5nLVsjMDA0ZmNiXSBmb2N1czpib3JkZXItdHJhbnNwYXJlbnRcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8b3B0aW9uIHZhbHVlPVwiXCI+LS0gQ2hvb3NlIGEgRG9tYWluIC0tPC9vcHRpb24+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICB7Y2F0ZWdvcmllcy5tYXAoKGNhdCkgPT4ge1xyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbnN0IGNhdGVnb3J5SWQgPSBjYXQuaWQgfHwgY2F0Ll9pZCB8fCAnJztcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICByZXR1cm4gPG9wdGlvbiBrZXk9e2NhdGVnb3J5SWQgfHwgY2F0Lm5hbWV9IHZhbHVlPXtjYXRlZ29yeUlkfT57Y2F0Lm5hbWV9PC9vcHRpb24+O1xyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgfSl9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvc2VsZWN0PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICB7Y2F0ZWdvcmllc0Vycm9yICYmIChcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgcm9sZT1cImFsZXJ0XCIgY2xhc3NOYW1lPVwibXQtMiB0ZXh0LXNtIHRleHQtcmVkLTcwMFwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxzcGFuPntjYXRlZ29yaWVzRXJyb3J9IDwvc3Bhbj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8YnV0dG9uIHR5cGU9XCJidXR0b25cIiBvbkNsaWNrPXtmZXRjaENhdGVnb3JpZXN9IGNsYXNzTmFtZT1cImZvbnQtc2VtaWJvbGQgdW5kZXJsaW5lXCIgZGlzYWJsZWQ9e2NhdGVnb3JpZXNMb2FkaW5nfT5SZXRyeTwvYnV0dG9uPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICl9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIHshY2F0ZWdvcmllc0xvYWRpbmcgJiYgIWNhdGVnb3JpZXNFcnJvciAmJiBjYXRlZ29yaWVzLmxlbmd0aCA9PT0gMCAmJiAoXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJtdC0yIHRleHQtc20gdGV4dC1ncmF5LTUwMFwiPk5vIGNhdGVnb3JpZXMgYXJlIGF2YWlsYWJsZSB0byBjb25maWd1cmUuPC9wPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG5cclxuICAgICAgICAgICAgICAgICAgICB7c2VsZWN0ZWRDYXRlZ29yeSAmJiAoXHJcbiAgICAgICAgICAgICAgICAgICAgICAgIHJ1bGVMb2FkaW5nID8gKFxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPEFkbWluUGFnZVNrZWxldG9uIHZhcmlhbnQ9XCJmb3JtXCIgLz5cclxuICAgICAgICAgICAgICAgICAgICAgICAgKSA6IHJ1bGVFcnJvciA/IChcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgcm9sZT1cImFsZXJ0XCIgY2xhc3NOYW1lPVwicm91bmRlZC1sZyBib3JkZXIgYm9yZGVyLXJlZC0yMDAgYmctcmVkLTUwIHAtNCB0ZXh0LXNtIHRleHQtcmVkLTgwMFwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxwPntydWxlRXJyb3J9PC9wPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxidXR0b24gdHlwZT1cImJ1dHRvblwiIG9uQ2xpY2s9eygpID0+IGxvYWRSdWxlKHNlbGVjdGVkQ2F0ZWdvcnkpfSBjbGFzc05hbWU9XCJtdC0yIGZvbnQtc2VtaWJvbGQgdW5kZXJsaW5lXCI+UmV0cnk8L2J1dHRvbj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICApIDogPGZvcm0gb25TdWJtaXQ9e2hhbmRsZVNhdmV9IGNsYXNzTmFtZT1cInNwYWNlLXktNiBhbmltYXRlLWluIGZhZGUtaW4gc2xpZGUtaW4tZnJvbS1ib3R0b20tNCBkdXJhdGlvbi01MDBcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZ3JpZCBncmlkLWNvbHMtMSBtZDpncmlkLWNvbHMtMiBnYXAtNlwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxsYWJlbCBjbGFzc05hbWU9XCJibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtZ3JheS03MDAgbWItMlwiPk1pbiBJbnRlcnZpZXdzIFJlcXVpcmVkPC9sYWJlbD5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGlucHV0XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB0eXBlPVwibnVtYmVyXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1pbj1cIjFcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgdmFsdWU9e3J1bGUubWluSW50ZXJ2aWV3c31cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0UnVsZSh7IC4uLnJ1bGUsIG1pbkludGVydmlld3M6IHBhcnNlSW50KGUudGFyZ2V0LnZhbHVlKSB9KX1cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctZnVsbCBweC0zIHB5LTIgYm9yZGVyIGJvcmRlci1ncmF5LTMwMCByb3VuZGVkLWxnIGZvY3VzOnJpbmctMiBmb2N1czpyaW5nLVsjMDA0ZmNiXSBmb2N1czpib3JkZXItdHJhbnNwYXJlbnRcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LXhzIHRleHQtZ3JheS01MDAgbXQtMVwiPlRvIGJlIGVsaWdpYmxlIGZvciBjZXJ0aWZpY2F0aW9uPC9wPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxsYWJlbCBjbGFzc05hbWU9XCJibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtZ3JheS03MDAgbWItMlwiPlBhc3NpbmcgUGVyY2VudGFnZTwvbGFiZWw+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxpbnB1dFxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgdHlwZT1cIm51bWJlclwiXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBtaW49XCIxXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1heD1cIjEwMFwiXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB2YWx1ZT17cnVsZS5wYXNzaW5nUGVyY2VudGFnZX1cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0UnVsZSh7IC4uLnJ1bGUsIHBhc3NpbmdQZXJjZW50YWdlOiBwYXJzZUludChlLnRhcmdldC52YWx1ZSkgfSl9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJ3LWZ1bGwgcHgtMyBweS0yIGJvcmRlciBib3JkZXItZ3JheS0zMDAgcm91bmRlZC1sZyBmb2N1czpyaW5nLTIgZm9jdXM6cmluZy1bIzAwNGZjYl0gZm9jdXM6Ym9yZGVyLXRyYW5zcGFyZW50XCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLz5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPVwiYmxvY2sgdGV4dC1zbSBmb250LW1lZGl1bSB0ZXh0LWdyYXktNzAwIG1iLTJcIj5WYWxpZGl0eSBQZXJpb2QgKE1vbnRocyk8L2xhYmVsPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8aW5wdXRcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHR5cGU9XCJudW1iZXJcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgbWluPVwiMVwiXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB2YWx1ZT17cnVsZS52YWxpZGl0eU1vbnRoc31cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0UnVsZSh7IC4uLnJ1bGUsIHZhbGlkaXR5TW9udGhzOiBwYXJzZUludChlLnRhcmdldC52YWx1ZSkgfSl9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJ3LWZ1bGwgcHgtMyBweS0yIGJvcmRlciBib3JkZXItZ3JheS0zMDAgcm91bmRlZC1sZyBmb2N1czpyaW5nLTIgZm9jdXM6cmluZy1bIzAwNGZjYl0gZm9jdXM6Ym9yZGVyLXRyYW5zcGFyZW50XCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLz5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiYm9yZGVyLXQgYm9yZGVyLWdyYXktMTAwIHB0LTZcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8aDMgY2xhc3NOYW1lPVwidGV4dC1sZyBmb250LW1lZGl1bSB0ZXh0LWdyYXktOTAwIG1iLTQgZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTJcIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPEF3YXJkIGNsYXNzTmFtZT1cInctNSBoLTUgdGV4dC1bIzAwNGZjYl1cIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBVbmNvbW1vbiBTY29yZSBXZWlnaHRhZ2VcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2gzPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiZ3JpZCBncmlkLWNvbHMtMSBtZDpncmlkLWNvbHMtMyBnYXAtNlwiPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8ZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGxhYmVsIGNsYXNzTmFtZT1cImJsb2NrIHRleHQtc20gZm9udC1tZWRpdW0gdGV4dC1ncmF5LTcwMCBtYi0yXCI+VGVjaG5pY2FsIFNraWxsICglKTwvbGFiZWw+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8aW5wdXRcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB0eXBlPVwibnVtYmVyXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBtaW49XCIwXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBtYXg9XCIxMDBcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlPXtydWxlLndlaWdodGFnZT8udGVjaG5pY2FsIHx8IDB9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRSdWxlKHsgLi4ucnVsZSwgd2VpZ2h0YWdlOiB7IC4uLnJ1bGUud2VpZ2h0YWdlLCB0ZWNobmljYWw6IHBhcnNlSW50KGUudGFyZ2V0LnZhbHVlKSB9IH0pfVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNsYXNzTmFtZT1cInctZnVsbCBweC0zIHB5LTIgYm9yZGVyIGJvcmRlci1ncmF5LTMwMCByb3VuZGVkLWxnIGZvY3VzOnJpbmctMiBmb2N1czpyaW5nLVsjMDA0ZmNiXSBmb2N1czpib3JkZXItdHJhbnNwYXJlbnRcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgLz5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxkaXY+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8bGFiZWwgY2xhc3NOYW1lPVwiYmxvY2sgdGV4dC1zbSBmb250LW1lZGl1bSB0ZXh0LWdyYXktNzAwIG1iLTJcIj5Db21tdW5pY2F0aW9uICglKTwvbGFiZWw+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8aW5wdXRcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB0eXBlPVwibnVtYmVyXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBtaW49XCIwXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBtYXg9XCIxMDBcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHZhbHVlPXtydWxlLndlaWdodGFnZT8uY29tbXVuaWNhdGlvbiB8fCAwfVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2hhbmdlPXsoZSkgPT4gc2V0UnVsZSh7IC4uLnJ1bGUsIHdlaWdodGFnZTogeyAuLi5ydWxlLndlaWdodGFnZSwgY29tbXVuaWNhdGlvbjogcGFyc2VJbnQoZS50YXJnZXQudmFsdWUpIH0gfSl9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwidy1mdWxsIHB4LTMgcHktMiBib3JkZXIgYm9yZGVyLWdyYXktMzAwIHJvdW5kZWQtbGcgZm9jdXM6cmluZy0yIGZvY3VzOnJpbmctWyMwMDRmY2JdIGZvY3VzOmJvcmRlci10cmFuc3BhcmVudFwiXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxsYWJlbCBjbGFzc05hbWU9XCJibG9jayB0ZXh0LXNtIGZvbnQtbWVkaXVtIHRleHQtZ3JheS03MDAgbWItMlwiPkNvbmZpZGVuY2UgKCUpPC9sYWJlbD5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxpbnB1dFxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHR5cGU9XCJudW1iZXJcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1pbj1cIjBcIlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIG1heD1cIjEwMFwiXHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgdmFsdWU9e3J1bGUud2VpZ2h0YWdlPy5jb25maWRlbmNlIHx8IDB9XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgb25DaGFuZ2U9eyhlKSA9PiBzZXRSdWxlKHsgLi4ucnVsZSwgd2VpZ2h0YWdlOiB7IC4uLnJ1bGUud2VpZ2h0YWdlLCBjb25maWRlbmNlOiBwYXJzZUludChlLnRhcmdldC52YWx1ZSkgfSB9KX1cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjbGFzc05hbWU9XCJ3LWZ1bGwgcHgtMyBweS0yIGJvcmRlciBib3JkZXItZ3JheS0zMDAgcm91bmRlZC1sZyBmb2N1czpyaW5nLTIgZm9jdXM6cmluZy1bIzAwNGZjYl0gZm9jdXM6Ym9yZGVyLXRyYW5zcGFyZW50XCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC8+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHt0b3RhbFdlaWdodGFnZSAhPT0gMTAwICYmIChcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJtdC0zIGZsZXggaXRlbXMtY2VudGVyIGdhcC0yIHRleHQtYW1iZXItNjAwIGJnLWFtYmVyLTUwIHB4LTMgcHktMiByb3VuZGVkLWxnIHRleHQtc21cIj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxJbmZvIGNsYXNzTmFtZT1cInctNCBoLTRcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgVG90YWwgd2VpZ2h0YWdlIGlzIHt0b3RhbFdlaWdodGFnZX0lLiBJdCBzaG91bGQgaWRlYWxseSBiZSAxMDAlLlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICApfVxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPC9kaXY+XHJcblxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJwdC00XCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgPGJ1dHRvblxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB0eXBlPVwic3VibWl0XCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZGlzYWJsZWQ9e3NhdmluZ31cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2xhc3NOYW1lPVwiZmxleCBpdGVtcy1jZW50ZXIgZ2FwLTIgYmctWyMwMDRmY2JdIHRleHQtd2hpdGUgcHgtNiBweS0yLjUgcm91bmRlZC1sZyBmb250LW1lZGl1bSBob3ZlcjpiZy1ibHVlLTcwMCB0cmFuc2l0aW9uLWNvbG9ycyBkaXNhYmxlZDpvcGFjaXR5LTUwXCJcclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIDxTYXZlIGNsYXNzTmFtZT1cInctNCBoLTRcIiAvPlxyXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB7c2F2aW5nID8gJ1NhdmluZy4uLicgOiAnU2F2ZSBDb25maWd1cmF0aW9uJ31cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA8L2J1dHRvbj5cclxuICAgICAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICAgICA8L2Zvcm0+XHJcbiAgICAgICAgICAgICAgICAgICAgKX1cclxuXHJcbiAgICAgICAgICAgICAgICAgICAgeyFzZWxlY3RlZENhdGVnb3J5ICYmIChcclxuICAgICAgICAgICAgICAgICAgICAgICAgPGRpdiBjbGFzc05hbWU9XCJ0ZXh0LWNlbnRlciBweS0xMiBiZy1ncmF5LTUwIHJvdW5kZWQtbGcgYm9yZGVyIGJvcmRlci1kYXNoZWQgYm9yZGVyLWdyYXktMzAwXCI+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgICAgICA8cCBjbGFzc05hbWU9XCJ0ZXh0LWdyYXktNTAwXCI+UGxlYXNlIHNlbGVjdCBhIGNhdGVnb3J5IGFib3ZlIHRvIGNvbmZpZ3VyZSBpdHMgY2VydGlmaWNhdGlvbiBydWxlcy48L3A+XHJcbiAgICAgICAgICAgICAgICAgICAgICAgIDwvZGl2PlxyXG4gICAgICAgICAgICAgICAgICAgICl9XHJcbiAgICAgICAgICAgICAgICA8L2Rpdj5cclxuICAgICAgICAgICAgPC9kaXY+XHJcbiAgICAgICAgPC9kaXY+XHJcbiAgICApO1xyXG59XHJcbiJdLCJmaWxlIjoiRTovUHJvamVjdHMvbW9ja2VlZnkvcHJvamVjdG1vY2tlZWZ5L2NsaWVudC9zcmMvcGFnZXMvYWRtaW4vQ2VydGlmaWNhdGlvblJ1bGVzLnRzeCJ9

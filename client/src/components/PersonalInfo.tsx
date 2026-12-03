@@ -406,27 +406,29 @@ const PersonalInfo = ({ onUpdate, profileData, isMissing }: PersonalInfoProps) =
 
     return (
         <div className="h-full">
-            <div className="flex items-start justify-between mb-6 pb-4 border-b border-slate-100">
-                <div>
-                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
-                        Personal Information
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-5 pb-4 border-b border-slate-100">
+                <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                            Personal Information
+                        </h3>
                         {isMissing ? (
-                            <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Action Required</span>
+                            <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Action Required</span>
                         ) : (
-                            <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1"><Check className="w-3.5 h-3.5 text-emerald-600" /> Completed</span>
+                            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap"><Check className="w-3.5 h-3.5 text-emerald-600" /> Completed</span>
                         )}
-                    </h3>
-                    <p className="text-xs text-slate-500 font-medium mt-1">Update your basic details and location</p>
+                    </div>
+                    <p className="text-xs text-slate-500 mt-0.5">Update your basic contact details and location</p>
                 </div>
             </div>
 
             {hasIncomingUpdate && (
-                <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 flex items-center justify-between shadow-xs animate-in fade-in">
-                    <div className="flex items-center gap-2">
-                        <RefreshCw className="w-4 h-4 text-blue-600 shrink-0" />
-                        <span><strong>Update Available:</strong> Personal info was just modified in another session.</span>
+                <div className="mb-6 bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs animate-in fade-in">
+                    <div className="flex items-start sm:items-center gap-2 min-w-0">
+                        <RefreshCw className="w-4 h-4 text-[#0755E8] shrink-0 mt-0.5 sm:mt-0" />
+                        <span className="leading-snug"><strong>Update Available:</strong> Personal info was just modified in another session.</span>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                         <button
                             type="button"
                             onClick={() => {
@@ -434,14 +436,14 @@ const PersonalInfo = ({ onUpdate, profileData, isMissing }: PersonalInfoProps) =
                                 setHasIncomingUpdate(false);
                                 setIsEditing(false);
                             }}
-                            className="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-3 py-1.5 rounded-lg transition-all cursor-pointer shadow-xs active:scale-95"
+                            className="text-xs bg-[#0755E8] hover:bg-[#0645C7] text-white font-semibold px-3 py-1.5 rounded-lg transition-all cursor-pointer shadow-2xs active:scale-95 whitespace-nowrap"
                         >
                             Load Latest
                         </button>
                         <button
                             type="button"
                             onClick={() => setHasIncomingUpdate(false)}
-                            className="text-xs text-blue-600 hover:text-blue-800 font-semibold px-2 py-1 cursor-pointer"
+                            className="text-xs text-[#0755E8] hover:text-[#0645C7] font-semibold px-2 py-1 cursor-pointer whitespace-nowrap"
                         >
                             Keep My Edits
                         </button>
@@ -539,9 +541,9 @@ const PersonalInfo = ({ onUpdate, profileData, isMissing }: PersonalInfoProps) =
                 </div>
             </div>
 
-            <div className="mt-8 flex justify-end pt-4 border-t border-slate-100">
+            <div className="mt-6 pt-4 border-t border-slate-100 flex justify-end">
                 {isEditing ? (
-                    <div className="flex gap-3">
+                    <div className="grid grid-cols-2 sm:flex gap-2.5 w-full sm:w-auto">
                         <button
                             type="button"
                             onClick={() => {
@@ -549,23 +551,23 @@ const PersonalInfo = ({ onUpdate, profileData, isMissing }: PersonalInfoProps) =
                                 setErrors({});
                                 setIsEditing(false);
                             }}
-                            className="px-6 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95"
+                            className="px-4 sm:px-6 py-2.5 border border-slate-200/90 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-98 text-center whitespace-nowrap"
                         >
                             Cancel
                         </button>
                         <button
                             type="button"
                             onClick={savePersonal}
-                            className="px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+                            className="px-4 sm:px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer active:scale-98 text-center whitespace-nowrap"
                         >
-                            Save Personal Information
+                            Save Changes
                         </button>
                     </div>
                 ) : (
                     <button
                         type="button"
                         onClick={() => setIsEditing(true)}
-                        className="px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-bold rounded-xl transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+                        className="w-full sm:w-auto px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-sm font-semibold rounded-xl transition-all shadow-sm cursor-pointer active:scale-98 whitespace-nowrap"
                     >
                         Edit Personal Information
                     </button>
