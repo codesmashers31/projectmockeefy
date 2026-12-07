@@ -360,7 +360,7 @@ export default function CompleteProfile() {
 
   return (
     <AuthLayout title="Complete profile">
-      <div className="bg-white rounded-[28px] border border-slate-100 p-6 sm:p-9 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
+      <div className="bg-white rounded-2xl sm:rounded-[28px] border border-slate-100 p-5 sm:p-9 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
         {/* Brand Header */}
         <div className="flex items-center justify-center gap-2 mb-4">
           <MockeefyLogo className="h-10 w-10 sm:h-12 sm:w-12" variant="brand" />
@@ -368,7 +368,7 @@ export default function CompleteProfile() {
         </div>
 
         <div className="text-center sm:text-left mb-6">
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Complete your profile</h2>
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Complete your profile</h2>
           <p className="text-slate-500 text-xs sm:text-sm mt-1">
             {isExisting ? "Review and confirm your details to continue" : "Add your details and select your account role to get started"}
           </p>
@@ -449,7 +449,7 @@ export default function CompleteProfile() {
                     </div>
                   </div>
 
-                  <h3 className="text-sm sm:text-[15px] font-extrabold text-slate-900 tracking-tight leading-snug">
+                  <h3 className="font-display text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight leading-snug">
                     Candidate
                   </h3>
 
@@ -498,7 +498,7 @@ export default function CompleteProfile() {
                     </div>
                   </div>
 
-                  <h3 className="text-sm sm:text-[15px] font-extrabold text-slate-900 tracking-tight leading-snug">
+                  <h3 className="font-display text-sm sm:text-[15px] font-bold text-slate-900 tracking-tight leading-snug">
                     Expert
                   </h3>
 

@@ -346,9 +346,9 @@ export default function Sidebar() {
                     navigate(item.path);
                   }
                 }}
-                className={`w-full group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all duration-150 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93B8FF] ${
+                className={`w-full group flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] transition-all duration-150 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93B8FF] ${
                   item.isActive
-                    ? "bg-[#0755E8]/[0.08] text-[#0755E8] font-bold border border-[#0755E8]/20 shadow-2xs"
+                    ? "bg-[#0755E8]/[0.08] text-[#0755E8] font-semibold border border-[#0755E8]/20 shadow-2xs"
                     : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 border border-transparent font-medium"
                 }`}
               >
@@ -551,11 +551,11 @@ export default function Sidebar() {
           <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/50 to-transparent" />
           <div className="flex items-center gap-1.5 text-[#0755E8]">
             <Sparkles size={14} className="text-[#0755E8]" />
-            <p className="text-[12.5px] font-bold text-slate-900">
+            <p className="font-display text-[13.5px] font-bold text-[#121224]">
               Need Interview Practice?
             </p>
           </div>
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-[12px] font-normal text-slate-500 leading-relaxed">
             Practice 1-on-1 mock interviews with engineers and managers from top tech companies.
           </p>
           <button

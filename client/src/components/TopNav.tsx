@@ -88,9 +88,10 @@ interface Notification {
 interface TopNavProps {
   onOpenSidebar?: () => void;
   showLogo?: boolean;
+  hideLogoOnDesktop?: boolean;
 }
 
-export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) {
+export default function TopNav({ onOpenSidebar, showLogo = true, hideLogoOnDesktop = false }: TopNavProps) {
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -235,6 +236,19 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
     };
   }, []);
 
+  // Lock background scroll on mobile viewports when TopNav popovers are active
+  useEffect(() => {
+    if ((!isHelpOpen && !isNotificationsOpen) || window.innerWidth >= 640) return;
+    const prevBody = document.body.style.overflow;
+    const prevHtml = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBody;
+      document.documentElement.style.overflow = prevHtml;
+    };
+  }, [isHelpOpen, isNotificationsOpen]);
+
   const markAsRead = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
     try {
@@ -308,30 +322,30 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
 
   return (
     <header className="h-16 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-50 shadow-[0_1px_3px_rgba(15,23,42,0.05)] font-sans">
-      <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-2 lg:gap-4">
+      <div className="w-full max-w-[1440px] mx-auto px-2.5 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-1.5 sm:gap-4">
         {/* ========================================================= */}
         {/* LEFT: Mockeefy Logo aligned with the 240px Side Nav       */}
         {/* ========================================================= */}
-        <div className="flex items-center justify-start lg:justify-center lg:w-[240px] shrink-0 h-full">
-          {user?.userType === 'expert' && (
+        <div className={`flex items-center justify-start ${hideLogoOnDesktop ? "lg:hidden" : "lg:justify-center lg:w-[240px]"} shrink-0 h-full`}>
+          {(user?.userType === 'expert' || user?.userType === 'admin') && onOpenSidebar && (
             <button
               onClick={() => {
-                if (onOpenSidebar) onOpenSidebar();
+                onOpenSidebar();
               }}
-              className="lg:hidden p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-all active:scale-95 cursor-pointer mr-1"
+              className="lg:hidden p-1.5 sm:p-2 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-all active:scale-95 cursor-pointer mr-1"
               aria-label="Open Navigation Menu"
             >
-              <Menu size={22} />
+              <Menu size={20} />
             </button>
           )}
 
           {showLogo && (
             <Link
-              to="/dashboard"
-              className="flex items-center gap-2.5 group active:scale-95 transition-transform"
+              to={user?.userType === 'admin' ? "/admin" : "/dashboard"}
+              className={`flex items-center gap-2 sm:gap-2.5 group active:scale-95 transition-transform ${hideLogoOnDesktop ? "lg:hidden" : ""}`}
             >
-              <MockeefyLogo className="h-8.5 w-8.5 sm:h-9 sm:w-9" variant="brand" />
-              <span className="text-[19px] sm:text-[20px] font-sans font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
+              <MockeefyLogo className="h-8 w-8 sm:h-9 sm:w-9" variant="brand" />
+              <span className="text-[18px] sm:text-[20px] font-logo font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
                 Mockeefy
               </span>
             </Link>
@@ -339,7 +353,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
         </div>
 
         {/* Right Zone: Notifications + Help + Profile */}
-        <div className="flex items-center space-x-2 sm:space-x-3 shrink-0 ml-auto">
+        <div className="flex items-center space-x-1 sm:space-x-3 shrink-0 ml-auto">
           {/* Notifications */}
           <div className="relative flex items-center" ref={notificationsRef}>
           <button
@@ -349,7 +363,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               setIsHelpOpen(false);
               if (!isNotificationsOpen && user) fetchNotifications();
             }}
-            className="p-2.5 text-slate-400 hover:text-slate-900 rounded-xl hover:bg-slate-50 transition-all active:scale-95 relative flex items-center justify-center"
+            className="p-2 sm:p-2.5 text-slate-400 hover:text-slate-900 rounded-xl hover:bg-slate-50 transition-all active:scale-95 relative flex items-center justify-center"
             aria-label="Notifications"
           >
             <Bell size={18} />
@@ -373,7 +387,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
              <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[68px] sm:top-full sm:right-0 sm:-translate-x-3 sm:mt-2.5 w-auto sm:w-[380px] max-w-sm mx-auto sm:max-w-none bg-white border border-slate-200/90 rounded-2xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
                 <div className="px-4 py-3 border-b border-slate-100 bg-slate-50/80 flex justify-between items-center">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-bold text-slate-900 text-xs sm:text-sm tracking-tight">Notifications</h3>
+                    <h3 className="font-display font-bold text-slate-900 text-xs sm:text-sm tracking-tight">Notifications</h3>
                     {unreadCount > 0 && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF2FF] text-[#0755E8]">
                         {unreadCount} new
@@ -474,7 +488,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
 
                 <div className="p-2 border-t border-slate-100 bg-slate-50/50">
                   <Link
-                    to="/notifications"
+                    to={user?.userType?.toLowerCase() === 'expert' ? "/dashboard/notifications" : "/notifications"}
                     onClick={() => setIsNotificationsOpen(false)}
                     className="w-full py-1.5 px-3 text-center text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] hover:bg-[#EAF2FF]/60 rounded-xl transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
@@ -515,26 +529,31 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
           )}
 
           {isHelpOpen && (
-            <div className="fixed inset-x-3 sm:inset-x-auto sm:absolute top-[76px] sm:top-full sm:right-0 sm:mt-2.5 w-auto sm:w-[480px] max-w-[calc(100vw-24px)] bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="fixed inset-x-2.5 sm:inset-x-auto sm:absolute top-[70px] sm:top-full sm:right-0 sm:mt-2.5 w-auto sm:w-[480px] max-w-[calc(100vw-20px)] max-h-[calc(100dvh-84px)] sm:max-h-[min(80vh,640px)] flex flex-col bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-10px_rgba(15,23,42,0.18)] z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+              <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#0755E8]/45 to-transparent shrink-0" />
               {/* Header */}
-              <div className="px-5 py-3.5 border-b border-slate-100 bg-gradient-to-r from-blue-50/70 via-indigo-50/30 to-white flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
-                    <BookOpen size={16} />
+              <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-slate-100 bg-gradient-to-r from-blue-50/70 via-indigo-50/30 to-white flex items-start sm:items-center justify-between gap-2 shrink-0">
+                <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
+                    <BookOpen size={15} />
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-slate-900 text-sm tracking-tight">Expert Help & Knowledge</h3>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF2FF] text-[#0755E8] border border-blue-200/50">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                      <h3 className="font-display font-bold text-slate-900 text-xs sm:text-sm tracking-tight">
+                        Expert Help &amp; Knowledge
+                      </h3>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF2FF] text-[#0755E8] border border-blue-200/50 whitespace-nowrap shrink-0">
                         Guide
                       </span>
                     </div>
-                    <p className="text-slate-500 text-[11px] mt-0.5">Everything you need to know as a Mockeefy Expert</p>
+                    <p className="text-slate-500 text-[11px] mt-0.5 leading-snug">
+                      Sessions, availability, payouts &amp; live help
+                    </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsHelpOpen(false)}
-                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
                   aria-label="Close help"
                 >
                   <X size={16} />
@@ -542,7 +561,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               </div>
 
               {/* Category Filter Pills */}
-              <div className="px-4 py-2.5 border-b border-slate-100 bg-slate-50/50 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="px-3.5 sm:px-4 py-2 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center gap-1.5 shrink-0">
                 {[
                   { id: "all", label: "All Topics" },
                   { id: "interviews", label: "Interviews" },
@@ -553,10 +572,10 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                   <button
                     key={tab.id}
                     onClick={() => setHelpTab(tab.id as any)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       helpTab === tab.id
                         ? "bg-[#0755E8] text-white shadow-sm shadow-blue-500/20 active:scale-95"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white border border-transparent hover:border-slate-200/70"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white border border-slate-200/70 bg-white/70"
                     }`}
                   >
                     {tab.label}
@@ -565,18 +584,18 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               </div>
 
               {/* Scrollable Content Body */}
-              <div className="p-4 max-h-[min(65vh,480px)] overflow-y-auto space-y-3.5 text-slate-700 text-xs overscroll-contain thin-scrollbar">
+              <div className="flex-1 min-h-0 p-3.5 sm:p-4 overflow-y-auto space-y-3 sm:space-y-3.5 text-slate-700 text-xs overscroll-contain thin-scrollbar">
                 {/* 1. Mock Interviews Card */}
                 {(helpTab === "all" || helpTab === "interviews") && (
                   <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-blue-200/80 transition-all overflow-hidden group">
-                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-blue-50/80 via-blue-50/30 to-white border-b border-blue-100/60 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-white border border-blue-200/80 shadow-2xs flex items-center justify-center text-[#0755E8]">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-blue-50/80 via-blue-50/30 to-white border-b border-blue-100/60 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-blue-200/80 shadow-2xs flex items-center justify-center text-[#0755E8] shrink-0">
                           <Video size={13} />
                         </div>
-                        <span className="text-xs font-bold text-slate-900 tracking-tight">Mock Interview Guidelines & Lifecycle</span>
+                        <span className="font-display text-xs font-bold text-slate-900 tracking-tight leading-snug">Mock Interview Guidelines & Lifecycle</span>
                       </div>
-                      <span className="text-[10px] font-bold text-[#0755E8] bg-blue-100/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-[#0755E8] bg-blue-100/60 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                         Conduct
                       </span>
                     </div>
@@ -606,14 +625,14 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                 {/* 2. Availability & 11:30 PM Cutoff Card */}
                 {(helpTab === "all" || helpTab === "availability") && (
                   <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-amber-200/80 transition-all overflow-hidden group">
-                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-white border-b border-amber-100/60 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-white border border-amber-200/80 shadow-2xs flex items-center justify-center text-amber-700">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-white border-b border-amber-100/60 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-amber-200/80 shadow-2xs flex items-center justify-center text-amber-700 shrink-0">
                           <Clock size={13} />
                         </div>
-                        <span className="text-xs font-bold text-slate-900 tracking-tight">Availability & 11:30 PM Daily Cutoff</span>
+                        <span className="font-display text-xs font-bold text-slate-900 tracking-tight leading-snug">Availability & 11:30 PM Daily Cutoff</span>
                       </div>
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-100/60 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                         Schedule
                       </span>
                     </div>
@@ -643,14 +662,14 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                 {/* 3. Weekly Wednesday Payout Policy Card */}
                 {(helpTab === "all" || helpTab === "payouts") && (
                   <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-emerald-200/80 transition-all overflow-hidden group">
-                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-white border-b border-emerald-100/60 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-white border border-emerald-200/80 shadow-2xs flex items-center justify-center text-emerald-700">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-emerald-50/80 via-emerald-50/30 to-white border-b border-emerald-100/60 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-emerald-200/80 shadow-2xs flex items-center justify-center text-emerald-700 shrink-0">
                           <CreditCard size={13} />
                         </div>
-                        <span className="text-xs font-bold text-slate-900 tracking-tight">Weekly Wednesday Payout Policy</span>
+                        <span className="font-display text-xs font-bold text-slate-900 tracking-tight leading-snug">Weekly Wednesday Payout Policy</span>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/60 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                         Earnings
                       </span>
                     </div>
@@ -680,14 +699,14 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                 {/* 4. Attendance & Rescheduling Card */}
                 {(helpTab === "all" || helpTab === "interviews") && (
                   <div className="rounded-xl bg-white border border-slate-200/80 shadow-[0_1px_4px_rgba(15,23,42,0.04)] hover:shadow-sm hover:border-purple-200/80 transition-all overflow-hidden group">
-                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-purple-50/80 via-purple-50/30 to-white border-b border-purple-100/60 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-lg bg-white border border-purple-200/80 shadow-2xs flex items-center justify-center text-purple-700">
+                    <div className="px-3.5 py-2.5 bg-gradient-to-r from-purple-50/80 via-purple-50/30 to-white border-b border-purple-100/60 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-white border border-purple-200/80 shadow-2xs flex items-center justify-center text-purple-700 shrink-0">
                           <ShieldCheck size={13} />
                         </div>
-                        <span className="text-xs font-bold text-slate-900 tracking-tight">Attendance & Quality Standards</span>
+                        <span className="font-display text-xs font-bold text-slate-900 tracking-tight leading-snug">Attendance & Quality Standards</span>
                       </div>
-                      <span className="text-[10px] font-bold text-purple-700 bg-purple-100/60 px-2 py-0.5 rounded-full">
+                      <span className="text-[10px] font-bold text-purple-700 bg-purple-100/60 px-2 py-0.5 rounded-full whitespace-nowrap shrink-0">
                         Policy
                       </span>
                     </div>
@@ -716,16 +735,16 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
 
                 {/* 5. Direct Help Desk & Support */}
                 {(helpTab === "all" || helpTab === "support") && (
-                  <div className="p-4 rounded-xl bg-slate-50/80 border border-slate-200/90 shadow-2xs">
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2 text-slate-900 font-bold text-xs">
-                        <div className="w-6 h-6 rounded-lg bg-blue-100 text-[#0755E8] flex items-center justify-center">
+                  <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-200/90 shadow-2xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2 text-slate-900 font-bold text-xs min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-blue-100 text-[#0755E8] flex items-center justify-center shrink-0">
                           <LifeBuoy size={14} />
                         </div>
-                        <span>Need Help or Live Assistance?</span>
+                        <span className="font-display">Need Help or Live Assistance?</span>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                         Active Support
                       </span>
                     </div>
@@ -739,30 +758,30 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                           support@mockeefy.com
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="grid grid-cols-2 sm:flex items-center gap-1.5 shrink-0">
                         <button
                           type="button"
                           onClick={handleCopyEmail}
-                          className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition-colors flex items-center gap-1 cursor-pointer active:scale-95"
+                          className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-lg transition-colors flex items-center justify-center gap-1 cursor-pointer active:scale-95 whitespace-nowrap"
                         >
                           {copiedEmail ? (
                             <>
-                              <Check size={12} className="text-emerald-600" />
+                              <Check size={12} className="text-emerald-600 shrink-0" />
                               <span className="text-emerald-600">Copied</span>
                             </>
                           ) : (
                             <>
-                              <Copy size={12} />
+                              <Copy size={12} className="shrink-0" />
                               <span>Copy</span>
                             </>
                           )}
                         </button>
                         <a
                           href="mailto:support@mockeefy.com?subject=Expert%20Assistance%20Request"
-                          className="px-3 py-1.5 text-[11px] font-semibold text-white bg-[#0755E8] hover:bg-[#0645C7] rounded-lg transition-all flex items-center gap-1 shadow-xs active:scale-95"
+                          className="px-3 py-1.5 text-[11px] font-semibold text-white bg-[#0755E8] hover:bg-[#0645C7] rounded-lg transition-all flex items-center justify-center gap-1 shadow-xs active:scale-95 whitespace-nowrap"
                         >
                           <span>Email Desk</span>
-                          <ExternalLink size={11} />
+                          <ExternalLink size={11} className="shrink-0" />
                         </a>
                       </div>
                     </div>
@@ -771,40 +790,72 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               </div>
 
               {/* Quick Navigation Footer */}
-              <div className="px-4 py-2.5 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Quick Shortcuts:</span>
-                <div className="flex items-center gap-1 text-[11px] font-semibold">
-                  <Link
-                    to="/dashboard/sessions"
-                    onClick={closeAllDropdowns}
-                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
-                  >
-                    Sessions
-                  </Link>
-                  <span className="text-slate-300">•</span>
-                  <Link
-                    to="/dashboard/availability"
-                    onClick={closeAllDropdowns}
-                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
-                  >
-                    Availability
-                  </Link>
-                  <span className="text-slate-300">•</span>
-                  <Link
-                    to="/dashboard/withdraw"
-                    onClick={closeAllDropdowns}
-                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
-                  >
-                    Payouts
-                  </Link>
-                  <span className="text-slate-300">•</span>
-                  <Link
-                    to="/dashboard/profile"
-                    onClick={closeAllDropdowns}
-                    className="px-2.5 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors"
-                  >
-                    Profile
-                  </Link>
+              <div className="px-3.5 sm:px-4 py-2.5 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+                <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider">Quick Links:</span>
+                <div className="flex flex-wrap items-center gap-1 text-[11px] font-semibold">
+                  {user?.userType === 'admin' ? (
+                    <>
+                      <Link
+                        to="/admin"
+                        onClick={closeAllDropdowns}
+                        className="px-2 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        Dashboard
+                      </Link>
+                      <Link
+                        to="/admin/sessions"
+                        onClick={closeAllDropdowns}
+                        className="px-2 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        Sessions
+                      </Link>
+                      <Link
+                        to="/admin/payouts"
+                        onClick={closeAllDropdowns}
+                        className="px-2 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        Payouts
+                      </Link>
+                      <Link
+                        to="/admin/support"
+                        onClick={closeAllDropdowns}
+                        className="px-2.5 py-1 rounded-lg bg-[#EAF2FF] text-[#0755E8] hover:bg-blue-100 font-semibold transition-colors whitespace-nowrap"
+                      >
+                        Support Desk
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        to="/dashboard/sessions"
+                        onClick={closeAllDropdowns}
+                        className="px-2 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        Sessions
+                      </Link>
+                      <Link
+                        to="/dashboard/availability"
+                        onClick={closeAllDropdowns}
+                        className="px-2 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        Availability
+                      </Link>
+                      <Link
+                        to="/dashboard/withdraw"
+                        onClick={closeAllDropdowns}
+                        className="px-2 py-1 rounded-lg text-slate-600 hover:text-[#0755E8] hover:bg-blue-50 transition-colors whitespace-nowrap"
+                      >
+                        Payouts
+                      </Link>
+                      <Link
+                        to="/dashboard/help"
+                        onClick={closeAllDropdowns}
+                        className="px-2.5 py-1 rounded-lg bg-[#EAF2FF] text-[#0755E8] hover:bg-blue-100 font-semibold transition-colors whitespace-nowrap"
+                      >
+                        Help Center
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -812,7 +863,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
         </div>
 
         {/* Separator */}
-        <div className="h-6 w-px bg-slate-200 mx-2 self-center"></div>
+        <div className="hidden sm:block h-6 w-px bg-slate-200 mx-2 self-center"></div>
 
         {/* Profile */}
         <div className="relative flex items-center" ref={profileRef}>
@@ -822,7 +873,7 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
               setIsNotificationsOpen(false);
               setIsHelpOpen(false);
             }}
-            className="flex items-center space-x-2.5 pl-2 pr-1.5 py-1.5 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-200 group"
+            className="flex items-center space-x-1.5 sm:space-x-2.5 pl-1 pr-0.5 sm:pl-2 sm:pr-1.5 py-1.5 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-200 group"
           >
             <div className="hidden md:flex flex-col items-end">
               <p className="text-sm font-semibold text-slate-900 leading-none tracking-tight capitalize max-w-[180px] truncate">
@@ -865,11 +916,11 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
           {isProfileOpen && (
             <div className="fixed right-3 sm:absolute sm:right-0 top-[76px] sm:top-full mt-0 sm:mt-2 w-[calc(100vw-24px)] sm:w-64 max-w-[280px] bg-white border border-slate-200 rounded-2xl shadow-[0_16px_40px_-8px_rgba(0,0,0,0.18)] py-2 z-50 animate-in fade-in zoom-in-95 duration-200">
               <div className="px-4 py-4 border-b border-slate-100 bg-slate-50/30 flex items-center gap-3">
-                 <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 shadow-sm flex justify-center items-center">
+                 <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 shadow-sm flex justify-center items-center shrink-0">
                     {user?.profileImage ? <img src={avatarSrc} className="w-full h-full object-cover" /> : <User size={18} className="text-slate-400" />}
                  </div>
-                 <div className="overflow-hidden">
-                   <p className="font-semibold text-slate-900 text-sm truncate tracking-tight capitalize">{formatDisplayName(user?.name)}</p>
+                 <div className="overflow-hidden min-w-0">
+                   <p className="font-display font-bold text-slate-900 text-sm truncate tracking-tight capitalize">{formatDisplayName(user?.name)}</p>
                    <p className="text-[10px] text-slate-400 truncate mt-0.5 tracking-tighter">{user?.email}</p>
                  </div>
               </div>
@@ -880,6 +931,12 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                     <Link to="/admin" onClick={closeAllDropdowns} className="flex items-center px-3.5 py-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-sm font-medium transition-all">
                       <Settings size={16} className="mr-3 text-slate-400" /> Admin Dashboard
                     </Link>
+                    <Link to="/admin/sessions" onClick={closeAllDropdowns} className="flex items-center px-3.5 py-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-sm font-medium transition-all">
+                      <Calendar size={16} className="mr-3 text-slate-400" /> Sessions
+                    </Link>
+                    <Link to="/admin/payouts" onClick={closeAllDropdowns} className="flex items-center px-3.5 py-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-sm font-medium transition-all">
+                      <Wallet size={16} className="mr-3 text-slate-400" /> Payout Ledger
+                    </Link>
                   </>
                 ) : (
                   <>
@@ -887,17 +944,17 @@ export default function TopNav({ onOpenSidebar, showLogo = true }: TopNavProps) 
                       <Settings size={16} className="mr-3 text-slate-400" /> Expert Panel
                     </Link>
                     <Link to="/dashboard/profile" onClick={closeAllDropdowns} className="flex items-center px-3.5 py-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-sm font-medium transition-all">
-                      <User size={16} className="mr-3 text-slate-400" /> Profile Settings
+                      <User size={16} className="mr-3 text-slate-400" /> Profile &amp; Hub
                     </Link>
                     <Link to="/dashboard/sessions" onClick={closeAllDropdowns} className="flex items-center px-3.5 py-2.5 rounded-xl hover:bg-slate-50 text-slate-600 hover:text-slate-900 text-sm font-medium transition-all">
-                      <Calendar size={16} className="mr-3 text-slate-400" /> My Sessions
+                      <Calendar size={16} className="mr-3 text-slate-400" /> Interview Sessions
                     </Link>
                   </>
                 )}
               </div>
 
               <div className="border-t border-slate-100 mt-1.5 px-1.5 py-1.5">
-                <button onClick={handleSignOut} className="flex w-full items-center px-3.5 py-2.5 text-rose-600 hover:bg-rose-50 rounded-xl text-sm font-medium transition-all">
+                <button onClick={handleSignOut} className="flex w-full items-center px-3.5 py-2.5 text-rose-600 hover:bg-rose-50 rounded-xl text-sm font-medium transition-all cursor-pointer">
                   <LogOut size={16} className="mr-3" /> Sign Out
                 </button>
               </div>

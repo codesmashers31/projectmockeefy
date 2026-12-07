@@ -1572,7 +1572,7 @@ export const createFreeBooking = async (req, res) => {
                 type: 'booking_request',
                 title: 'New Booking Request Pending Review! 🔔',
                 message: `A candidate (${bookingDetails.candidateName || 'Candidate'}) has requested a free session on ${dt.dateStr} at ${dt.timeSlotStr}. Please review and confirm.`,
-                metadata: { sessionId: session.sessionId, link: '/expert/sessions' }
+                metadata: { sessionId: session.sessionId, link: '/dashboard/sessions' }
             });
 
             // Notify User of Pending Status

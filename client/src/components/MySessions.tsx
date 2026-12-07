@@ -1380,7 +1380,7 @@ const MySessions = ({
         <div className="space-y-3.5 sm:space-y-5">
           {/* Clean Executive Header for Bookings Hub */}
           <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 rounded-2xl border border-blue-200/70 p-3.5 sm:p-5.5 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
-            <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
               <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                 <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] shrink-0">
@@ -1656,7 +1656,7 @@ const MySessions = ({
           <div className="space-y-3.5 sm:space-y-5">
             {/* Clean Executive Header for Saved Shortlist */}
             <div className="relative overflow-hidden bg-gradient-to-br from-white via-[#F8FAFF] to-[#EAF2FF]/80 rounded-2xl border border-blue-200/70 p-3.5 sm:p-5.5 shadow-[0_4px_20px_-6px_rgba(7,85,232,0.12)] animate-saved-card">
-              <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-[#0755E8]/70 via-blue-400/60 to-indigo-500/60 pointer-events-none" />
+              <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
               <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
                 <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                   <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(7,85,232,0.28)] shrink-0">

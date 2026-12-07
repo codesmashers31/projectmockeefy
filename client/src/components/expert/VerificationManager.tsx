@@ -138,18 +138,18 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
 
     return (
         <div className="w-full">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-6">
-                <div>
-                    <h2 className="text-lg font-black text-slate-900">Expert Verification</h2>
-                    <p className="text-xs text-slate-500 font-medium mt-1">Manage your work credentials and Aadhaar number.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-100 pb-4 mb-5">
+                <div className="min-w-0">
+                    <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 tracking-tight">Expert Verification</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">Manage your work credentials and Aadhaar identity.</p>
                 </div>
                 {isVerificationComplete ? (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-300/80 shadow-2xs self-start sm:self-auto">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Verification Documents Complete
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start sm:self-auto whitespace-nowrap">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        Verification Complete
                     </span>
                 ) : (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0755E8] border border-blue-200/90 shadow-2xs self-start sm:self-auto">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0755E8] border border-blue-200 self-start sm:self-auto whitespace-nowrap">
                         Verification In Progress
                     </span>
                 )}
@@ -165,7 +165,7 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                         value={linkedinUrl}
                         onChange={(e) => setLinkedinUrl(e.target.value)}
                         placeholder="https://linkedin.com/in/your-profile"
-                        className={`w-full border rounded-xl px-4 py-2.5 text-sm font-semibold transition-all outline-none ${
+                        className={`w-full border rounded-xl px-3.5 sm:px-4 py-2.5 text-sm font-semibold transition-all outline-none truncate ${
                             !isEditing
                                 ? 'bg-slate-50/70 text-slate-800 border-slate-200/90 shadow-2xs'
                                 : 'bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs'
@@ -173,7 +173,7 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                     />
                     {verification.linkedin && (
                         <a href={verification.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0755E8] hover:underline mt-1">
-                            <ExternalLink className="w-3.5 h-3.5" />
+                            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                             View Current Profile
                         </a>
                     )}
@@ -181,9 +181,9 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                     <div className="space-y-2">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                             <label className="block text-xs font-bold text-slate-700 tracking-wide">Company ID / Offer Letter</label>
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${verification.companyId?.url
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${verification.companyId?.url
                                 ? 'bg-emerald-50 text-emerald-700 border-emerald-300/80'
                                 : 'bg-slate-100 text-slate-600 border-slate-200/90'
                                 }`}>
@@ -191,7 +191,7 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                             </span>
                         </div>
 
-                        <div className={`border rounded-2xl p-6 flex flex-col items-center justify-center text-center transition-all min-h-[220px] shadow-2xs ${isEditing
+                        <div className={`border rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center text-center transition-all min-h-[210px] shadow-2xs ${isEditing
                             ? companyFile
                                 ? 'border-[#0755E8] bg-blue-50/30'
                                 : 'border-dashed border-slate-300 hover:border-[#0755E8] bg-white cursor-pointer'
@@ -209,11 +209,11 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                             )}
 
                             {verification.companyId?.url && !companyFile ? (
-                                <div className="space-y-2.5">
+                                <div className="space-y-2.5 max-w-full">
                                     <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200/90 flex items-center justify-center mx-auto shadow-2xs">
                                         <FileText className="w-6 h-6 text-emerald-600" />
                                     </div>
-                                    <p className="text-sm font-bold text-slate-900">{verification.companyId.name || 'Document Uploaded'}</p>
+                                    <p className="text-sm font-bold text-slate-900 break-all max-w-full">{verification.companyId.name || 'Document Uploaded'}</p>
                                     <a href={getProfileImageUrl(verification.companyId.url)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#0755E8] hover:underline font-bold">
                                         View Document <ExternalLink className="w-3 h-3" />
                                     </a>
@@ -253,11 +253,11 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                     </div>
 
                     <div className="space-y-2">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
                             <label htmlFor="aadhaar-number" className="block text-xs font-bold text-slate-700 tracking-wide">Aadhaar Number</label>
                             {(verification.aadhar?.number || verification.aadhar?.hash || verification.aadhar?.rawNumber || verification.aadhar?.isVerified) && (
-                                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300/80">
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-600" /> Saved & Verified
+                                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-300/80 whitespace-nowrap">
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" /> Saved & Verified
                                 </span>
                             )}
                         </div>
@@ -271,13 +271,13 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                             value={aadhaarInput}
                             onChange={handleAadhaarInputChange}
                             placeholder={verification.aadhar?.number || 'XXXX XXXX XXXX'}
-                            className={`w-full border rounded-xl px-4 py-2.5 text-sm font-mono tracking-wider transition-all outline-none ${
+                            className={`w-full border rounded-xl px-4 py-2.5 font-display text-sm tracking-wider transition-all outline-none ${
                                 !isEditing
-                                    ? 'bg-slate-50/70 text-slate-800 border-slate-200/90 shadow-2xs font-bold'
-                                    : 'bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 shadow-2xs'
+                                    ? 'bg-slate-50/70 text-slate-800 border-slate-200/90 font-bold'
+                                    : 'bg-white text-slate-900 border-slate-300 focus:border-[#0755E8] focus:ring-2 focus:ring-[#0755E8]/20 font-semibold'
                             }`}
                         />
-                        <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                        <p className="text-xs text-slate-500 leading-relaxed">
                             Enter your 12-digit number and save. For your privacy, we store only a masked number and a secure one-way hash; no OTP verification is needed.
                         </p>
                         {isEditing && verification.aadhar?.number && (
@@ -288,7 +288,7 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
 
                 <div className="pt-4 border-t border-slate-100 flex justify-end">
                     {isEditing ? (
-                        <div className="flex gap-3">
+                        <div className="grid grid-cols-2 sm:flex gap-2.5 w-full sm:w-auto">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -298,7 +298,7 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                                     setIsEditing(false);
                                     if (companyInputRef.current) companyInputRef.current.value = '';
                                 }}
-                                className="px-6 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
+                                className="px-4 sm:px-6 py-2.5 border border-slate-200/90 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer text-center whitespace-nowrap"
                             >
                                 Cancel
                             </button>
@@ -306,14 +306,14 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                                 type="button"
                                 onClick={handleSubmit}
                                 disabled={uploading || !hasChanges}
-                                className="flex items-center gap-2 bg-[#0755E8] hover:bg-[#0645C7] text-white px-7 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-[0_2px_8px_rgba(7,85,232,0.28)] transition-all disabled:opacity-60 active:scale-95 cursor-pointer"
+                                className="inline-flex items-center justify-center gap-1.5 bg-[#0755E8] hover:bg-[#0645C7] text-white px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition-all disabled:opacity-60 active:scale-98 cursor-pointer whitespace-nowrap"
                             >
                                 {uploading ? (
                                     <>Saving ({uploadProgress}%)...</>
                                 ) : (
                                     <>
-                                        <Save className="w-4 h-4" />
-                                        Save Verification Details
+                                        <Save className="w-3.5 h-3.5 shrink-0" />
+                                        <span>Save Verification</span>
                                     </>
                                 )}
                             </button>
@@ -322,7 +322,7 @@ export default function VerificationManager({ onUpdate }: VerificationManagerPro
                         <button
                             type="button"
                             onClick={() => setIsEditing(true)}
-                            className="bg-[#0755E8] hover:bg-[#0645C7] text-white px-7 py-2.5 rounded-xl font-bold text-xs sm:text-sm shadow-[0_2px_8px_rgba(7,85,232,0.28)] transition-all active:scale-95 cursor-pointer"
+                            className="w-full sm:w-auto bg-[#0755E8] hover:bg-[#0645C7] text-white px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition-all active:scale-98 cursor-pointer whitespace-nowrap"
                         >
                             Edit Verification Details
                         </button>

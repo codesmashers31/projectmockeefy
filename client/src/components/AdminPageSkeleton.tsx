@@ -18,17 +18,17 @@ interface AdminPageSkeletonProps {
 }
 
 function PageHeadingSkeleton({
-  titleWidth = "w-44 sm:w-56",
-  subtitleWidth = "w-60 sm:w-80",
+  titleWidth = "w-36 sm:w-56 max-w-full",
+  subtitleWidth = "w-44 sm:w-80 max-w-full",
 }: {
   titleWidth?: string;
   subtitleWidth?: string;
 }) {
   return (
     <div className="flex items-center justify-between flex-wrap gap-4 border-b border-slate-200/80 pb-4">
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
         <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-100 border border-slate-200/80 shrink-0 animate-pulse" />
-        <div className="min-w-0 space-y-1.5">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <div className={`h-5 sm:h-6 ${titleWidth} rounded-lg bg-slate-200/80 shimmer-shining`} />
           <div className={`h-3 sm:h-3.5 ${subtitleWidth} rounded-md bg-slate-100 shimmer-shining`} />
         </div>

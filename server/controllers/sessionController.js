@@ -121,7 +121,7 @@ export const createSession = async (req, res) => {
                 type: 'booking_confirmed',
                 title: 'New Session Booked & Payment Received! 🎉',
                 message: `A candidate has booked a session with you on ${dt.dateStr} at ${dt.timeSlotStr}.`,
-                metadata: { sessionId: session.sessionId, link: '/expert/dashboard' }
+                metadata: { sessionId: session.sessionId, link: '/dashboard/sessions' }
             });
         } else {
             // Notify User: Request Pending Mentor Review
@@ -139,7 +139,7 @@ export const createSession = async (req, res) => {
                 type: 'booking_request',
                 title: 'New Booking Request Pending Review! 🔔',
                 message: `A candidate has requested a session on ${dt.dateStr} at ${dt.timeSlotStr}. Please review and accept or decline.`,
-                metadata: { sessionId: session.sessionId, link: '/expert/sessions' }
+                metadata: { sessionId: session.sessionId, link: '/dashboard/sessions' }
             });
         }
 
@@ -598,7 +598,7 @@ export const settleExpertSessionPayout = async ({ session, outcome, reason = '',
                 metadata: {
                     sessionId: sessionId,
                     amount: payoutAmount,
-                    link: '/expert/sessions'
+                    link: '/dashboard/withdraw'
                 }
             }).catch(err => console.error("Notification dispatch error:", err));
 
@@ -2895,7 +2895,7 @@ export const rescheduleSession = async (req, res) => {
             type: 'session_rescheduled',
             title: 'Session Rescheduled',
             message: `Session has been moved to ${dt.dateStr} at ${dt.timeSlotStr}.`,
-            metadata: { sessionId: session.sessionId, link: '/expert/sessions' }
+            metadata: { sessionId: session.sessionId, link: '/dashboard/sessions' }
         });
 
         syncDataChange({

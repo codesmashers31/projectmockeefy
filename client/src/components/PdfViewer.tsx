@@ -26,7 +26,8 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [numPages, setNumPages] = useState<number>(0);
-  const [scale, setScale] = useState<number>(1.15);
+  const [scale, setScale] = useState<number>(1.0);
+  const [fitScale, setFitScale] = useState<number>(1.0);
   const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRefs = useRef<{ [key: number]: HTMLCanvasElement | null }>({});
@@ -63,9 +64,19 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
         const doc = await loadingTask.promise;
         if (isCancelled) return;
 
-        setPdfDoc(doc);
-        setNumPages(doc.numPages);
-        setLoading(false);
+        // Calculate fit-to-width initial scale so mobile & tablet render crisp without squishing
+        const firstPage = await doc.getPage(1);
+        const baseViewport = firstPage.getViewport({ scale: 1 });
+        const availWidth = containerRef.current?.clientWidth || window.innerWidth;
+        const computedFit = Math.min(1.15, Math.max(0.42, (availWidth - 28) / baseViewport.width));
+
+        if (!isCancelled) {
+          setFitScale(computedFit);
+          setScale(computedFit);
+          setPdfDoc(doc);
+          setNumPages(doc.numPages);
+          setLoading(false);
+        }
       } catch (err: any) {
         console.error('PDF load error:', err);
         if (!isCancelled) {
@@ -90,7 +101,7 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
     const renderTasks: any[] = [];
 
     async function renderPages() {
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.max(window.devicePixelRatio || 1, 2);
 
       for (let pageNum = 1; pageNum <= numPages; pageNum++) {
         if (isRenderCancelled) break;
@@ -108,7 +119,7 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
           canvas.width = viewport.width;
           canvas.height = viewport.height;
           canvas.style.width = `${cssViewport.width}px`;
-          canvas.style.height = `${cssViewport.height}px`;
+          canvas.style.height = 'auto';
 
           const context = canvas.getContext('2d');
           if (!context) continue;
@@ -146,15 +157,15 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
 
   // Zoom helpers
   const handleZoomIn = () => {
-    setScale((prev) => Math.min(prev + 0.2, 2.5));
+    setScale((prev) => Math.min(prev + 0.15, 2.5));
   };
 
   const handleZoomOut = () => {
-    setScale((prev) => Math.max(prev - 0.2, 0.6));
+    setScale((prev) => Math.max(prev - 0.15, 0.35));
   };
 
   const handleResetZoom = () => {
-    setScale(1.15);
+    setScale(fitScale);
   };
 
   // Safe manual download only when user clicks "Download" button
@@ -192,72 +203,75 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
   return (
     <div className={`flex flex-col h-full bg-slate-100/90 rounded-xl overflow-hidden border border-gray-200 ${className}`}>
       {/* Top Toolbar for PDF Controls */}
-      <div className="bg-white px-4 py-2.5 border-b border-gray-200 flex items-center justify-between gap-3 flex-shrink-0 shadow-sm z-10">
-        <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-[#004fcb]" />
-          <span className="text-xs font-semibold text-gray-700 truncate max-w-[220px]" title={fileName}>
+      <div className="bg-white px-3 sm:px-4 py-2 sm:py-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 flex-shrink-0 shadow-2xs z-10">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
+          <FileText className="w-4 h-4 text-[#0755E8] shrink-0" />
+          <span className="text-xs font-semibold text-slate-700 truncate" title={fileName}>
             {fileName}
           </span>
           {numPages > 0 && (
-            <span className="text-[11px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium ml-1">
+            <span className="text-[10.5px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap shrink-0">
               {numPages} {numPages === 1 ? 'Page' : 'Pages'}
             </span>
           )}
         </div>
 
-        {/* Zoom Controls */}
-        <div className="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-lg p-0.5">
-          <button
-            onClick={handleZoomOut}
-            disabled={scale <= 0.6 || loading}
-            className="p-1 text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded disabled:opacity-40 transition-colors"
-            title="Zoom Out"
-          >
-            <ZoomOut className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={handleResetZoom}
-            className="px-2 py-0.5 text-[11px] font-semibold text-gray-700 hover:bg-gray-200 rounded transition-colors"
-            title="Reset Zoom"
-          >
-            {Math.round(scale * 100)}%
-          </button>
-          <button
-            onClick={handleZoomIn}
-            disabled={scale >= 2.5 || loading}
-            className="p-1 text-gray-600 hover:text-gray-900 hover:bg-gray-200 rounded disabled:opacity-40 transition-colors"
-            title="Zoom In"
-          >
-            <ZoomIn className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
+          {/* Zoom Controls */}
+          <div className="flex items-center gap-0.5 sm:gap-1 bg-slate-50 border border-slate-200 rounded-lg p-0.5">
+            <button
+              onClick={handleZoomOut}
+              disabled={scale <= 0.35 || loading}
+              className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-200 rounded disabled:opacity-40 transition-colors cursor-pointer"
+              title="Zoom Out"
+            >
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={handleResetZoom}
+              className="px-1.5 sm:px-2 py-0.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-200 rounded transition-colors cursor-pointer whitespace-nowrap"
+              title="Fit to screen"
+            >
+              {Math.round(scale * 100)}%
+            </button>
+            <button
+              onClick={handleZoomIn}
+              disabled={scale >= 2.5 || loading}
+              className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-200 rounded disabled:opacity-40 transition-colors cursor-pointer"
+              title="Zoom In"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+          </div>
 
-        {/* Action Buttons: Open & Download */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleOpenNewTab}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-lg text-xs font-medium transition-colors shadow-sm"
-            title="Open PDF in new tab"
-          >
-            <ExternalLink className="w-3.5 h-3.5 text-gray-500" />
-            <span className="hidden sm:inline">Open New Tab</span>
-          </button>
+          {/* Action Buttons: Open & Download */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              onClick={handleOpenNewTab}
+              className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-lg text-xs font-medium transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+              title="Open PDF in new tab"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+              <span className="hidden sm:inline">Open New Tab</span>
+            </button>
 
-          <button
-            onClick={handleDownload}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#004fcb] hover:bg-[#003bb5] text-white rounded-lg text-xs font-semibold transition-colors shadow-sm"
-            title="Download PDF File"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download PDF</span>
-          </button>
+            <button
+              onClick={handleDownload}
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-lg text-xs font-semibold transition-colors shadow-2xs cursor-pointer whitespace-nowrap"
+              title="Download PDF File"
+            >
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Download PDF</span>
+              <span className="sm:hidden">Save PDF</span>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Main Document Scroll View Area */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-y-auto overflow-x-auto p-4 sm:p-6 flex flex-col items-center gap-6"
+        className="flex-1 overflow-y-auto overflow-x-auto p-2.5 sm:p-6 flex flex-col items-center gap-4 sm:gap-6"
       >
         {loading && (
           <div className="my-auto flex flex-col items-center justify-center p-8 bg-white rounded-2xl shadow-sm border border-gray-100 max-w-sm text-center">
@@ -303,12 +317,12 @@ export default function PdfViewer({ url, fileName = 'document.pdf', className = 
                 className="flex flex-col items-center group"
               >
                 {/* PDF Page Canvas */}
-                <div className="bg-white rounded shadow-md border border-gray-300 overflow-hidden transition-shadow group-hover:shadow-lg">
+                <div className="bg-white rounded shadow-md border border-slate-300 overflow-hidden transition-shadow group-hover:shadow-lg">
                   <canvas
                     ref={(el) => {
                       canvasRefs.current[pageNum] = el;
                     }}
-                    className="block max-w-full"
+                    className={scale > fitScale + 0.05 ? "block" : "block max-w-full"}
                   />
                 </div>
 

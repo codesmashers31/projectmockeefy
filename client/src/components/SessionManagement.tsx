@@ -267,22 +267,22 @@ export default function SessionManagement() {
 
   return (
     // MAIN CONTAINER - Uses fixed height to enable inner column scrolling
-    <div className="flex flex-col lg:flex-row gap-6 h-full overflow-hidden p-6 md:p-8">
+    <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 h-full overflow-hidden p-3 sm:p-5 lg:p-8">
 
       {/* LEFT/CENTER: Session List */}
-      <div className={`flex flex-col flex-1 bg-white rounded-2xl shadow-xs border border-gray-200 overflow-hidden transition-all duration-300 ${selectedSession ? 'lg:flex-[2]' : 'lg:flex-[3]'}`}>
+      <div className={`flex flex-col flex-1 bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden transition-all duration-300 ${selectedSession ? 'lg:flex-[2]' : 'lg:flex-[3]'}`}>
 
         {/* Sticky Header */}
-        <div className="p-6 border-b border-gray-100 bg-white z-10 flex flex-col gap-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-bold text-gray-900 tracking-tight">Sessions</h2>
-              <p className="text-sm text-gray-500">Manage and monitor all platform consultations</p>
+        <div className="p-4 sm:p-6 border-b border-slate-100 bg-white z-10 flex flex-col gap-3 sm:gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Sessions</h2>
+              <p className="text-xs sm:text-sm text-slate-500 truncate">Manage and monitor all platform consultations</p>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={fetchSessions}
-                className="p-2 text-gray-500 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 transition-colors"
+                className="p-2 text-slate-500 hover:text-[#0755E8] bg-slate-50 hover:bg-blue-50 rounded-xl border border-slate-200 transition-colors cursor-pointer"
                 title="Refresh"
               >
                 <RefreshCw size={18} className={loading ? "animate-spin" : ""} />
@@ -290,28 +290,29 @@ export default function SessionManagement() {
             </div>
           </div>
 
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
-                placeholder="Search by expert, user, email, or session ID..."
+                placeholder="Search expert, user, email, ID..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-[#0755E8]/15 focus:border-[#0755E8] transition-all"
               />
             </div>
-            <div className="flex items-center gap-2">
-              <Filter size={16} className="text-gray-400" />
+            <div className="flex items-center gap-2 shrink-0">
+              <Filter size={16} className="text-slate-400 shrink-0" />
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-[#0755E8]/15 focus:border-[#0755E8] transition-all cursor-pointer"
               >
                 <option value="All">All Status</option>
                 <option value="Confirmed">Confirmed</option>
                 <option value="Completed">Completed</option>
                 <option value="Cancelled">Cancelled</option>
+                <option value="CANDIDATE_NO_SHOW">No Show</option>
                 <option value="Pending">Pending</option>
               </select>
             </div>

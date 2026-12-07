@@ -229,7 +229,7 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
       notification.title?.toLowerCase().includes("meeting") ||
       notification.message?.toLowerCase().includes("session")
     ) {
-      navigate(user?.userType === "expert" ? "/expert/dashboard" : "/my-sessions");
+      navigate(user?.userType?.toLowerCase() === "expert" ? "/dashboard/sessions" : "/my-sessions");
     }
   };
 
@@ -463,7 +463,7 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
               onClick={closeAllDropdowns}
             >
               <MockeefyLogo className="h-8.5 w-8.5 sm:h-9 sm:w-9" variant="brand" />
-              <span className="text-[19px] sm:text-[20px] font-sans font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
+              <span className="text-[19px] sm:text-[20px] font-logo font-extrabold tracking-tight text-[#0755E8] group-hover:text-[#0645C7] transition-colors">
                 Mockeefy
               </span>
             </Link>

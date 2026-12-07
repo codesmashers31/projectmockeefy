@@ -70,20 +70,20 @@ export default function Reports() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center justify-between">
+        <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-8rem)] space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Reports & Certifications</h1>
-                    <p className="text-gray-500 mt-1">Review interview performance and issue certificates.</p>
+                    <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Reports &amp; Certifications</h1>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1">Review interview performance and issue certificates.</p>
                 </div>
-                <div className="flex gap-2">
-                    <button onClick={fetchReports} disabled={loading} className="flex items-center gap-2 bg-white border border-gray-300 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 disabled:opacity-60">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                    <div className="relative flex-1 md:w-64 min-w-0">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                        <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} type="search" placeholder="Search reports..." className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0755E8]/20 focus:border-[#0755E8]" />
+                    </div>
+                    <button onClick={fetchReports} disabled={loading} className="flex items-center justify-center gap-2 bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl text-sm font-medium hover:bg-blue-50 hover:text-[#0755E8] disabled:opacity-60 shrink-0 cursor-pointer">
                         <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Refresh
                     </button>
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} type="search" placeholder="Search..." className="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#004fcb]" />
-                    </div>
                 </div>
             </div>
 
@@ -94,8 +94,9 @@ export default function Reports() {
                 </div>
             )}
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                <table className="w-full text-left">
+            <div className="bg-white rounded-xl shadow-2xs border border-slate-200 overflow-hidden">
+                <div className="overflow-x-auto">
+                <table className="w-full min-w-[680px] text-left">
                     <thead className="bg-gray-50 border-b border-gray-100">
                         <tr>
                             <th className="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Candidate & Expert</th>
@@ -157,13 +158,14 @@ export default function Reports() {
                         ))}
                         {filteredReports.length === 0 && (
                             <tr>
-                                <td colSpan={5} className="px-6 py-12 text-center text-sm text-gray-500">
+                                <td colSpan={5} className="px-6 py-12 text-left sm:text-center text-sm text-slate-500">
                                     {searchQuery ? 'No reports match your search.' : 'No interview reports have been submitted yet.'}
                                 </td>
                             </tr>
                         )}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     );

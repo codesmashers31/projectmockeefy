@@ -176,16 +176,16 @@ export default function SkillManagement() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Skill Management</h1>
-                    <p className="text-gray-500 mt-1">Define specific skills and competencies for each category.</p>
+                    <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Skill Management</h1>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1">Define specific skills and competencies for each category.</p>
                 </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <div className="flex flex-col md:flex-row gap-6">
-                    {/* Sidebar: Categories */}
-                    <div className="w-full md:w-64 space-y-2">
-                        <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-3">Categories</h3>
+            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-4 sm:p-6">
+                <div className="flex flex-col md:flex-row gap-5 sm:gap-6">
+                    {/* Sidebar: Categories (horizontal pill strip on mobile, column on md+) */}
+                    <div className="w-full md:w-64 shrink-0 space-y-2">
+                        <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Categories</h3>
                         {categoriesError && (
                             <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
                                 <p>{categoriesError}</p>
@@ -198,18 +198,22 @@ export default function SkillManagement() {
                                     <div key={index} className="h-11 rounded-xl bg-slate-100 shimmer-shining" />
                                 ))}
                             </div>
-                        ) : categories.map((cat, idx) => (
-                            <button
-                                key={cat.id || cat._id || idx}
-                                onClick={() => setSelectedCategory(cat.id || cat._id!)}
-                                className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium transition-colors ${selectedCategory === (cat.id || cat._id)
-                                    ? 'bg-[#004fcb] text-white shadow-md'
-                                    : 'text-gray-600 hover:bg-gray-100'
-                                    }`}
-                            >
-                                {cat.name}
-                            </button>
-                        ))}
+                        ) : (
+                            <div className="flex md:flex-col gap-2 overflow-x-auto pb-2 md:pb-0 thin-scrollbar">
+                                {categories.map((cat, idx) => (
+                                    <button
+                                        key={cat.id || cat._id || idx}
+                                        onClick={() => setSelectedCategory(cat.id || cat._id!)}
+                                        className={`shrink-0 md:w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap md:whitespace-normal cursor-pointer ${selectedCategory === (cat.id || cat._id)
+                                            ? 'bg-[#0755E8] text-white shadow-xs'
+                                            : 'text-slate-600 bg-slate-50 md:bg-transparent hover:bg-slate-100'
+                                            }`}
+                                    >
+                                        {cat.name}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                         {!categoriesLoading && !categoriesError && categories.length === 0 && (
                             <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-500">No categories are available yet.</p>
                         )}

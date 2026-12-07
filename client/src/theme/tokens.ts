@@ -39,27 +39,28 @@ export const brandTokens = {
     infoBg: '#EFF6FF',
   },
 
-  // Typography scale (Source Sans 3)
+  // Typography scale (Inter UI + Plus Jakarta Sans Display)
   typography: {
-    fontFamily: '"Source Sans 3", "Segoe UI", Arial, sans-serif',
+    fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    displayFontFamily: '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
     pageTitle: {
-      fontSize: '1.875rem', // 30px
-      lineHeight: '1.25',
-      fontWeight: '700',
+      fontSize: '1.75rem', // 28px
+      lineHeight: '1.22',
+      fontWeight: '800',
     },
     sectionHeading: {
-      fontSize: '1.375rem', // 22px
+      fontSize: '1.25rem', // 20px
       lineHeight: '1.3',
-      fontWeight: '600',
+      fontWeight: '700',
     },
     cardTitle: {
-      fontSize: '1.0625rem', // 17px
+      fontSize: '1rem', // 16px
       lineHeight: '1.35',
-      fontWeight: '600',
+      fontWeight: '700',
     },
     bodyText: {
-      fontSize: '0.9375rem', // 15px
-      lineHeight: '1.5',
+      fontSize: '0.875rem', // 14px
+      lineHeight: '1.55',
       fontWeight: '400',
     },
     navLabel: {
@@ -68,19 +69,19 @@ export const brandTokens = {
       fontWeight: '600',
     },
     formLabel: {
-      fontSize: '0.875rem', // 14px
+      fontSize: '0.8125rem', // 13px
       lineHeight: '1.4',
       fontWeight: '600',
     },
     supportingText: {
-      fontSize: '0.84375rem', // 13.5px
-      lineHeight: '1.45',
+      fontSize: '0.8125rem', // 13px
+      lineHeight: '1.48',
       fontWeight: '400',
     },
     metadata: {
-      fontSize: '0.78125rem', // 12.5px
+      fontSize: '0.75rem', // 12px
       lineHeight: '1.4',
-      fontWeight: '400',
+      fontWeight: '500',
     },
     button: {
       fontSize: '0.875rem', // 14px

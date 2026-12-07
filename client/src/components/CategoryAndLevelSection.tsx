@@ -121,42 +121,44 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
 
   return (
     <div className="w-full space-y-6">
-      <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
-        <div className="p-2.5 bg-blue-50 rounded-xl text-blue-600 shrink-0">
+      <div className="flex items-start sm:items-center gap-3 border-b border-slate-100 pb-4">
+        <div className="p-2.5 bg-blue-50 border border-blue-200/80 rounded-xl text-[#0755E8] shrink-0">
           <Award className="w-5 h-5" />
         </div>
-        <div>
-          <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
-            Category & Level
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-display text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+              Category &amp; Level
+            </h3>
             {isCompleted ? (
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
                 <Check className="w-3.5 h-3.5 text-emerald-600" /> Completed
               </span>
             ) : (
-              <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-300/80 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500" /> Action Required
               </span>
             )}
-          </h3>
-          <p className="text-xs text-slate-500 font-medium mt-1">Configure your expertise category and choose your expert levels.</p>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">Configure your expertise category and expert booking levels.</p>
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="space-y-5">
         {!isEditing ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-slate-50/70 border border-slate-200/90 rounded-2xl p-5 space-y-2.5 shadow-2xs">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Expertise Category</label>
-              <p className="text-base sm:text-lg font-extrabold text-slate-900">{selectedCategory || "Not specified"}</p>
-              <p className="text-xs text-slate-500 font-medium">Your primary consulting domain for mock interviews and candidate sessions.</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-slate-50/75 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-2">
+              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Expertise Category</label>
+              <p className="font-display text-base sm:text-lg font-bold text-slate-900">{selectedCategory || "Not specified"}</p>
+              <p className="text-xs text-slate-500 leading-relaxed">Your primary consulting domain for mock interviews and candidate sessions.</p>
             </div>
 
-            <div className="bg-slate-50/70 border border-slate-200/90 rounded-2xl p-5 space-y-2.5 shadow-2xs">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Active Expert Levels</label>
-              <div className="flex flex-wrap gap-2 pt-0.5">
+            <div className="bg-slate-50/75 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-2">
+              <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Active Expert Levels</label>
+              <div className="flex flex-wrap gap-1.5 pt-0.5">
                 {selectedLevels.length > 0 ? (
                   selectedLevels.map((level) => (
-                    <span key={level} className="bg-[#0755E8]/[0.08] text-[#0755E8] border border-[#0755E8]/20 px-3.5 py-1.5 rounded-xl text-xs font-extrabold shadow-2xs inline-flex items-center gap-1.5">
+                    <span key={level} className="bg-blue-50 text-[#0755E8] border border-blue-200/80 px-3 py-1 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#0755E8]" />
                       {level}
                     </span>
@@ -165,7 +167,7 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
                   <span className="text-xs text-slate-400 italic">No levels selected yet</span>
                 )}
               </div>
-              <p className="text-xs text-slate-500 font-medium">Tiers candidates can select when booking an interview with you.</p>
+              <p className="text-xs text-slate-500 leading-relaxed">Tiers candidates can select when booking an interview with you.</p>
             </div>
           </div>
         ) : (
@@ -221,16 +223,16 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
           </div>
         )}
 
-        <div className="pt-6 border-t border-slate-100 flex items-center justify-end">
+        <div className="pt-5 border-t border-slate-100 flex items-center justify-end">
           {isEditing ? (
-            <div className="flex items-center gap-3">
+            <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => {
                   fetchInitialData();
                   setIsEditing(false);
                 }}
-                className="px-6 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-95"
+                className="px-4 sm:px-6 py-2.5 border border-slate-200/90 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer active:scale-98 text-center whitespace-nowrap"
               >
                 Cancel
               </button>
@@ -238,18 +240,18 @@ export default function CategoryAndLevelSection({ onUpdate, profileData, isMissi
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+                className="px-4 sm:px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer active:scale-98 text-center whitespace-nowrap"
               >
-                {saving ? "Saving Changes..." : "Save Settings"}
+                {saving ? "Saving..." : "Save Settings"}
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="w-full sm:w-auto px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-bold text-xs sm:text-sm transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] hover:shadow-[0_4px_16px_rgba(7,85,232,0.35)] cursor-pointer active:scale-95"
+              className="w-full sm:w-auto px-6 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm cursor-pointer active:scale-98 whitespace-nowrap"
             >
-              Edit Category & Level
+              Edit Category &amp; Level
             </button>
           )}
         </div>

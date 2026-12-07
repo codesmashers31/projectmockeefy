@@ -66,27 +66,27 @@ function QuickActionCard({
   return (
     <button
       onClick={onClick}
-      className={`w-full group flex items-center justify-between p-2.5 sm:p-3 bg-white hover:bg-slate-50/60 border border-slate-200/90 rounded-xl ${borderHoverClass} hover:shadow-xs hover:ring-2 transition-all duration-200 text-left cursor-pointer`}
+      className={`w-full group flex items-center justify-between gap-2.5 p-2.5 sm:p-3 bg-white hover:bg-slate-50/70 border border-slate-200/90 rounded-xl ${borderHoverClass} hover:shadow-xs hover:ring-2 transition-all duration-200 text-left cursor-pointer`}
     >
-      <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
         <div className={`w-9 h-9 rounded-xl bg-gradient-to-tr ${gradientClass} flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105`}>
           {icon}
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#0755E8] transition-colors truncate">
+            <h4 className="font-display text-[13px] font-bold text-slate-900 group-hover:text-[#0755E8] transition-colors leading-tight">
               {title}
             </h4>
             {badge && (
-              <span className={`text-[9.5px] font-bold px-1.5 py-0.2 rounded-full border shrink-0 ${badgeColorClass}`}>
+              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${badgeColorClass}`}>
                 {badge}
               </span>
             )}
           </div>
-          <p className="text-[11px] text-slate-500 truncate mt-0.5">{description}</p>
+          <p className="text-[11.5px] text-slate-500 leading-snug mt-0.5">{description}</p>
         </div>
       </div>
-      <div className="w-6 h-6 rounded-lg bg-slate-50 group-hover:bg-blue-50 border border-slate-200/60 group-hover:border-blue-200 flex items-center justify-center shrink-0 ml-2 transition-all">
+      <div className="w-6 h-6 rounded-lg bg-slate-50 group-hover:bg-blue-50 border border-slate-200/60 group-hover:border-blue-200 flex items-center justify-center shrink-0 transition-all">
         <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0755E8] group-hover:translate-x-0.5 transition-all" />
       </div>
     </button>
@@ -347,111 +347,245 @@ export default function DashboardIndex() {
 
   if (isAuthLoading || loading) return <ExpertPageSkeleton variant="dashboard" />;
 
+  const completedCount = allSessions.filter((s) => s.status?.toLowerCase() === "completed").length;
+
+  const kpiCards = [
+    {
+      title: "Total Sessions",
+      value: stats.totalSessions,
+      subtitle: stats.totalSessions === 0 ? "No sessions yet" : `${completedCount} completed`,
+      onClick: () => navigate("/dashboard/sessions"),
+      icon: <Box className="w-3.5 h-3.5 stroke-[2.2]" />,
+      cardBg: "from-[#EFF6FF] via-[#F8FAFF] to-[#DBEAFE]/40 border-blue-200/80 hover:border-blue-300",
+      iconBg: "from-blue-600 to-indigo-600 shadow-blue-500/25",
+      arrowClass: "border-blue-100 text-blue-600",
+      titleColor: "text-blue-800",
+      waveColor: "text-blue-500/70",
+    },
+    {
+      title: "Upcoming",
+      value: stats.upcomingSessions,
+      subtitle: "Next 7 days",
+      onClick: () => navigate("/dashboard/sessions"),
+      icon: <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2]" />,
+      cardBg: "from-[#ECFDF5] via-[#F7FCF9] to-[#D1FAE5]/40 border-emerald-200/80 hover:border-emerald-300",
+      iconBg: "from-emerald-600 to-teal-500 shadow-emerald-500/25",
+      arrowClass: "border-emerald-100 text-emerald-600",
+      titleColor: "text-emerald-800",
+      waveColor: "text-emerald-500/70",
+    },
+    {
+      title: "Wallet Balance",
+      value: `₹${formatCurrency(stats.walletBalance)}`,
+      subtitle: "Withdrawable",
+      onClick: () => navigate("/dashboard/withdraw"),
+      icon: <Wallet className="w-3.5 h-3.5 stroke-[2.2]" />,
+      cardBg: "from-[#FFFBEB] via-[#FFFEFA] to-[#FEF3C7]/40 border-amber-200/80 hover:border-amber-300",
+      iconBg: "from-amber-500 to-amber-600 shadow-amber-500/25",
+      arrowClass: "border-amber-200 text-amber-600",
+      titleColor: "text-amber-800",
+      waveColor: "text-amber-500/70",
+    },
+    {
+      title: "Total Earnings",
+      value: formattedRevenue,
+      subtitle: "Current month",
+      onClick: () => navigate("/dashboard/reports"),
+      icon: <IndianRupee className="w-3.5 h-3.5 stroke-[2.2]" />,
+      cardBg: "from-[#FFF1F2] via-[#FFF8F8] to-[#FFE4E6]/40 border-rose-200/80 hover:border-rose-300",
+      iconBg: "from-rose-500 to-rose-600 shadow-rose-500/25",
+      arrowClass: "border-rose-100 text-rose-600",
+      titleColor: "text-rose-800",
+      waveColor: "text-rose-500/70",
+    },
+  ];
+
+  const guidanceSteps = [
+    {
+      num: 1,
+      title: "Join 2 Mins Prior",
+      desc: "Google Meet initializes automatically at slot start. Check audio, camera & coding setup.",
+      tag: "Punctuality Protocol",
+      tagIcon: <Clock className="w-3 h-3" />,
+      numBadgeClass: "bg-blue-50 text-[#0755E8] border-blue-200/70",
+      tagClass: "text-[#0755E8]",
+    },
+    {
+      num: 2,
+      title: "Structured Debrief",
+      desc: "Reserve 5–8 mins at the end for actionable verbal guidance and rubric score breakdown.",
+      tag: "Actionable Feedback",
+      tagIcon: <Sparkles className="w-3 h-3" />,
+      numBadgeClass: "bg-purple-50 text-purple-700 border-purple-200/70",
+      tagClass: "text-purple-700",
+    },
+    {
+      num: 3,
+      title: "Submit Review",
+      desc: "Submit candidate review within 24h to unlock instant wallet credits & candidate alerts.",
+      tag: "Instant Payout",
+      tagIcon: <CheckCircle2 className="w-3 h-3" />,
+      numBadgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200/70",
+      tagClass: "text-emerald-700",
+    },
+  ];
+
+  const mentorshipTiers = [
+    {
+      title: "1:1 Live Mock Interview",
+      badge: "Popular",
+      duration: "45 mins",
+      topic: "Coding & System Design",
+      price: "₹999",
+      cardClass: "from-blue-50/70 via-indigo-50/20 to-white border-blue-200/80 border-l-[#0755E8] hover:border-blue-400",
+      badgeClass: "bg-blue-100 text-[#0755E8] border-blue-200/70",
+      hoverText: "group-hover:text-[#0755E8]",
+    },
+    {
+      title: "System Architecture Deep Dive",
+      badge: "Advanced",
+      duration: "60 mins",
+      topic: "Scalability & DB Review",
+      price: "₹1,499",
+      cardClass: "from-purple-50/60 via-fuchsia-50/20 to-white border-purple-200/80 border-l-purple-600 hover:border-purple-400",
+      badgeClass: "bg-purple-100 text-purple-700 border-purple-200/70",
+      hoverText: "group-hover:text-purple-700",
+    },
+    {
+      title: "Resume & Portfolio Audit",
+      badge: "Fast Track",
+      duration: "30 mins",
+      topic: "ATS & Project Feedback",
+      price: "₹499",
+      cardClass: "from-amber-50/60 via-orange-50/20 to-white border-amber-200/80 border-l-amber-500 hover:border-amber-400",
+      badgeClass: "bg-amber-100 text-amber-800 border-amber-200/70",
+      hoverText: "group-hover:text-amber-800",
+    },
+  ];
+
   return (
-    <div className="sidebar-main-card relative w-full rounded-2xl border border-blue-200/80 bg-gradient-to-b from-[#DCEBFF] via-[#F4F8FF] to-white p-3.5 sm:p-5 md:p-6 shadow-[0_8px_32px_-12px_rgba(7,85,232,0.08)] overflow-hidden font-sans text-left animate-in fade-in duration-200">
-      {/* Decorative ambient blue lighting - Vivid & clearly visible */}
-      <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-blue-400/35 via-indigo-300/25 to-transparent blur-3xl pointer-events-none" />
-      <div className="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-gradient-to-br from-sky-400/25 via-blue-200/20 to-transparent blur-2xl pointer-events-none" />
-      <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-blue-200/30 via-blue-100/10 to-transparent pointer-events-none" />
+    <div className="sidebar-main-card relative w-full rounded-2xl border border-blue-200/80 bg-gradient-to-b from-[#E5F0FF]/80 via-[#F6F9FF] to-white shadow-[0_8px_32px_-12px_rgba(7,85,232,0.08)] overflow-hidden font-sans text-left animate-in fade-in duration-200">
+      {/* Feathered sapphire top accent hairline matching Candidate cards */}
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#0755E8]/45 to-transparent" />
+
+      {/* Subtle ambient background glows */}
+      <div className="absolute -top-16 -right-16 w-80 h-80 rounded-full bg-gradient-to-br from-blue-400/25 via-indigo-300/20 to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute -top-12 -left-12 w-64 h-64 rounded-full bg-gradient-to-br from-sky-400/20 via-blue-200/15 to-transparent blur-2xl pointer-events-none" />
 
       {/* Content Layer */}
-      <div className="relative z-10 space-y-4 sm:space-y-5">
-        {/* 1. Executive Mentor Header Banner with Luminous Soft Gradient (Theme Matched, Non-Collapsing) */}
-        <div className="relative rounded-2xl border border-blue-200/90 bg-gradient-to-r from-[#D8E9FF] via-[#EFF6FF] to-white p-4 sm:p-5 shadow-xs overflow-hidden">
-          {/* Subtle ambient lighting glows */}
-          <div className="absolute -top-12 -right-12 w-64 h-64 rounded-full bg-gradient-to-br from-blue-400/30 to-indigo-300/20 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-10 -left-10 w-52 h-52 rounded-full bg-gradient-to-tr from-sky-300/25 to-blue-200/15 blur-xl pointer-events-none" />
+      <div className="relative z-10 p-2.5 sm:p-5 md:p-6 space-y-3 sm:space-y-4.5">
+        {/* 1. Executive Mentor Header Banner */}
+        <div className="relative rounded-2xl border border-blue-200/85 bg-gradient-to-r from-[#DCEBFF] via-[#EFF6FF] to-white p-3 sm:p-5 shadow-xs overflow-hidden">
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+            {/* Identity Row */}
+            <div className="space-y-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative shrink-0">
+                  <img
+                    src={getProfileImageUrl(expertProfile?.photoUrl || user?.profilePhoto, user?.name)}
+                    alt={user?.name || "Expert"}
+                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border-2 border-white shadow-sm ring-2 ring-blue-500/20 bg-slate-100"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'Expert')}&background=0755E8&color=fff&bold=true`;
+                    }}
+                  />
+                  <span
+                    className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white shadow-xs"
+                    title="Online & Accepting Bookings"
+                  />
+                </div>
 
-          <div className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3.5 sm:gap-4">
-            {/* Left: Mentor Identity & Status with Clean Alignment */}
-            <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
-              <div className="relative shrink-0">
-                <img
-                  src={getProfileImageUrl(expertProfile?.photoUrl || user?.profilePhoto, user?.name)}
-                  alt={user?.name || "Expert"}
-                  className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border-2 border-white shadow-md ring-2 ring-blue-500/20 bg-slate-100"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user?.name || 'Expert')}&background=0755E8&color=fff&bold=true`;
-                  }}
-                />
-                <span
-                  className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white shadow-xs animate-pulse"
-                  title="Online & Accepting Bookings"
-                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h1 className="font-display text-lg sm:text-xl font-bold text-slate-900 tracking-tight capitalize truncate leading-snug">
+                      {formatDisplayName(user?.name || expertProfile?.name || "Expert Mentor")}
+                    </h1>
+                    <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 bg-emerald-50 border border-emerald-200/90 rounded-full text-[10.5px] font-semibold text-emerald-700 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      Accepting Bookings
+                    </span>
+                    <span className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold shrink-0 border ${
+                      isExpertApproved
+                        ? "bg-emerald-50 border-emerald-200/90 text-emerald-700"
+                        : isUnderReview
+                        ? "bg-blue-50 border-blue-200/90 text-[#0755E8]"
+                        : "bg-amber-50 border-amber-200/90 text-amber-700"
+                    }`}>
+                      <ShieldCheck className={`w-3 h-3 ${isExpertApproved ? "text-emerald-600" : isUnderReview ? "text-[#0755E8]" : "text-amber-600"}`} />
+                      {isExpertApproved ? "Approved Mentor" : isUnderReview ? "Under Review" : "In Setup"}
+                    </span>
+                  </div>
+
+                  <div className="text-[12.5px] text-slate-600 font-medium flex items-center gap-1.5 flex-wrap mt-0.5">
+                    <span className="text-slate-800 font-semibold capitalize">
+                      {expertProfile?.title || (user?.title ? user.title : "") || "Mentor Profile"}
+                    </span>
+                    {expertProfile?.company && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span className="font-medium text-slate-700 inline-flex items-center gap-1 capitalize">
+                          <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          {expertProfile.company}
+                        </span>
+                      </>
+                    )}
+                    {expertProfile?.category && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-[#0755E8] font-semibold bg-blue-50/90 px-2 py-0.5 rounded-md border border-blue-100 text-[11px]">
+                          {expertProfile.category}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              <div className="min-w-0 space-y-0.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight capitalize truncate">
-                    {formatDisplayName(user?.name || expertProfile?.name || "Expert Mentor")}
-                  </h1>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-emerald-50 border border-emerald-200/90 rounded-full shadow-2xs text-[10px] font-bold text-emerald-700 uppercase tracking-wide shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Accepting Bookings
-                  </span>
-                  <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full shadow-2xs text-[10px] font-bold shrink-0 border ${
-                    isExpertApproved
-                      ? "bg-emerald-50 border-emerald-200/90 text-emerald-700"
-                      : isUnderReview
-                      ? "bg-blue-50 border-blue-200/90 text-[#0755E8]"
-                      : "bg-amber-50 border-amber-200/90 text-amber-700"
-                  }`}>
-                    <ShieldCheck className={`w-3 h-3 ${isExpertApproved ? "text-emerald-600" : isUnderReview ? "text-[#0755E8]" : "text-amber-600"}`} />
-                    {isExpertApproved ? "Approved Mentor" : isUnderReview ? "Waiting for Admin Approval" : "Mentor In Setup"}
-                  </span>
-                </div>
-
-                <div className="text-xs text-slate-600 font-medium flex items-center gap-2 flex-wrap">
-                  <span className="text-slate-800 font-bold capitalize">
-                    {expertProfile?.title || (user?.title ? user.title : "") || "Mentor Profile"}
-                  </span>
-                  {expertProfile?.company && (
-                    <>
-                      <span className="w-1 h-1 rounded-full bg-slate-300 shrink-0" />
-                      <span className="font-bold text-slate-800 flex items-center gap-1 capitalize">
-                        <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
-                        {expertProfile.company}
-                      </span>
-                    </>
-                  )}
-                  {expertProfile?.category && (
-                    <>
-                      <span className="w-1 h-1 rounded-full bg-slate-300 shrink-0" />
-                      <span className="text-[#0755E8] font-bold bg-blue-50/80 px-1.5 py-0.5 rounded-md border border-blue-100 text-[11px]">
-                        {expertProfile.category}
-                      </span>
-                    </>
-                  )}
-                </div>
+              {/* Clean Mobile Status Badges Row */}
+              <div className="flex sm:hidden items-center gap-1.5 flex-wrap">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 border border-emerald-200/90 rounded-full text-[10px] font-semibold text-emerald-700 whitespace-nowrap">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  Accepting Bookings
+                </span>
+                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap ${
+                  isExpertApproved
+                    ? "bg-emerald-50 border-emerald-200/90 text-emerald-700"
+                    : isUnderReview
+                    ? "bg-blue-50 border-blue-200/90 text-[#0755E8]"
+                    : "bg-amber-50 border-amber-200/90 text-amber-700"
+                }`}>
+                  <ShieldCheck className={`w-3 h-3 ${isExpertApproved ? "text-emerald-600" : isUnderReview ? "text-[#0755E8]" : "text-amber-600"}`} />
+                  {isExpertApproved ? "Approved Mentor" : isUnderReview ? "Under Review" : "In Setup"}
+                </span>
               </div>
             </div>
 
-            {/* Right: Clean Action Buttons Aligned Without Any Collapsing or Squeezing */}
-            <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+            {/* Responsive Action Buttons: 2-column grid + full-width CTA on mobile, crisp row on tablet/desktop */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
               <button
                 onClick={() => navigate("/dashboard/reports")}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 bg-white border border-slate-200/90 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-slate-200/90 text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
               >
-                <FileText className="w-3.5 h-3.5 text-slate-500" />
-                <span>Download Report</span>
+                <FileText className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                <span>Reports</span>
               </button>
 
               {user?.id && (
                 <button
                   onClick={() => window.open(`/expert-profile/${user.id}`, "_blank")}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 sm:py-2 bg-white border border-blue-200 text-[#0755E8] text-xs font-bold rounded-lg hover:bg-blue-50/80 transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white border border-blue-200 text-[#0755E8] text-xs font-semibold rounded-xl hover:bg-blue-50/80 transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
                   title="Public View"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#0755E8]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
                   <span>Public View</span>
                 </button>
               )}
 
               <button
                 onClick={() => navigate("/dashboard/availability")}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 sm:py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-bold rounded-lg transition-all shadow-sm shadow-[#0755E8]/25 hover:shadow-md cursor-pointer whitespace-nowrap active:scale-95"
+                className={`${user?.id ? "col-span-2 sm:col-span-1" : ""} inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-semibold rounded-xl transition-all shadow-sm shadow-[#0755E8]/25 hover:shadow-md cursor-pointer whitespace-nowrap active:scale-95`}
               >
-                <CalendarPlus className="w-3.5 h-3.5" />
+                <CalendarPlus className="w-3.5 h-3.5 shrink-0" />
                 <span>Set Availability</span>
               </button>
             </div>
@@ -460,58 +594,58 @@ export default function DashboardIndex() {
 
         {/* Under Review or Incomplete Profile Alert */}
         {isUnderReview ? (
-          <div className="bg-gradient-to-r from-blue-50/95 via-indigo-50/50 to-blue-50/40 border border-blue-200/90 rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
-            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div className="bg-gradient-to-r from-blue-50/95 via-indigo-50/50 to-blue-50/40 border border-blue-200/90 rounded-2xl p-3.5 sm:px-5 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 shadow-2xs">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
                 <Clock className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs sm:text-sm font-bold text-blue-950">
-                    Profile Submitted • Waiting for Admin Approval
+                  <span className="font-display text-[13px] sm:text-sm font-bold text-blue-950">
+                    Profile Submitted • Under Review
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                    Under Review
+                  <span className="text-[10.5px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                    Pending Approval
                   </span>
                 </div>
                 <p className="text-xs sm:text-[13px] text-blue-800/80 leading-snug">
-                  Your profile is 100% complete and undergoing admin verification. You will receive an email notification as soon as your account is approved.
+                  Your profile is undergoing admin verification. We will notify you once approved.
                 </p>
               </div>
             </div>
 
             <button
               onClick={() => navigate("/dashboard/profile")}
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white hover:bg-blue-50/80 text-[#0755E8] border border-blue-200 text-xs font-bold rounded-xl transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap self-start md:self-center group"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white hover:bg-blue-50/80 text-[#0755E8] border border-blue-200 text-xs font-semibold rounded-xl transition-all shadow-2xs cursor-pointer whitespace-nowrap self-start md:self-center group"
             >
               View Profile Status
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </button>
           </div>
         ) : !isProfileFullyComplete ? (
-          <div className="bg-gradient-to-r from-amber-50/90 via-rose-50/40 to-white border border-amber-200/90 rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
-            <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div className="bg-gradient-to-r from-amber-50/90 via-rose-50/40 to-white border border-amber-200/90 rounded-2xl p-3.5 sm:px-5 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3.5 shadow-2xs">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/25">
                 <AlertCircle className="w-5 h-5" />
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs sm:text-sm font-bold text-slate-900">
+                  <span className="font-display text-[13px] sm:text-sm font-bold text-slate-900">
                     Profile Setup Incomplete
                   </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                    {profileCompletion !== null ? `${profileCompletion}% Done` : "Pending Details"}
+                  <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    {profileCompletion !== null ? `${profileCompletion}% Done` : "Pending"}
                   </span>
                 </div>
                 <p className="text-xs sm:text-[13px] text-slate-600 leading-snug">
-                  Complete your profile details, category & verification to start publishing time slots and receiving mock interview bookings.
+                  Complete your mentor details and verification to publish slots and accept bookings.
                 </p>
               </div>
             </div>
 
             <button
               onClick={() => navigate("/dashboard/profile")}
-              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-bold rounded-xl transition-all duration-200 shadow-2xs cursor-pointer whitespace-nowrap self-start md:self-center group"
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-semibold rounded-xl transition-all shadow-2xs cursor-pointer whitespace-nowrap self-start md:self-center group"
             >
               Complete Profile
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -521,28 +655,23 @@ export default function DashboardIndex() {
 
         {/* Missing Google Meet Link Alert Banner */}
         {upcomingMissingMeet.length > 0 && (
-          <div className="relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/60 border-2 border-amber-400/90 rounded-2xl p-4 sm:p-5 shadow-xs animate-in fade-in slide-in-from-top-2 duration-300">
-            {/* Ambient amber glow */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-amber-400/15 rounded-full blur-2xl pointer-events-none" />
-
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                <div className="relative w-11 h-11 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/30">
-                  <Video className="w-5 h-5 stroke-[2.2]" />
-                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white animate-ping" />
-                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-rose-500 border-2 border-white flex items-center justify-center text-[8px] font-black text-white">!</span>
+          <div className="relative overflow-hidden bg-gradient-to-r from-amber-500/10 via-amber-50 to-orange-50/60 border border-amber-300 rounded-2xl p-3.5 sm:p-4.5 shadow-xs">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="relative w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">
+                  <Video className="w-4.5 h-4.5 stroke-[2.2]" />
                 </div>
                 <div className="space-y-0.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm sm:text-base font-bold text-amber-950 flex items-center gap-1.5">
-                      <span>Action Required: Google Meet Link Missing</span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-200/80 border border-amber-300 text-amber-900 text-[10px] font-black uppercase tracking-wider">
-                        {upcomingMissingMeet.length} {upcomingMissingMeet.length === 1 ? "Session" : "Sessions"}
-                      </span>
+                    <h3 className="font-display text-sm sm:text-[15px] font-bold text-amber-950">
+                      Google Meet Link Missing
                     </h3>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-200/80 border border-amber-300 text-amber-900 text-[10.5px] font-semibold">
+                      {upcomingMissingMeet.length} {upcomingMissingMeet.length === 1 ? "Session" : "Sessions"}
+                    </span>
                   </div>
-                  <p className="text-xs sm:text-[13px] text-amber-900/85 leading-snug">
-                    You have {upcomingMissingMeet.length === 1 ? "an upcoming interview booking" : `${upcomingMissingMeet.length} upcoming interview bookings`} with no Google Meet link attached. Candidates cannot join until you attach a valid Google Meet link!
+                  <p className="text-xs text-amber-900/85 leading-snug">
+                    Attach a Google Meet link to upcoming sessions so candidates can join on time.
                   </p>
                 </div>
               </div>
@@ -550,16 +679,14 @@ export default function DashboardIndex() {
               <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0 self-start md:self-center">
                 <button
                   onClick={() => openMeetModal(upcomingMissingMeet[0])}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm shadow-amber-600/30 cursor-pointer whitespace-nowrap active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white text-xs font-semibold rounded-xl transition-all shadow-sm cursor-pointer whitespace-nowrap"
                 >
                   <Video className="w-3.5 h-3.5" />
-                  <span>+ Add Meet Link Now</span>
+                  <span>+ Add Meet Link</span>
                 </button>
-
                 <button
                   onClick={() => navigate("/dashboard/availability")}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-amber-100/50 text-amber-900 border border-amber-300 text-xs font-bold rounded-xl transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95"
-                  title="Configure default link so future bookings automatically inherit it"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-amber-100/50 text-amber-900 border border-amber-300 text-xs font-semibold rounded-xl transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span>Set Default Link</span>
                 </button>
@@ -568,214 +695,112 @@ export default function DashboardIndex() {
           </div>
         )}
 
-        {/* 3. OPTION 4: KPI CARDS (MODERN LOOK) WITH FLOATING WAVE DESIGN */}
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3">
-          {/* Header Row from Reference Image */}
-          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 flex-wrap gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <div className="p-1.5 bg-slate-50 text-slate-700 rounded-lg border border-slate-200/80 shrink-0">
+        {/* 2. KPI Metrics Section (2x2 grid on mobile/tablet, 4-up on desktop) */}
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4.5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="p-1.5 bg-blue-50 text-[#0755E8] rounded-lg border border-blue-100 shrink-0">
                 <BarChart3 className="w-4 h-4 stroke-[2.2]" />
               </div>
-              <div>
-                <h3 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-900">
-                  INTERVIEW LIFECYCLE DISTRIBUTION
-                </h3>
-                <p className="text-[11px] text-slate-500 font-medium">
-                  Live booking stages derived from database records
+              <div className="min-w-0">
+                <h2 className="font-display text-[14px] sm:text-[15px] font-bold text-slate-900 tracking-tight leading-snug">
+                  Interview Lifecycle
+                </h2>
+                <p className="text-[11px] text-slate-500 font-normal">
+                  Booking summary &amp; earnings
                 </p>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200 shadow-2xs">
-              {stats.totalSessions} Total Rounds
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-semibold border border-slate-200 whitespace-nowrap shrink-0">
+              {stats.totalSessions} {stats.totalSessions === 1 ? "Round" : "Rounds"}
             </span>
           </div>
 
-          {/* 4 Floating Wave KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {/* Card 1: Total Sessions (Blue) */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate("/dashboard/sessions")}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/sessions")}
-              className="relative bg-gradient-to-b from-[#EFF6FF] via-[#F8FAFF] to-[#DBEAFE]/40 border border-blue-200/80 rounded-xl p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 hover:border-blue-300 transition-all duration-200 cursor-pointer min-h-[118px] group text-left select-none"
-            >
-              <div className="flex items-center justify-between relative z-10 mb-1">
-                <div className="w-7.5 h-7.5 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm shadow-blue-500/25 group-hover:scale-105 transition-transform">
-                  <Box className="w-3.5 h-3.5 stroke-[2.2]" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            {kpiCards.map((kpi) => (
+              <div
+                key={kpi.title}
+                role="button"
+                tabIndex={0}
+                onClick={kpi.onClick}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && kpi.onClick()}
+                className={`relative bg-gradient-to-b ${kpi.cardBg} border rounded-xl p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer min-h-[96px] sm:min-h-[112px] group text-left select-none`}
+              >
+                <div className="flex items-center justify-between relative z-10 mb-1.5">
+                  <div className={`w-7 h-7 sm:w-7.5 sm:h-7.5 rounded-lg bg-gradient-to-tr ${kpi.iconBg} text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform`}>
+                    {kpi.icon}
+                  </div>
+                  <div className={`w-5 h-5 rounded-full bg-white/90 shadow-xs border ${kpi.arrowClass} flex items-center justify-center group-hover:translate-x-0.5 transition-transform`}>
+                    <ChevronRight size={11} className="stroke-[2.5]" />
+                  </div>
                 </div>
-                <div className="w-5 h-5 rounded-full bg-white/90 shadow-xs border border-blue-100 flex items-center justify-center text-blue-600 group-hover:translate-x-0.5 transition-transform">
-                  <ChevronRight size={11} className="stroke-[2.5]" />
+
+                <div className="relative z-10 min-w-0">
+                  <h4 className={`text-[11.5px] font-semibold ${kpi.titleColor} truncate`}>
+                    {kpi.title}
+                  </h4>
+                  <div className="font-display text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight my-0.5 leading-tight">
+                    {kpi.value}
+                  </div>
+                  <p className="text-[10.5px] font-medium text-slate-500 truncate">
+                    {kpi.subtitle}
+                  </p>
                 </div>
+
+                <CardFloatingWave colorClass={kpi.waveColor} />
               </div>
-
-              <div className="relative z-10">
-                <h4 className="text-[11px] font-bold text-blue-800 tracking-tight">
-                  Total Sessions
-                </h4>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight my-0.5">
-                  {stats.totalSessions}
-                </div>
-                <p className="text-[10.5px] font-medium text-slate-500">
-                  +12% this month
-                </p>
-              </div>
-
-              <CardFloatingWave colorClass="text-blue-500/70" />
-            </div>
-
-            {/* Card 2: Upcoming Sessions (Soft Emerald / Mint) */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate("/dashboard/sessions")}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/sessions")}
-              className="relative bg-gradient-to-b from-[#ECFDF5] via-[#F7FCF9] to-[#D1FAE5]/40 border border-emerald-200/80 rounded-xl p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 hover:border-emerald-300 transition-all duration-200 cursor-pointer min-h-[118px] group text-left select-none"
-            >
-              <div className="flex items-center justify-between relative z-10 mb-1">
-                <div className="w-7.5 h-7.5 rounded-lg bg-gradient-to-tr from-emerald-600 to-teal-500 text-white flex items-center justify-center shadow-sm shadow-emerald-500/25 group-hover:scale-105 transition-transform">
-                  <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.2]" />
-                </div>
-                <div className="w-5 h-5 rounded-full bg-white/90 shadow-xs border border-emerald-100 flex items-center justify-center text-emerald-600 group-hover:translate-x-0.5 transition-transform">
-                  <ChevronRight size={11} className="stroke-[2.5]" />
-                </div>
-              </div>
-
-              <div className="relative z-10">
-                <h4 className="text-[11px] font-bold text-emerald-800 tracking-tight">
-                  Upcoming
-                </h4>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight my-0.5">
-                  {stats.upcomingSessions}
-                </div>
-                <p className="text-[10.5px] font-medium text-slate-500">
-                  Next 7 Days
-                </p>
-              </div>
-
-              <CardFloatingWave colorClass="text-emerald-500/70" />
-            </div>
-
-            {/* Card 3: Wallet Balance (Amber) */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate("/dashboard/withdraw")}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/withdraw")}
-              className="relative bg-gradient-to-b from-[#FFFBEB] via-[#FFFEFA] to-[#FEF3C7]/40 border border-amber-200/80 rounded-xl p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 hover:border-amber-300 transition-all duration-200 cursor-pointer min-h-[118px] group text-left select-none"
-            >
-              <div className="flex items-center justify-between relative z-10 mb-1">
-                <div className="w-7.5 h-7.5 rounded-lg bg-gradient-to-tr from-amber-500 to-amber-600 text-white flex items-center justify-center shadow-sm shadow-amber-500/25 group-hover:scale-105 transition-transform">
-                  <Wallet className="w-3.5 h-3.5 stroke-[2.2]" />
-                </div>
-                <div className="w-5 h-5 rounded-full bg-white/90 shadow-xs border border-amber-200 flex items-center justify-center text-amber-600 group-hover:translate-x-0.5 transition-transform">
-                  <ChevronRight size={11} className="stroke-[2.5]" />
-                </div>
-              </div>
-
-              <div className="relative z-10">
-                <h4 className="text-[11px] font-bold text-amber-800 tracking-tight">
-                  Wallet Balance
-                </h4>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight my-0.5">
-                  ₹{formatCurrency(stats.walletBalance)}
-                </div>
-                <p className="text-[10.5px] font-medium text-slate-500">
-                  Available for withdrawal
-                </p>
-              </div>
-
-              <CardFloatingWave colorClass="text-amber-500/70" />
-            </div>
-
-            {/* Card 4: Total Earnings (Rose) */}
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate("/dashboard/reports")}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/reports")}
-              className="relative bg-gradient-to-b from-[#FFF1F2] via-[#FFF8F8] to-[#FFE4E6]/40 border border-rose-200/80 rounded-xl p-3 sm:p-3.5 flex flex-col justify-between overflow-hidden shadow-2xs hover:shadow-md hover:-translate-y-0.5 hover:border-rose-300 transition-all duration-200 cursor-pointer min-h-[118px] group text-left select-none"
-            >
-              <div className="flex items-center justify-between relative z-10 mb-1">
-                <div className="w-7.5 h-7.5 rounded-lg bg-gradient-to-tr from-rose-500 to-rose-600 text-white flex items-center justify-center shadow-sm shadow-rose-500/25 group-hover:scale-105 transition-transform">
-                  <IndianRupee className="w-3.5 h-3.5 stroke-[2.2]" />
-                </div>
-                <div className="w-5 h-5 rounded-full bg-white/90 shadow-xs border border-rose-100 flex items-center justify-center text-rose-600 group-hover:translate-x-0.5 transition-transform">
-                  <ChevronRight size={11} className="stroke-[2.5]" />
-                </div>
-              </div>
-
-              <div className="relative z-10">
-                <h4 className="text-[11px] font-bold text-rose-800 tracking-tight">
-                  Total Earnings
-                </h4>
-                <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight my-0.5">
-                  {formattedRevenue}
-                </div>
-                <p className="text-[10.5px] font-medium text-slate-500">
-                  Current Month
-                </p>
-              </div>
-
-              <CardFloatingWave colorClass="text-rose-500/70" />
-            </div>
+            ))}
           </div>
 
-          {/* Bottom Action Strip from Reference Image */}
+          {/* Availability Action Tip Strip */}
           <div
             role="button"
             tabIndex={0}
             onClick={() => navigate("/dashboard/availability")}
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/availability")}
-            className="group cursor-pointer bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-blue-50/60 border border-blue-200/80 rounded-xl p-3 sm:p-3.5 flex items-center justify-between gap-3 hover:border-blue-400 hover:shadow-xs transition-all select-none"
+            className="group cursor-pointer bg-gradient-to-r from-[#EAF2FF]/80 via-blue-50/50 to-indigo-50/40 border border-blue-200/80 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 hover:border-blue-400 hover:shadow-xs transition-all select-none"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-sm shadow-blue-500/25">
-                <Clock className="w-4 h-4" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7.5 h-7.5 rounded-lg bg-[#0755E8] text-white flex items-center justify-center shrink-0 shadow-xs">
+                <Clock className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-xs font-bold text-slate-900 group-hover:text-[#0755E8] transition-colors truncate">
-                  Monitor each stage to keep your interview bookings on track.
-                </h4>
-                <p className="text-[11px] text-slate-500 truncate">
-                  Keep availability updated to receive candidate bookings • Instant wallet credits upon completion.
+                <p className="text-[12px] font-semibold text-slate-900 group-hover:text-[#0755E8] transition-colors leading-snug">
+                  Keep availability updated to get candidate bookings &amp; instant wallet credits
                 </p>
               </div>
             </div>
-            <div className="w-6 h-6 rounded-full bg-white shadow-xs border border-blue-100 flex items-center justify-center text-blue-600 group-hover:translate-x-0.5 transition-all shrink-0">
-              <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
-            </div>
+            <ChevronRight className="w-4 h-4 text-[#0755E8] group-hover:translate-x-0.5 transition-transform shrink-0" />
           </div>
         </div>
 
-        {/* 4. Main Two-Column Layout: Left (2 cols) + Right Stack (1 col) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
-          {/* Left Column (2 cols): Interviews Hub + Interview Excellence Guide (Moved to left as requested) */}
-          <div className="lg:col-span-2 flex flex-col justify-between gap-4 sm:gap-5">
-            {/* 1. Interview Sessions & Schedule Card */}
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col space-y-3.5">
-              {/* Header with Title & Filter Tabs */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2.5">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0755E8] shadow-2xs">
+        {/* 3. Main Two-Column Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-4.5 items-stretch">
+          {/* Left Column (2 cols): Sessions Schedule + Excellence Guide */}
+          <div className="lg:col-span-2 flex flex-col justify-between gap-3 sm:gap-4.5">
+            {/* Interview Sessions & Schedule */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4.5 shadow-xs flex flex-col space-y-3">
+              {/* Header + Filter Tabs */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-slate-100 gap-2.5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0755E8] shrink-0">
                     <Clock className="w-4 h-4 stroke-[2.2]" />
                   </div>
-                  <div>
-                    <h2 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-[15px] sm:text-base font-bold text-slate-900 tracking-tight leading-snug">
                       Interview Sessions &amp; Schedule
                     </h2>
-                    <p className="text-[11px] text-slate-500">
-                      Live meeting rooms, candidate status &amp; scheduled bookings
+                    <p className="text-[11.5px] text-slate-500">
+                      Live rooms, status &amp; scheduled bookings
                     </p>
                   </div>
                 </div>
 
-                {/* Filter Tabs & Quick Link */}
-                <div className="flex items-center gap-2 flex-wrap self-start sm:self-center">
-                  <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
+                <div className="flex flex-col xs:flex-row sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+                  <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
                     <button
                       onClick={() => { setSessionFilter("all"); setCurrentPage(1); }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
                         sessionFilter === "all"
                           ? "bg-white text-slate-900 shadow-2xs"
                           : "text-slate-500 hover:text-slate-800"
@@ -785,7 +810,7 @@ export default function DashboardIndex() {
                     </button>
                     <button
                       onClick={() => { setSessionFilter("upcoming"); setCurrentPage(1); }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
                         sessionFilter === "upcoming"
                           ? "bg-white text-slate-900 shadow-2xs"
                           : "text-slate-500 hover:text-slate-800"
@@ -795,56 +820,42 @@ export default function DashboardIndex() {
                     </button>
                     <button
                       onClick={() => { setSessionFilter("completed"); setCurrentPage(1); }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap text-center ${
                         sessionFilter === "completed"
                           ? "bg-white text-slate-900 shadow-2xs"
                           : "text-slate-500 hover:text-slate-800"
                       }`}
                     >
-                      Completed ({completedSessions.length})
+                      Done ({completedSessions.length})
                     </button>
                   </div>
-                  <button
-                    onClick={() => navigate("/dashboard/sessions")}
-                    className="text-[11px] font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline flex items-center gap-1 cursor-pointer ml-1"
-                  >
-                    <span>All Sessions</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </button>
                 </div>
               </div>
 
               {/* Sessions List */}
               {displayedSessions.length === 0 ? (
-                <div className="flex flex-col items-center justify-center text-center max-w-md mx-auto py-8">
-                  <div className="relative mb-3">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-50 to-indigo-50 border border-blue-200/80 flex items-center justify-center shadow-xs">
-                      <CalendarDays className="w-7 h-7 text-[#0755E8]" />
-                    </div>
-                    <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[9px] font-bold shadow-xs">
-                      <Sparkles className="w-3 h-3" />
-                    </div>
+                <div className="flex flex-col items-center justify-center text-center max-w-md mx-auto py-7">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-200/80 flex items-center justify-center mb-2.5">
+                    <CalendarDays className="w-6 h-6 text-[#0755E8]" />
                   </div>
-
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
-                    {sessionFilter === "upcoming" ? "No Upcoming Interviews Scheduled" : "No Sessions Found"}
+                  <h3 className="font-display text-sm sm:text-base font-bold text-slate-900 mb-1">
+                    {sessionFilter === "upcoming" ? "No Upcoming Interviews" : "No Sessions Found"}
                   </h3>
-                  <p className="text-xs text-slate-500 mb-4 leading-relaxed max-w-sm">
+                  <p className="text-xs text-slate-500 mb-3.5 leading-relaxed max-w-xs">
                     {sessionFilter === "upcoming"
-                      ? "You don't have any sessions booked for the upcoming 7 days. Open time slots in your availability calendar to let candidates book."
-                      : "No interview records match the selected filter."}
+                      ? "Open calendar slots in availability so candidates can book sessions."
+                      : "No interview records match this filter."}
                   </p>
-
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap justify-center">
                     <button
                       onClick={() => navigate("/dashboard/availability")}
-                      className="px-3.5 py-1.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-bold rounded-lg transition-all shadow-sm shadow-[#0755E8]/20 cursor-pointer"
+                      className="px-3.5 py-1.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs font-semibold rounded-xl transition-all cursor-pointer"
                     >
-                      + Open Availability Slots
+                      + Open Slots
                     </button>
                     <button
                       onClick={() => { setSessionFilter("all"); setCurrentPage(1); }}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-all cursor-pointer"
+                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all cursor-pointer"
                     >
                       View All ({allSessions.length})
                     </button>
@@ -858,8 +869,12 @@ export default function DashboardIndex() {
                     const isMissingMeet = !isCompleted && (!session.meetingLink || !isValidGoogleMeetUrl(session.meetingLink));
                     const candidateName = session.candidateId?.name || "Candidate";
                     const candidatePhoto = session.candidateId?.profileImage || null;
-                    const topic = session.topics?.[0] || session.domain || session.categoryNameSnapshot || "Technical Mock Interview";
-                    const sessionDate = new Date(session.startTime).toLocaleDateString("en-IN", {
+                    const topic = session.topics?.[0] || session.domain || session.categoryNameSnapshot || "Mock Interview";
+                    const sessionDateShort = new Date(session.startTime).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                    });
+                    const sessionDateFull = new Date(session.startTime).toLocaleDateString("en-IN", {
                       day: "numeric",
                       month: "short",
                       year: "numeric",
@@ -873,7 +888,7 @@ export default function DashboardIndex() {
                       <div
                         key={session._id || session.sessionId}
                         onClick={() => navigate(`/dashboard/sessions?sessionId=${session.sessionId || session._id}`)}
-                        className={`group relative bg-white hover:bg-blue-50/25 border border-slate-200/90 hover:border-blue-400 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all duration-200 shadow-2xs hover:shadow-xs cursor-pointer select-none ${
+                        className={`group relative bg-white hover:bg-blue-50/20 border border-slate-200/90 hover:border-blue-400 rounded-xl p-2.5 sm:p-3.5 flex flex-col gap-2.5 transition-all duration-200 shadow-2xs hover:shadow-xs cursor-pointer select-none ${
                           isCompleted
                             ? "border-l-[3.5px] border-l-emerald-500"
                             : isMissingMeet
@@ -883,145 +898,141 @@ export default function DashboardIndex() {
                             : "border-l-[3.5px] border-l-[#0755E8]"
                         }`}
                       >
-                        {/* Left: Avatar & Candidate Identity */}
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="relative shrink-0">
-                            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-700 text-white flex items-center justify-center font-black text-sm shadow-xs border border-blue-200/40 overflow-hidden">
-                              {candidatePhoto ? (
-                                <img
-                                  src={candidatePhoto}
-                                  alt={candidateName}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(candidateName)}&background=0755E8&color=ffffff&bold=true`;
-                                  }}
-                                />
-                              ) : (
-                                <span>{candidateName.charAt(0).toUpperCase()}</span>
-                              )}
-                            </div>
-                            {timing.isLive ? (
-                              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse" />
-                            ) : isCompleted ? (
-                              <span className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 border border-white flex items-center justify-center text-[9px] font-bold">
-                                ✓
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <div className="min-w-0 space-y-0.5">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h4 className="font-bold text-slate-900 text-sm group-hover:text-[#0755E8] transition-colors truncate capitalize">
-                                {formatDisplayName(candidateName)}
-                              </h4>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-[#0755E8] border border-blue-200/80 uppercase tracking-wide truncate max-w-[210px]">
-                                {topic}
-                              </span>
+                        {/* Top Row: Candidate Identity + Status Pill */}
+                        <div className="flex items-start justify-between gap-2 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div className="relative shrink-0">
+                              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-display font-bold text-sm shadow-xs overflow-hidden">
+                                {candidatePhoto ? (
+                                  <img
+                                    src={candidatePhoto}
+                                    alt={candidateName}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                      (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(candidateName)}&background=0755E8&color=ffffff&bold=true`;
+                                    }}
+                                  />
+                                ) : (
+                                  <span>{candidateName.charAt(0).toUpperCase()}</span>
+                                )}
+                              </div>
+                              {timing.isLive ? (
+                                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white animate-pulse" />
+                              ) : isCompleted ? (
+                                <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-100 text-emerald-700 border border-white flex items-center justify-center text-[8.5px] font-bold">
+                                  ✓
+                                </span>
+                              ) : null}
                             </div>
 
-                            <p className="text-[11px] font-medium flex items-center gap-1.5">
-                              {isMissingMeet ? (
-                                <span className="text-amber-700 flex items-center gap-1 font-bold">
-                                  <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
-                                  <span>Google Meet link missing — Candidate cannot join</span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <h4 className="font-display font-bold text-slate-900 text-[13.5px] group-hover:text-[#0755E8] transition-colors truncate capitalize leading-tight">
+                                  {formatDisplayName(candidateName)}
+                                </h4>
+                                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-50 text-[#0755E8] border border-blue-200/80 truncate max-w-[140px]">
+                                  {topic}
                                 </span>
-                              ) : (
-                                <span className="text-slate-500">
-                                  1:1 Live Mock Session • 45 Mins Google Meet
-                                </span>
-                              )}
-                            </p>
+                              </div>
+
+                              <p className="text-[11px] font-normal text-slate-500 truncate mt-0.5">
+                                {isMissingMeet ? (
+                                  <span className="text-amber-700 font-semibold">
+                                    Google Meet link needed
+                                  </span>
+                                ) : (
+                                  <span>1:1 Live Mock • 45 mins Meet</span>
+                                )}
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
-                        {/* Middle: Schedule Information (Date & Time Pill) */}
-                        <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-50/90 border border-slate-200/70 text-xs self-start sm:self-center shrink-0">
-                          <span className="flex items-center gap-1 font-semibold text-slate-700">
-                            <CalendarDays className="w-3.5 h-3.5 text-blue-600" />
-                            {sessionDate}
-                          </span>
-                          <span className="w-1 h-1 rounded-full bg-slate-300" />
-                          <span className="flex items-center gap-1 font-semibold text-[#0755E8]">
-                            <Clock className="w-3.5 h-3.5" />
-                            {sessionTime}
-                          </span>
-                        </div>
-
-                        {/* Right: Status & Action Button */}
-                        <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                          {isCompleted ? (
-                            <>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          {/* Status Badge */}
+                          <div className="shrink-0">
+                            {isCompleted ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
                                 <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                                 Completed
                               </span>
+                            ) : isMissingMeet ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-50 text-amber-800 border border-amber-300 whitespace-nowrap">
+                                <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+                                No Meet Link
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-blue-50 text-[#0755E8] border border-blue-200 whitespace-nowrap">
+                                <Clock className="w-3 h-3" />
+                                {timing.text}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Bottom Meta + Single-Line CTA Bar */}
+                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                          <div className="flex items-center gap-1.5 text-[11px] sm:text-[11.5px] text-slate-600 whitespace-nowrap min-w-0">
+                            <span className="inline-flex items-center gap-1 font-medium text-slate-700">
+                              <CalendarDays className="w-3.5 h-3.5 text-[#0755E8] shrink-0" />
+                              <span className="sm:hidden">{sessionDateShort}</span>
+                              <span className="hidden sm:inline">{sessionDateFull}</span>
+                            </span>
+                            <span className="text-slate-300">•</span>
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#0755E8]">
+                              <Clock className="w-3.5 h-3.5 shrink-0" />
+                              {sessionTime}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {isCompleted ? (
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   navigate(`/dashboard/sessions?sessionId=${session.sessionId || session._id}`);
                                 }}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-[#0755E8] text-white text-xs font-bold transition-all shadow-2xs cursor-pointer active:scale-95"
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-[#0755E8] text-white text-[11.5px] font-semibold transition-all cursor-pointer whitespace-nowrap"
                               >
-                                <span>View Session</span>
+                                <span>Details</span>
                                 <ChevronRight className="w-3.5 h-3.5" />
                               </button>
-                            </>
-                          ) : isMissingMeet ? (
-                            <>
-                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-amber-50 text-amber-800 border border-amber-300 shadow-2xs animate-pulse">
-                                <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
-                                <span>No Meet Link</span>
-                              </span>
+                            ) : isMissingMeet ? (
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   openMeetModal(session);
                                 }}
-                                className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all shadow-sm shadow-amber-600/25 flex items-center gap-1.5 cursor-pointer active:scale-95"
+                                className="bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1.5 rounded-lg font-semibold text-[11.5px] transition-all inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                               >
                                 <Video className="w-3.5 h-3.5" />
-                                <span>+ Add Meet Link</span>
+                                <span>Add Link</span>
                               </button>
-                            </>
-                          ) : timing.isLive ? (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                navigate(`/live-meeting?meetingId=${session.sessionId || session._id}`);
-                              }}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all shadow-sm shadow-emerald-600/30 flex items-center gap-1.5 animate-pulse cursor-pointer active:scale-95"
-                            >
-                              <Video className="w-3.5 h-3.5" />
-                              <span>Join Live Room</span>
-                            </button>
-                          ) : (
-                            <>
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-bold bg-blue-50 text-[#0755E8] border border-blue-200">
-                                <Clock className="w-3 h-3" />
-                                {timing.text}
-                              </span>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  navigate(`/live-meeting?meetingId=${session.sessionId || session._id}`);
-                                }}
-                                className="bg-[#0755E8] hover:bg-[#0645C7] text-white px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all shadow-sm shadow-[#0755E8]/20 flex items-center gap-1.5 cursor-pointer active:scale-95"
-                              >
-                                <Video className="w-3.5 h-3.5" />
-                                <span>Join Call</span>
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openMeetModal(session);
-                                }}
-                                className="p-1.5 text-slate-400 hover:text-[#0755E8] hover:bg-blue-50 rounded-lg transition-colors border border-transparent hover:border-blue-200 cursor-pointer"
-                                title="Edit Google Meet Link"
-                              >
-                                <Link2 className="w-3.5 h-3.5" />
-                              </button>
-                            </>
-                          )}
+                            ) : (
+                              <>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    navigate(`/live-meeting?meetingId=${session.sessionId || session._id}`);
+                                  }}
+                                  className={`${
+                                    timing.isLive ? "bg-emerald-600 hover:bg-emerald-700" : "bg-[#0755E8] hover:bg-[#0645C7]"
+                                  } text-white px-2.5 py-1.5 rounded-lg font-semibold text-[11.5px] transition-all inline-flex items-center gap-1 cursor-pointer whitespace-nowrap`}
+                                >
+                                  <Video className="w-3.5 h-3.5" />
+                                  <span>{timing.isLive ? "Join Live" : "Join Call"}</span>
+                                </button>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openMeetModal(session);
+                                  }}
+                                  className="p-1.5 text-slate-400 hover:text-[#0755E8] hover:bg-blue-50 rounded-lg border border-transparent hover:border-blue-200 cursor-pointer"
+                                  title="Edit Google Meet Link"
+                                >
+                                  <Link2 className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
@@ -1029,11 +1040,11 @@ export default function DashboardIndex() {
                 </div>
               )}
 
-              {/* Pagination Footer Controls (Requested by user: 4 per page with Previous / Next) */}
+              {/* Pagination Footer */}
               {displayedSessions.length > 0 && (
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 flex-wrap gap-2 text-xs">
-                  <span className="text-slate-500 font-medium">
-                    Showing {startIndex + 1}–{Math.min(startIndex + SESSIONS_PER_PAGE, displayedSessions.length)} of {displayedSessions.length} candidate sessions
+                <div className="flex items-center justify-between pt-2.5 border-t border-slate-100 flex-wrap gap-2 text-xs">
+                  <span className="text-slate-500 font-medium text-[11.5px]">
+                    Showing {startIndex + 1}–{Math.min(startIndex + SESSIONS_PER_PAGE, displayedSessions.length)} of {displayedSessions.length}
                   </span>
                   <div className="flex items-center gap-2">
                     {totalPages > 1 && (
@@ -1041,34 +1052,18 @@ export default function DashboardIndex() {
                         <button
                           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                           disabled={currentPage === 1}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs cursor-pointer"
-                          title="Previous 4 Candidates"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-[11.5px] font-semibold cursor-pointer"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                           <span>Prev</span>
                         </button>
-
-                        <div className="flex items-center gap-1">
-                          {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                            <button
-                              key={pageNum}
-                              onClick={() => setCurrentPage(pageNum)}
-                              className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                                currentPage === pageNum
-                                  ? "bg-[#0755E8] text-white shadow-xs"
-                                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                              }`}
-                            >
-                              {pageNum}
-                            </button>
-                          ))}
-                        </div>
-
+                        <span className="text-[11.5px] font-semibold text-slate-700 px-1.5">
+                          {currentPage} / {totalPages}
+                        </span>
                         <button
                           onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                           disabled={currentPage === totalPages}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-bold transition-all shadow-2xs cursor-pointer"
-                          title="Next 4 Candidates"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-[11.5px] font-semibold cursor-pointer"
                         >
                           <span>Next</span>
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -1078,9 +1073,9 @@ export default function DashboardIndex() {
 
                     <button
                       onClick={() => navigate("/dashboard/sessions")}
-                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0755E8] hover:underline cursor-pointer ml-1"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0755E8] hover:underline cursor-pointer whitespace-nowrap"
                     >
-                      <span>Manage All Sessions</span>
+                      <span>Manage All</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1088,289 +1083,201 @@ export default function DashboardIndex() {
               )}
             </div>
 
-            {/* 2. Interview Excellence Guide Card (NOW IN THE LEFT AS REQUESTED IN PIC 1!) */}
-            <div className="bg-gradient-to-r from-blue-50/80 via-indigo-50/40 to-white border border-blue-200/90 rounded-2xl p-4 sm:p-5 shadow-xs">
-              <div className="flex items-center justify-between pb-3 border-b border-blue-100/90 mb-3.5 flex-wrap gap-2">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-xs">
+            {/* Interview Excellence Guide Card */}
+            <div className="bg-gradient-to-r from-blue-50/75 via-indigo-50/35 to-white border border-blue-200/85 rounded-2xl p-3 sm:p-4.5 shadow-xs space-y-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-blue-100/90 gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#0755E8] text-white flex items-center justify-center shadow-xs shrink-0">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight flex items-center gap-1.5">
-                      Interview Excellence Guide
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-[#0755E8]">
-                        Mentor Protocols
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <h3 className="font-display text-[14px] sm:text-[15px] font-bold text-slate-900 tracking-tight leading-snug">
+                        Interview Excellence Guide
+                      </h3>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-[#0755E8] whitespace-nowrap">
+                        Protocols
                       </span>
-                    </h3>
-                    <p className="text-[11px] text-slate-500 font-medium">
-                      Key practices to deliver top-rated mock interview experiences
+                    </div>
+                    <p className="text-[11.5px] text-slate-500">
+                      Key standards for top-rated sessions
                     </p>
                   </div>
                 </div>
                 <button
-                  onClick={() => navigate("/help")}
-                  className="text-xs font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline flex items-center gap-1 cursor-pointer shrink-0"
+                  onClick={() => navigate("/dashboard/help")}
+                  className="text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
                 >
-                  <span>Help &amp; Support</span>
+                  <span>Help</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              {/* 3 Pillar Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className="bg-white/90 border border-blue-100 rounded-xl p-3.5 flex flex-col justify-between shadow-2xs hover:border-blue-300 transition-colors">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-blue-50 text-[#0755E8] flex items-center justify-center text-xs font-bold border border-blue-200/60">
-                        1
-                      </span>
-                      <h4 className="text-xs font-bold text-slate-900">Join 2 Mins Prior</h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3">
+                {guidanceSteps.map((step) => (
+                  <div
+                    key={step.num}
+                    className="bg-white/95 border border-blue-100 rounded-xl p-3 flex flex-col justify-between shadow-2xs hover:border-blue-300 transition-colors"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold border shrink-0 ${step.numBadgeClass}`}>
+                          {step.num}
+                        </span>
+                        <h4 className="font-display text-[13px] font-bold text-slate-900 leading-tight">
+                          {step.title}
+                        </h4>
+                      </div>
+                      <p className="text-[11.5px] text-slate-600 leading-relaxed">
+                        {step.desc}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Google Meet room initializes automatically at slot start. Test camera, mic &amp; live coding sandbox.
-                    </p>
+                    <span className={`text-[10.5px] font-semibold mt-2 inline-flex items-center gap-1 ${step.tagClass}`}>
+                      {step.tagIcon}
+                      <span>{step.tag}</span>
+                    </span>
                   </div>
-                  <span className="text-[10px] font-bold text-[#0755E8] mt-2 inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> Punctuality Protocol
-                  </span>
-                </div>
-
-                <div className="bg-white/90 border border-blue-100 rounded-xl p-3.5 flex flex-col justify-between shadow-2xs hover:border-blue-300 transition-colors">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center text-xs font-bold border border-purple-200/60">
-                        2
-                      </span>
-                      <h4 className="text-xs font-bold text-slate-900">Structured Debrief</h4>
-                    </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Reserve 5–8 mins at the conclusion for actionable verbal guidance and rubric rating breakdown.
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-bold text-purple-700 mt-2 inline-flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> Actionable Feedback
-                  </span>
-                </div>
-
-                <div className="bg-white/90 border border-blue-100 rounded-xl p-3.5 flex flex-col justify-between shadow-2xs hover:border-blue-300 transition-colors">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-bold border border-emerald-200/60">
-                        3
-                      </span>
-                      <h4 className="text-xs font-bold text-slate-900">Submit Review</h4>
-                    </div>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Complete candidate review within 24h to unlock immediate wallet credits &amp; candidate notifications.
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-bold text-emerald-700 mt-2 inline-flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Instant Payout
-                  </span>
-                </div>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Right Column: Quick Management & Active Mentorship Tiers (Redesigned & Balanced) */}
-          <div className="lg:col-span-1 flex flex-col justify-between gap-4 sm:gap-5 h-full">
-            {/* Panel 1: Quick Management (Impressive, Vibrant, Interactive) */}
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-4.5 shadow-xs flex-1 flex flex-col justify-between space-y-3">
-              <div>
-                <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0755E8] shadow-2xs">
-                      <Sparkles className="w-3.5 h-3.5 fill-blue-500/20" />
-                    </div>
-                    <div>
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                        Quick Management
-                      </h3>
-                      <p className="text-[10px] text-slate-500 font-medium">Fast action shortcuts &amp; setups</p>
-                    </div>
+          {/* Right Column: Quick Management & Active Mentorship Tiers */}
+          <div className="lg:col-span-1 flex flex-col justify-between gap-3 sm:gap-4.5 h-full">
+            {/* Panel 1: Quick Management */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col space-y-3">
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7.5 h-7.5 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0755E8] shrink-0">
+                    <Sparkles className="w-3.5 h-3.5" />
                   </div>
-                  <span className="text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
-                    Fast Actions
-                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[14px] font-bold text-slate-900 leading-tight truncate">
+                      Quick Management
+                    </h3>
+                    <p className="text-[11px] text-slate-500">Fast shortcuts</p>
+                  </div>
                 </div>
+                <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap shrink-0">
+                  Shortcuts
+                </span>
+              </div>
 
-                <div className="flex flex-col gap-2">
-                  <QuickActionCard
-                    title="Calendar Availability"
-                    description="Set recurring slots, blackout dates & sync"
-                    icon={<CalendarDays className="w-4 h-4" />}
-                    badge="Slots Open"
-                    badgeColorClass="bg-blue-50 text-[#0755E8] border-blue-200/80"
-                    gradientClass="from-blue-600 to-indigo-600 text-white shadow-blue-500/25"
-                    borderHoverClass="hover:border-blue-300 hover:ring-blue-100"
-                    onClick={() => navigate("/dashboard/availability")}
-                  />
-                  <QuickActionCard
-                    title="Profile & Credentials"
-                    description="Edit bio, seniority, hourly fee & social"
-                    icon={<User className="w-4 h-4" />}
-                    badge="Verified"
-                    badgeColorClass="bg-purple-50 text-purple-700 border-purple-200/80"
-                    gradientClass="from-purple-600 to-violet-600 text-white shadow-purple-500/25"
-                    borderHoverClass="hover:border-purple-300 hover:ring-purple-100"
-                    onClick={() => navigate("/dashboard/profile")}
-                  />
-                  <QuickActionCard
-                    title="Interview Tracks"
-                    description="Add DSA, AI, System Design & rubrics"
-                    icon={<Award className="w-4 h-4" />}
-                    badge="3 Tracks"
-                    badgeColorClass="bg-amber-50 text-amber-800 border-amber-200/80"
-                    gradientClass="from-amber-500 to-orange-500 text-white shadow-amber-500/25"
-                    borderHoverClass="hover:border-amber-300 hover:ring-amber-100"
-                    onClick={() => navigate("/dashboard/skills")}
-                  />
-                  <QuickActionCard
-                    title="Payouts & Banking"
-                    description="View wallet balance & bank payouts"
-                    icon={<Wallet className="w-4 h-4" />}
-                    badge="Instant"
-                    badgeColorClass="bg-emerald-50 text-emerald-700 border-emerald-200/80"
-                    gradientClass="from-emerald-600 to-teal-600 text-white shadow-emerald-500/25"
-                    borderHoverClass="hover:border-emerald-300 hover:ring-emerald-100"
-                    onClick={() => navigate("/dashboard/withdraw")}
-                  />
-                </div>
+              <div className="flex flex-col gap-2">
+                <QuickActionCard
+                  title="Calendar Availability"
+                  description="Manage recurring weekly open slots"
+                  icon={<CalendarDays className="w-4 h-4" />}
+                  badge="Slots Open"
+                  badgeColorClass="bg-blue-50 text-[#0755E8] border-blue-200/80"
+                  gradientClass="from-blue-600 to-indigo-600 text-white shadow-blue-500/25"
+                  borderHoverClass="hover:border-blue-300 hover:ring-blue-100"
+                  onClick={() => navigate("/dashboard/availability")}
+                />
+                <QuickActionCard
+                  title="Profile & Credentials"
+                  description="Bio, seniority & session pricing"
+                  icon={<User className="w-4 h-4" />}
+                  badge="Verified"
+                  badgeColorClass="bg-purple-50 text-purple-700 border-purple-200/80"
+                  gradientClass="from-purple-600 to-violet-600 text-white shadow-purple-500/25"
+                  borderHoverClass="hover:border-purple-300 hover:ring-purple-100"
+                  onClick={() => navigate("/dashboard/profile")}
+                />
+                <QuickActionCard
+                  title="Interview Tracks"
+                  description="DSA, AI & system design topics"
+                  icon={<Award className="w-4 h-4" />}
+                  badge="3 Tracks"
+                  badgeColorClass="bg-amber-50 text-amber-800 border-amber-200/80"
+                  gradientClass="from-amber-500 to-orange-500 text-white shadow-amber-500/25"
+                  borderHoverClass="hover:border-amber-300 hover:ring-amber-100"
+                  onClick={() => navigate("/dashboard/skills")}
+                />
+                <QuickActionCard
+                  title="Payouts & Banking"
+                  description="Wallet balance & instant payouts"
+                  icon={<Wallet className="w-4 h-4" />}
+                  badge="Instant"
+                  badgeColorClass="bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                  gradientClass="from-emerald-600 to-teal-600 text-white shadow-emerald-500/25"
+                  borderHoverClass="hover:border-emerald-300 hover:ring-emerald-100"
+                  onClick={() => navigate("/dashboard/withdraw")}
+                />
               </div>
             </div>
 
-            {/* Panel 2: Active Mentorship Tiers Offered (Impressive, Attractive, Integrated Trust) */}
-            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-4.5 shadow-xs flex-1 flex flex-col justify-between space-y-3">
+            {/* Panel 2: Active Mentorship Tiers Offered */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs flex-1 flex flex-col justify-between space-y-3">
               <div>
-                <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0755E8]">
+                <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 mb-3 gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7.5 h-7.5 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0755E8] shrink-0">
                       <Zap className="w-3.5 h-3.5 fill-[#0755E8]" />
                     </div>
-                    <div>
-                      <h4 className="text-xs font-bold text-slate-900 tracking-tight">
-                        Mentorship Tiers Offered
+                    <div className="min-w-0">
+                      <h4 className="font-display text-[14px] font-bold text-slate-900 tracking-tight leading-tight">
+                        Mentorship Tiers
                       </h4>
-                      <p className="text-[10px] text-slate-500">Live booking offerings on your profile</p>
+                      <p className="text-[11px] text-slate-500 truncate">Active booking tiers</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-bold">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                    </span>
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10.5px] font-semibold shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     Live
                   </span>
                 </div>
 
                 <div className="space-y-2.5">
-                  {/* Tier 1: 1:1 Live Mock Interview (Popular) */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => navigate("/dashboard/profile")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/profile")}
-                    className="group relative p-2.5 sm:p-3 bg-gradient-to-r from-blue-50/70 via-indigo-50/20 to-white rounded-xl border border-blue-200/80 border-l-[3.5px] border-l-[#0755E8] flex items-center justify-between gap-2.5 hover:border-blue-400 hover:shadow-xs transition-all duration-200 cursor-pointer"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-900 group-hover:text-[#0755E8] transition-colors truncate">
-                          1:1 Live Mock Interview
-                        </span>
-                        <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-blue-100 text-[#0755E8] border border-blue-200/70">
-                          Popular
-                        </span>
+                  {mentorshipTiers.map((tier) => (
+                    <div
+                      key={tier.title}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => navigate("/dashboard/profile")}
+                      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/profile")}
+                      className={`group relative p-3 bg-gradient-to-r ${tier.cardClass} rounded-xl border border-l-[3.5px] hover:shadow-xs transition-all duration-200 cursor-pointer`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <h5 className={`font-display text-[13px] font-bold text-slate-900 ${tier.hoverText} transition-colors leading-snug`}>
+                            {tier.title}
+                          </h5>
+                          <span className={`inline-block mt-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-md border ${tier.badgeClass}`}>
+                            {tier.badge}
+                          </span>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className={`font-display text-sm font-extrabold text-slate-900 ${tier.hoverText} transition-colors block whitespace-nowrap`}>
+                            {tier.price}
+                          </span>
+                          <span className="text-[10px] font-medium text-slate-400 block whitespace-nowrap">
+                            / session
+                          </span>
+                        </div>
                       </div>
-                      <div className="text-[10.5px] text-slate-500 flex items-center gap-1.5">
-                        <span className="font-semibold text-slate-700">45 mins</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-300" />
-                        <span>Coding &amp; System Design</span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-sm font-black text-slate-900 group-hover:text-[#0755E8] transition-colors block">
-                        ₹999
-                      </span>
-                      <span className="text-[9.5px] font-semibold text-slate-400 block">per session</span>
-                    </div>
-                  </div>
-
-                  {/* Tier 2: System Architecture Deep Dive (Advanced) */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => navigate("/dashboard/profile")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/profile")}
-                    className="group relative p-2.5 sm:p-3 bg-gradient-to-r from-purple-50/60 via-fuchsia-50/20 to-white rounded-xl border border-purple-200/80 border-l-[3.5px] border-l-purple-600 flex items-center justify-between gap-2.5 hover:border-purple-400 hover:shadow-xs transition-all duration-200 cursor-pointer"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-900 group-hover:text-purple-700 transition-colors truncate">
-                          System Architecture Deep Dive
-                        </span>
-                        <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-purple-100 text-purple-700 border border-purple-200/70">
-                          Advanced
-                        </span>
-                      </div>
-                      <div className="text-[10.5px] text-slate-500 flex items-center gap-1.5">
-                        <span className="font-semibold text-slate-700">60 mins</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-300" />
-                        <span>Scalability &amp; DB Review</span>
+                      <div className="text-[11.5px] text-slate-500 mt-1.5 flex items-center gap-1.5 flex-wrap">
+                        <span className="font-semibold text-slate-700">{tier.duration}</span>
+                        <span className="text-slate-300">•</span>
+                        <span>{tier.topic}</span>
                       </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-sm font-black text-slate-900 group-hover:text-purple-700 transition-colors block">
-                        ₹1,499
-                      </span>
-                      <span className="text-[9.5px] font-semibold text-slate-400 block">per session</span>
-                    </div>
-                  </div>
-
-                  {/* Tier 3: Resume & Portfolio Audit (Fast Track) */}
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => navigate("/dashboard/profile")}
-                    onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && navigate("/dashboard/profile")}
-                    className="group relative p-2.5 sm:p-3 bg-gradient-to-r from-amber-50/60 via-orange-50/20 to-white rounded-xl border border-amber-200/80 border-l-[3.5px] border-l-amber-500 flex items-center justify-between gap-2.5 hover:border-amber-400 hover:shadow-xs transition-all duration-200 cursor-pointer"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs font-bold text-slate-900 group-hover:text-amber-800 transition-colors truncate">
-                          Resume &amp; Portfolio Audit
-                        </span>
-                        <span className="text-[9.5px] font-black px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 border border-amber-200/70">
-                          Fast Track
-                        </span>
-                      </div>
-                      <div className="text-[10.5px] text-slate-500 flex items-center gap-1.5">
-                        <span className="font-semibold text-slate-700">30 mins</span>
-                        <span className="w-1 h-1 rounded-full bg-slate-300" />
-                        <span>ATS &amp; Project Feedback</span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-sm font-black text-slate-900 group-hover:text-amber-800 transition-colors block">
-                        ₹499
-                      </span>
-                      <span className="text-[9.5px] font-semibold text-slate-400 block">per session</span>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
               {/* Integrated Trust Strip & Edit Tiers */}
               <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
-                  <span className="text-amber-500 font-bold">★ 5.0 Rating</span>
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 flex-wrap">
+                  <span className="text-amber-500 font-semibold">★ 5.0</span>
                   <span className="text-slate-300">•</span>
                   <span>100% Attendance</span>
                   <span className="text-slate-300">•</span>
-                  <span className="text-emerald-600 font-bold">Instant Credit</span>
+                  <span className="text-emerald-600 font-semibold">Instant Payout</span>
                 </div>
                 <button
                   onClick={() => navigate("/dashboard/profile")}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0755E8] hover:text-[#0645C7] hover:underline cursor-pointer group shrink-0"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0755E8] hover:text-[#0645C7] hover:underline cursor-pointer group shrink-0 whitespace-nowrap"
                 >
                   <span>Edit Tiers</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

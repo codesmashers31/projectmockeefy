@@ -1072,8 +1072,9 @@ export const getMasterCertificate = async (req, res) => {
         }).sort({ milestoneNumber: -1, issueDate: -1 });
 
         if (!cert) {
-            return res.status(404).json({
-                success: false,
+            return res.status(200).json({
+                success: true,
+                data: null,
                 message: "No master certificate issued yet."
             });
         }

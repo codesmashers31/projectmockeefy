@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import SideNav, { ExpertSideNavSkeleton } from "./SideNav";
 import TopNav from "./TopNav";
-import Footer from "./Footer";
 import ExpertPageSkeleton, { SkeletonVariant } from "./ExpertPageSkeleton";
 import { SkeletonContext } from "../context/SkeletonContext";
 import { LayoutGrid, Calendar, CalendarDays, Wallet, User, ArrowUp } from "lucide-react";
@@ -44,14 +43,14 @@ export default function ExpertLayout() {
 
   return (
     <SkeletonContext.Provider value={{ showSkeletons: isPageMountLoading }}>
-      <div className="min-h-screen bg-[#F4F7FC] flex flex-col font-sans text-slate-900 antialiased selection:bg-[#EAF2FF] selection:text-[#0755E8]">
+      <div className="min-h-screen bg-[#F4F7FC] flex flex-col font-sans text-slate-900 antialiased selection:bg-[#EAF2FF] selection:text-[#0755E8] overflow-x-clip">
         {/* Top Navigation - Full Width Sticky */}
         <header className="sticky top-0 z-50 bg-white shadow-xs">
           <TopNav onOpenSidebar={() => setSidebarOpen(true)} showLogo={true} />
         </header>
 
         {/* Main Layout Container - matching candidate max-w-[1440px] centered container */}
-        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-24 lg:pb-16 text-[13.5px]">
+        <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-24 lg:pb-16 text-[13.5px]">
           <div className="flex items-start gap-5 lg:gap-6 w-full">
             {/* Left Floating Sidebar Navigation */}
             {isPageMountLoading ? (
@@ -72,10 +71,10 @@ export default function ExpertLayout() {
         </main>
 
       {/* Mobile Bottom Quick-Access Bar (visible on < lg screens) */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 shadow-lg flex items-center justify-around">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-1 py-1.5 shadow-lg grid grid-cols-5">
         <button
           onClick={() => navigate("/dashboard")}
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer min-w-0 ${
             isDashboardActive
               ? "text-[#0755E8]"
               : "text-slate-500 hover:text-slate-800"
@@ -83,13 +82,13 @@ export default function ExpertLayout() {
           title="Dashboard"
           aria-label="Dashboard"
         >
-          <LayoutGrid size={18} />
-          <span>Dashboard</span>
+          <LayoutGrid size={17} />
+          <span className="truncate w-full text-center">Home</span>
         </button>
 
         <button
           onClick={() => navigate("/dashboard/sessions")}
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer min-w-0 ${
             isSessionsActive
               ? "text-[#0755E8]"
               : "text-slate-500 hover:text-slate-800"
@@ -97,13 +96,13 @@ export default function ExpertLayout() {
           title="Sessions"
           aria-label="Sessions"
         >
-          <Calendar size={18} />
-          <span>Sessions</span>
+          <Calendar size={17} />
+          <span className="truncate w-full text-center">Sessions</span>
         </button>
 
         <button
           onClick={() => navigate("/dashboard/availability")}
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer min-w-0 ${
             isAvailabilityActive
               ? "text-[#0755E8]"
               : "text-slate-500 hover:text-slate-800"
@@ -111,13 +110,13 @@ export default function ExpertLayout() {
           title="Availability"
           aria-label="Availability"
         >
-          <CalendarDays size={18} />
-          <span>Availability</span>
+          <CalendarDays size={17} />
+          <span className="truncate w-full text-center">Slots</span>
         </button>
 
         <button
           onClick={() => navigate("/dashboard/withdraw")}
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer min-w-0 ${
             isWithdrawActive
               ? "text-[#0755E8]"
               : "text-slate-500 hover:text-slate-800"
@@ -125,13 +124,13 @@ export default function ExpertLayout() {
           title="Payouts"
           aria-label="Payouts"
         >
-          <Wallet size={18} />
-          <span>Payouts</span>
+          <Wallet size={17} />
+          <span className="truncate w-full text-center">Payouts</span>
         </button>
 
         <button
           onClick={() => navigate("/dashboard/profile")}
-          className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+          className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-lg text-[10px] font-semibold transition-colors cursor-pointer min-w-0 ${
             isProfileActive
               ? "text-[#0755E8]"
               : "text-slate-500 hover:text-slate-800"
@@ -139,13 +138,11 @@ export default function ExpertLayout() {
           title="Profile"
           aria-label="Profile"
         >
-          <User size={18} />
-          <span>Profile</span>
+          <User size={17} />
+          <span className="truncate w-full text-center">Profile</span>
         </button>
       </div>
 
-      {/* Modern SaaS Footer */}
-      <Footer showAppBanner={false} maxWidth="max-w-[1440px]" />
       <BackToTopButton />
     </div>
     </SkeletonContext.Provider>

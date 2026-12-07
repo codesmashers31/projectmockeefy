@@ -303,18 +303,18 @@ function MentorCategoryScrollRow({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 min-w-0">
-              <h3 className="text-[14.5px] sm:text-[17px] font-bold text-slate-900 tracking-tight leading-snug m-0 truncate">
+              <h3 className="font-display text-[15.5px] sm:text-[18px] font-bold text-[#121224] tracking-[-0.015em] leading-snug m-0 truncate">
                 {title}
               </h3>
-              <span className={`text-[10px] sm:text-[10.5px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${catStyle.badge}`}>
+              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${catStyle.badge}`}>
                 {mentors.length}
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200/80 text-[10.5px] font-medium text-slate-400 select-none shadow-2xs">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-slate-200/80 text-[11px] font-medium text-slate-500 select-none shadow-2xs">
                 <Hand size={11} className="text-[#0755E8]" />
                 <span>Drag to scroll</span>
               </span>
             </div>
-            <p className="text-[11.5px] sm:text-[12.5px] text-slate-500 mt-0.5 leading-normal truncate">
+            <p className="text-[12.5px] sm:text-[13px] font-normal text-slate-500 mt-0.5 leading-normal truncate">
               {subtitle}
             </p>
           </div>
@@ -351,7 +351,7 @@ function MentorCategoryScrollRow({
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
           onClickCapture={handleClickCapture}
-          className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto py-2 pl-[6%] sm:px-0.5 no-scrollbar select-none cursor-grab active:cursor-grabbing snap-x snap-mandatory scroll-smooth"
+          className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto py-2 pl-0.5 pr-1 sm:px-0.5 no-scrollbar select-none cursor-grab active:cursor-grabbing snap-x snap-mandatory scroll-smooth"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none", perspective: "1000px" }}
         >
           {mentors.map((mentor, idx) => {
@@ -360,7 +360,7 @@ function MentorCategoryScrollRow({
               <div
                 key={mentor.id}
                 style={{ willChange: "transform, opacity" }}
-                className={`w-[88%] sm:w-[calc(50%-7px)] shrink-0 flex flex-col h-auto snap-center sm:snap-start origin-center ${
+                className={`w-[94%] sm:w-[calc(50%-7px)] shrink-0 flex flex-col h-auto snap-start origin-center ${
                   isActive
                     ? "max-sm:[&>*]:shadow-[0_14px_30px_-8px_rgba(7,85,232,0.18)] max-sm:[&>*]:border-[#93B8FF]/80"
                     : ""
@@ -370,7 +370,7 @@ function MentorCategoryScrollRow({
               </div>
             );
           })}
-          <div className="shrink-0 w-[6%] sm:hidden" aria-hidden="true" />
+          <div className="shrink-0 w-1.5 sm:hidden" aria-hidden="true" />
         </div>
 
         {/* Mobile Interactive Slide Progress Dots */}
@@ -1359,7 +1359,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                 <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#0755E8] to-[#032C82] text-white flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(7,85,232,0.25)] border border-[#0755E8]/30">
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                 </div>
-                <h2 className="text-sm font-bold text-slate-900 m-0">Filters</h2>
+                <h2 className="font-display text-[15px] font-bold text-[#121224] m-0">Filters</h2>
                 {activeFilterCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white text-[10.5px] font-bold shadow-2xs">
                     {activeFilterCount}
@@ -1395,12 +1395,15 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
 
       {/* 1. Track Filter */}
       {(() => {
+        const populatedCategories = categories.filter(
+          (cat) => cat === "All" || (categoryCounts[cat] || 0) > 0 || cat === selectedCategory
+        );
         const isTrackExpanded = !!showAllSubheadings.track;
         const visibleCategories = (() => {
-          if (isTrackExpanded || categories.length <= INITIAL_FILTER_ITEMS_LIMIT) {
-            return categories;
+          if (isTrackExpanded || populatedCategories.length <= INITIAL_FILTER_ITEMS_LIMIT) {
+            return populatedCategories;
           }
-          const top = categories.slice(0, INITIAL_FILTER_ITEMS_LIMIT);
+          const top = populatedCategories.slice(0, INITIAL_FILTER_ITEMS_LIMIT);
           // If the user selected a category outside top 5, include it so the active choice isn't hidden
           if (selectedCategory !== "All" && !top.includes(selectedCategory)) {
             return [...top, selectedCategory];
@@ -1446,9 +1449,9 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                             return next;
                           });
                         }}
-                        className={`w-full group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs transition-all duration-150 cursor-pointer text-left ${
+                        className={`w-full group flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[13px] transition-all duration-150 cursor-pointer text-left ${
                           isSelected
-                            ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white font-bold shadow-[0_2px_8px_rgba(7,85,232,0.25)]"
+                            ? "bg-gradient-to-r from-[#0755E8] to-[#0A47B8] text-white font-semibold shadow-[0_2px_8px_rgba(7,85,232,0.25)]"
                             : "text-slate-600 hover:text-[#0755E8] hover:bg-slate-50 font-medium"
                         }`}
                       >
@@ -1467,7 +1470,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                   })}
                 </div>
 
-                {categories.length > INITIAL_FILTER_ITEMS_LIMIT && (
+                {populatedCategories.length > INITIAL_FILTER_ITEMS_LIMIT && (
                   <button
                     type="button"
                     onClick={() => toggleShowMore("track")}
@@ -1690,39 +1693,39 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
     <div ref={listTopRef} className="w-full font-sans text-left animate-in fade-in duration-200">
       <div className="flex items-start gap-5 lg:gap-6 w-full">
         {/* CENTER COLUMN: All Experts Content */}
-        <div className="flex-1 min-w-0 space-y-3.5">
-          {/* Sleek Sapphire Hero Banner */}
-          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0B54E6] via-[#0844BF] to-[#042878] p-4 sm:p-6 text-white shadow-[0_4px_24px_-4px_rgba(7,85,232,0.28)] border border-blue-400/20">
+        <div className="flex-1 min-w-0 space-y-4">
+          {/* Sleek Compact Sapphire Hero Banner */}
+          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0B54E6] via-[#0844BF] to-[#042878] p-3.5 sm:px-5 sm:py-4 text-white shadow-[0_4px_20px_-4px_rgba(7,85,232,0.26)] border border-blue-400/20">
             {/* Ambient luxury light glows */}
-            <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-blue-300/20 blur-3xl pointer-events-none" />
-            <div className="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+            <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-blue-300/20 blur-3xl pointer-events-none" />
+            <div className="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
 
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3.5 md:gap-5">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
               {/* Left Content */}
-              <div className="space-y-2 sm:space-y-2.5 max-w-xl">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:py-1 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[10px] sm:text-[10.5px] font-bold text-white shadow-2xs">
+              <div className="space-y-1.5 sm:space-y-2 max-w-lg">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[10px] sm:text-[10.5px] font-semibold text-white shadow-2xs">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="tracking-wider uppercase">
-                    {Math.min(12, allMentors.length || 12)} Experts Online Now
+                    {allMentors.length} Verified Experts Live
                   </span>
                 </div>
 
-                <h2 className="text-[20px] sm:text-xl md:text-2xl font-black text-white tracking-tight leading-[1.22]">
+                <h2 className="font-display text-[18px] sm:text-[21px] md:text-[22px] font-extrabold text-white tracking-[-0.02em] leading-[1.22]">
                   Practice with real interviewers. Walk in ready.
                 </h2>
 
-                <p className="text-[12.5px] sm:text-[13px] text-blue-100/90 leading-[1.5] font-normal">
-                  One-on-one mock interviews with industry experts — honest feedback, real questions, and a plan to land your offer.
+                <p className="text-[12.5px] sm:text-[13px] text-blue-100/95 leading-[1.45] font-normal max-w-md">
+                  One-on-one mock interviews with verified experts — honest feedback, real questions, and offer prep.
                 </p>
 
-                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 pt-1">
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={() => {
                       const el = document.getElementById("all-experts-categories");
                       el?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 h-9.5 sm:h-auto px-3.5 sm:px-4 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] font-bold text-xs shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3.5 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] font-semibold text-[12.5px] shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap"
                   >
                     <span>Browse experts</span>
                     <ArrowRight size={13} />
@@ -1730,7 +1733,7 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                   <button
                     type="button"
                     onClick={() => navigate("/help")}
-                    className="inline-flex items-center justify-center gap-1.5 h-9.5 sm:h-auto px-3.5 sm:px-4 py-2 rounded-xl bg-white/12 hover:bg-white/18 border border-white/25 text-white font-semibold text-xs transition-all active:scale-95 cursor-pointer backdrop-blur-xs whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3.5 rounded-xl bg-white/12 hover:bg-white/18 border border-white/25 text-white font-semibold text-[12.5px] transition-all active:scale-95 cursor-pointer backdrop-blur-xs whitespace-nowrap"
                   >
                     <span>How it works</span>
                   </button>
@@ -1738,18 +1741,18 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
               </div>
 
               {/* Right Sleek Frosted Glass Social Proof Card */}
-              <div className="relative shrink-0 bg-white/[0.08] backdrop-blur-xl border border-white/20 rounded-2xl p-3 sm:p-3.5 space-y-2.5 w-full md:w-auto md:min-w-[260px] shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+              <div className="relative shrink-0 bg-white/[0.08] backdrop-blur-xl border border-white/20 rounded-2xl p-2.5 sm:p-3 space-y-2 w-full md:w-auto md:min-w-[244px] shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
                 {/* Top Glossy Highlight Line */}
                 <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
 
                 {/* Top Row: Overlapping Avatars + Count Badge */}
-                <div className="flex items-center justify-center md:justify-between w-full gap-2.5 relative z-10 py-0.5">
+                <div className="flex items-center justify-center md:justify-between w-full gap-2 relative z-10">
                   <div className="flex items-center -space-x-2 shrink-0">
                     {heroAvatars.map((m, idx) => (
                       <div
                         key={idx}
                         title={m.name}
-                        className="relative inline-block h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-full ring-2 ring-white/95 shadow-sm overflow-hidden bg-white/20 shrink-0 group/avatar cursor-pointer"
+                        className="relative inline-block h-7 w-7 sm:h-7.5 sm:w-7.5 rounded-full ring-2 ring-white/95 shadow-sm overflow-hidden bg-white/20 shrink-0 group/avatar cursor-pointer"
                       >
                         <img
                           src={m.avatar}
@@ -1762,37 +1765,37 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                       </div>
                     ))}
                   </div>
-                  <span className="text-[11px] font-black text-white bg-white/15 backdrop-blur-md px-2.5 sm:px-3 py-1 rounded-full border border-white/25 shadow-2xs leading-none shrink-0">
-                    +{Math.max(1, (allMentors.length || 74) - heroAvatars.length)}
+                  <span className="text-[11px] font-bold text-white bg-white/15 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/25 shadow-2xs leading-none shrink-0">
+                    +{Math.max(0, allMentors.length - heroAvatars.length)}
                   </span>
                 </div>
 
                 {/* Bottom Row: 3 Frosted Glass Metrics */}
-                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2.5 border-t border-white/15 relative z-10">
-                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-2 px-1 border border-white/15 text-center transition-all">
-                    <div className="text-[13px] sm:text-sm font-black text-white leading-tight">
-                      {allMentors.length || 74}+
+                <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/15 relative z-10">
+                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-1.5 px-1 border border-white/15 text-center transition-all">
+                    <div className="text-[12.5px] sm:text-[13px] font-bold text-white leading-tight">
+                      {allMentors.length}
                     </div>
-                    <div className="text-[8.5px] sm:text-[9px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
+                    <div className="text-[8.5px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
                       Experts
                     </div>
                   </div>
 
-                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-2 px-1 border border-white/15 text-center transition-all">
-                    <div className="text-[13px] sm:text-sm font-black text-white leading-tight flex items-center justify-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0 drop-shadow-xs" />
+                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-1.5 px-1 border border-white/15 text-center transition-all">
+                    <div className="text-[12.5px] sm:text-[13px] font-bold text-white leading-tight flex items-center justify-center gap-1">
+                      <ShieldCheck className="w-3 h-3 text-emerald-300 shrink-0 drop-shadow-xs" />
                       <span>100%</span>
                     </div>
-                    <div className="text-[8.5px] sm:text-[9px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
+                    <div className="text-[8.5px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
                       Verified
                     </div>
                   </div>
 
-                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-2 px-1 border border-white/15 text-center transition-all">
-                    <div className="text-[13px] sm:text-sm font-black text-white leading-tight">
-                      {categories.filter((c) => c !== "All").length || 21}
+                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-1.5 px-1 border border-white/15 text-center transition-all">
+                    <div className="text-[12.5px] sm:text-[13px] font-bold text-white leading-tight">
+                      {categories.filter((c) => c !== "All" && (categoryCounts[c] || 0) > 0).length || 19}
                     </div>
-                    <div className="text-[8.5px] sm:text-[9px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
+                    <div className="text-[8.5px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
                       Tracks
                     </div>
                   </div>
@@ -1801,74 +1804,90 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </div>
           </div>
 
-          {/* Mobile / Tablet On-Page Expert Search Bar (< lg) */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setSearchParams((prev) => {
-                const next = new URLSearchParams(prev);
-                if (searchQuery.trim()) next.set("q", searchQuery.trim());
-                else next.delete("q");
-                return next;
-              }, { replace: true });
-            }}
-            className="lg:hidden relative w-full"
-          >
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => {
-                const val = e.target.value;
-                setSearchQuery(val);
+          {/* Mobile/Tablet Title Row (< xl) - sits above sticky search & filter bar */}
+          <div className="xl:hidden flex items-center justify-between gap-2 min-w-0 flex-wrap px-0.5 pt-0.5">
+            <h1 className="text-[15px] sm:text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
+              {selectedCategory !== "All"
+                ? `Available Experts — ${selectedCategory}`
+                : "Available Interview Experts"}
+            </h1>
+            <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-[11px] sm:text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap shrink-0">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0755E8]"></span>
+              </span>
+              <span>{filteredMentors.length} Verified</span>
+            </span>
+          </div>
+
+          {/* Header Controls: Sticky Search + Filters + Sort on Mobile/Tablet (< xl), Standard Row on Desktop (xl+) */}
+          <div className="max-xl:sticky max-xl:top-[64px] max-xl:z-30 max-xl:bg-[#EEF2F6]/95 max-xl:backdrop-blur-md max-xl:py-2 max-xl:-mx-2.5 max-xl:px-2.5 sm:max-xl:-mx-6 sm:max-xl:px-6 max-xl:border-b max-xl:border-slate-200/80 space-y-2 xl:px-1 xl:pb-2.5 xl:border-b xl:border-slate-200/75">
+            {/* Mobile / Tablet Sticky On-Page Expert Search Bar (< lg) */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
                 setSearchParams((prev) => {
                   const next = new URLSearchParams(prev);
-                  if (val.trim()) next.set("q", val);
+                  if (searchQuery.trim()) next.set("q", searchQuery.trim());
                   else next.delete("q");
                   return next;
                 }, { replace: true });
               }}
-              placeholder="Search interview experts..."
-              aria-label="Search interview experts"
-              className="w-full h-11 pl-4 pr-16 text-sm bg-white border border-slate-200/90 rounded-full text-slate-800 placeholder:text-slate-400 shadow-[0_2px_12px_rgba(15,23,42,0.04)] focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 transition-all"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery("");
+              className="lg:hidden relative w-full"
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
                   setSearchParams((prev) => {
                     const next = new URLSearchParams(prev);
-                    next.delete("q");
+                    if (val.trim()) next.set("q", val);
+                    else next.delete("q");
                     return next;
                   }, { replace: true });
                 }}
-                aria-label="Clear search"
-                className="absolute right-11 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                placeholder="Search interview experts..."
+                aria-label="Search interview experts"
+                className="w-full h-10 pl-4 pr-16 text-sm bg-white border border-slate-200/90 rounded-full text-slate-800 placeholder:text-slate-400 shadow-[0_2px_10px_rgba(15,23,42,0.05)] focus:outline-none focus:border-[#0755E8] focus:ring-2 focus:ring-[#93B8FF]/35 transition-all"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSearchParams((prev) => {
+                      const next = new URLSearchParams(prev);
+                      next.delete("q");
+                      return next;
+                    }, { replace: true });
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-11 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+                >
+                  <X size={14} />
+                </button>
+              )}
+              <button
+                type="submit"
+                aria-label="Search"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7.5 h-7.5 rounded-full bg-[#0755E8] hover:bg-[#0645C7] text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
               >
-                <X size={14} />
+                <Search size={13} className="stroke-[2.4]" />
               </button>
-            )}
-            <button
-              type="submit"
-              aria-label="Search"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#0755E8] hover:bg-[#0645C7] text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
-            >
-              <Search size={14} className="stroke-[2.4]" />
-            </button>
-          </form>
+            </form>
 
-          {/* Header Controls: Result Count & Sort Dropdown in the same line */}
-          <div className="space-y-2 px-0.5 sm:px-1.5">
-            {/* Same Line Header Row: Title, Count & Compact Sort Control */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-              {/* LEFT: Title & Verified Count */}
-              <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0 flex-wrap">
-                <h1 className="text-[15px] sm:text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
+            {/* Same Line Header Row: Desktop Title + Sticky Filters & Sort Control */}
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-4">
+              {/* LEFT: Title & Verified Count (Desktop xl+ only; mobile renders above sticky bar) */}
+              <div className="hidden xl:flex items-center justify-start gap-2 min-w-0 flex-wrap">
+                <h1 className="text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
                   {selectedCategory !== "All"
                     ? `Available Experts — ${selectedCategory}`
                     : "Available Interview Experts"}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-[11px] sm:text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap shrink-0">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0755E8]"></span>

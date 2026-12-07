@@ -1,8 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import axios from '../lib/axios';
 import { toast } from "sonner";
-import { PrimaryButton } from '../pages/ExpertDashboard';
-import { X, Copy, Plus, Clock, Calendar as CalendarIcon, CheckCircle2, ChevronDown, Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { X, Copy, Plus, Clock, Calendar as CalendarIcon, CheckCircle2, ChevronDown, Check, ChevronLeft, ChevronRight, Loader2, ArrowRight, Video, Trash2 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import ExpertPageSkeleton from "./ExpertPageSkeleton";
@@ -136,9 +135,9 @@ function CustomSelect({
       <button
         type="button"
         onClick={handleToggle}
-        className="w-full flex items-center justify-between gap-2 bg-slate-50/70 border border-slate-300 rounded-xl px-3.5 py-2.5 text-left shadow-2xs hover:border-[#0755E8] focus:border-[#0755E8] focus:bg-white transition-all cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-left shadow-2xs hover:border-[#0755E8] focus:border-[#0755E8] focus:bg-white transition-all cursor-pointer"
       >
-        <span className="text-sm font-bold text-slate-800 truncate">{selected?.label || ""}</span>
+        <span className="font-display text-xs sm:text-[13px] font-bold text-slate-800 truncate">{selected?.label || ""}</span>
         <ChevronDown size={14} className={`text-slate-500 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -290,9 +289,9 @@ function CustomDatePicker({
           }
           setOpen((v) => !v);
         }}
-        className="w-full flex items-center justify-between gap-2 bg-slate-50/70 border border-slate-300 rounded-xl px-3.5 py-2.5 text-left shadow-2xs hover:border-[#0755E8] focus:border-[#0755E8] transition-all cursor-pointer text-sm font-semibold"
+        className="w-full flex items-center justify-between gap-2 bg-slate-50/70 border border-slate-200 rounded-xl px-3.5 py-2.5 text-left shadow-2xs hover:border-[#0755E8] focus:border-[#0755E8] transition-all cursor-pointer text-xs sm:text-sm font-semibold"
       >
-        <span className={displayValue() ? "text-slate-900 font-bold" : "text-slate-400 font-medium"}>
+        <span className={displayValue() ? "font-display text-slate-900 font-bold" : "text-slate-400 font-medium"}>
           {displayValue() || placeholder}
         </span>
         <CalendarIcon size={16} className="text-slate-400 shrink-0" />
@@ -751,17 +750,17 @@ const TimeInputWithPeriod = ({
             }
           }}
           placeholder={placeholder}
-          className={`w-14 sm:w-16 text-center text-xs sm:text-sm font-bold bg-transparent outline-none tracking-tight select-all placeholder:text-slate-400 ${
-            hasError ? "text-red-600 font-extrabold" : "text-slate-800"
+          className={`w-12 sm:w-14 text-center font-display text-xs sm:text-sm font-bold bg-transparent outline-none tracking-tight select-all placeholder:text-slate-400 ${
+            hasError ? "text-red-600 font-bold" : "text-slate-900"
           }`}
         />
       </div>
 
-      <div className="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/90 shadow-2xs">
+      <div className="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/90 shadow-2xs shrink-0">
         <button
           type="button"
           onClick={() => handlePeriodToggle('AM')}
-          className={`px-2 py-1 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
+          className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
             period === 'AM'
               ? "bg-[#0755E8] text-white shadow-xs"
               : "text-slate-500 hover:text-slate-800"
@@ -773,7 +772,7 @@ const TimeInputWithPeriod = ({
         <button
           type="button"
           onClick={() => handlePeriodToggle('PM')}
-          className={`px-2 py-1 text-xs font-extrabold rounded-lg transition-all cursor-pointer ${
+          className={`px-2 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
             period === 'PM'
               ? "bg-[#0755E8] text-white shadow-xs"
               : "text-slate-500 hover:text-slate-800"
@@ -1458,64 +1457,91 @@ const EditExpertAvailability = () => {
 
   if (loading) return <ExpertPageSkeleton variant="availability" />;
 
+  const totalEditSlots = Object.values(profile.availability.weekly).reduce(
+    (acc, curr) => acc + (curr?.length || 0),
+    0
+  );
+  const activeEditDays = days.filter((d) => (profile.availability.weekly[d] || []).length > 0).length;
+  const durationMins = Number(profile.availability.sessionDuration) === 60 ? 60 : 30;
+
   return (
-    <div className="w-full space-y-5 sm:space-y-6 font-sans text-left animate-in fade-in duration-200">
+    <div className="w-full space-y-4 sm:space-y-5 font-sans text-left animate-in fade-in duration-200">
       {/* Executive Header Card */}
-      <div className="bg-white border border-slate-300 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
-        <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Availability &amp; Scheduling</h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">Configure your weekly hours and session preferences.</p>
+      <div className="relative bg-gradient-to-br from-[#EBF2FF]/70 via-white to-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 md:p-6 shadow-xs overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/45 to-transparent pointer-events-none" />
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue-50 text-[#0755E8] flex items-center justify-center border border-blue-200/80 shadow-2xs shrink-0">
+            <CalendarIcon className="w-5 h-5 stroke-[2.2]" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-display text-lg sm:text-xl md:text-2xl font-bold text-slate-900 tracking-tight leading-snug">
+                Edit Availability
+              </h1>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0755E8] border border-blue-200/80 whitespace-nowrap">
+                {totalEditSlots} {totalEditSlots === 1 ? "Slot" : "Slots"} • {activeEditDays} {activeEditDays === 1 ? "Day" : "Days"}
+              </span>
+            </div>
+            <p className="text-xs sm:text-[13px] text-slate-500 font-normal mt-0.5 leading-relaxed">
+              Configure your recurring weekly hours, slot duration, default Meet link, and blackout dates.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
           <button
+            type="button"
             onClick={() => navigate('/dashboard/availability')}
-            className="px-5 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold text-xs sm:text-sm rounded-xl hover:bg-slate-50 transition-all shadow-2xs active:scale-95 cursor-pointer"
+            className="px-3.5 sm:px-5 py-2.5 bg-white border border-slate-200/90 text-slate-700 font-semibold text-xs sm:text-[13px] rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-2xs active:scale-98 cursor-pointer text-center whitespace-nowrap"
           >
             Cancel
           </button>
-          <PrimaryButton onClick={saveAvailability} disabled={isSaving}>
-            {isSaving ? <Loader2 size={16} className="mr-2 animate-spin" /> : <CheckCircle2 size={16} className="mr-2" />}
-            {isSaving ? "Saving..." : "Save Changes"}
-          </PrimaryButton>
+          <button
+            type="button"
+            onClick={saveAvailability}
+            disabled={isSaving}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-5 py-2.5 bg-[#0755E8] hover:bg-[#0645C7] text-white text-xs sm:text-[13px] font-semibold rounded-xl transition-all shadow-sm hover:shadow active:scale-98 cursor-pointer whitespace-nowrap disabled:opacity-60"
+          >
+            {isSaving ? <Loader2 size={15} className="animate-spin shrink-0" /> : <CheckCircle2 size={15} className="shrink-0" />}
+            <span>{isSaving ? "Saving..." : "Save Changes"}</span>
+          </button>
         </div>
       </div>
 
       {/* Content */}
-      <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+      <div className="w-full grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
 
         {/* Left Column: Settings & Blocked Dates */}
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
 
           {/* Global Settings Card */}
-          <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-5 relative overflow-hidden">
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/20 to-transparent" />
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-200/80 flex items-center justify-center shadow-2xs">
-                  <Clock className="w-4.5 h-4.5 stroke-[2.2]" />
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-4 relative overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/35 to-transparent pointer-events-none" />
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8.5 h-8.5 bg-blue-50 text-[#0755E8] rounded-xl border border-blue-200/80 flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4 stroke-[2.2]" />
                 </div>
-                <h3 className="font-black text-slate-900 text-sm sm:text-base">
-                  Session Settings
-                </h3>
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-slate-900 text-sm sm:text-base leading-tight">
+                    Session Settings
+                  </h3>
+                  <p className="text-[11px] text-slate-400">Booking defaults &amp; Meet room</p>
+                </div>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200/80">
-                PREFERENCES
-              </span>
             </div>
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">
-                    Durations you offer (candidates see only this)
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Offered duration <span className="text-slate-400 font-normal">(candidates see this)</span>
                   </label>
-                  <div className="grid grid-cols-2 gap-2.5 max-w-sm">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <label
                       onClick={() => handleSelectDuration(30)}
                       className={`flex items-center gap-2.5 py-2.5 px-3 rounded-xl border transition-all cursor-pointer ${
                         profile.availability.sessionDuration === 30
-                          ? "border-[#0755E8] bg-blue-50/80 ring-1 ring-[#0755E8]/30 shadow-2xs"
-                          : "border-slate-200/90 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
+                          ? "border-[#0755E8] bg-blue-50/80 ring-1 ring-[#0755E8]/25 shadow-2xs"
+                          : "border-slate-200/90 bg-slate-50/60 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
                       <input
@@ -1527,12 +1553,12 @@ const EditExpertAvailability = () => {
                         className="w-3.5 h-3.5 text-[#0755E8] border-slate-300 focus:ring-[#0755E8] cursor-pointer shrink-0"
                       />
                       <div className="min-w-0">
-                        <span className={`text-xs sm:text-sm font-extrabold block leading-tight whitespace-nowrap ${
+                        <span className={`font-display text-xs sm:text-sm font-bold block leading-tight whitespace-nowrap ${
                           profile.availability.sessionDuration === 30 ? "text-[#0755E8]" : "text-slate-800"
                         }`}>
                           30 min
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium block leading-tight whitespace-nowrap">
+                        <span className="text-[10.5px] text-slate-500 block leading-tight whitespace-nowrap">
                           Half Hour
                         </span>
                       </div>
@@ -1542,8 +1568,8 @@ const EditExpertAvailability = () => {
                       onClick={() => handleSelectDuration(60)}
                       className={`flex items-center gap-2.5 py-2.5 px-3 rounded-xl border transition-all cursor-pointer ${
                         profile.availability.sessionDuration === 60
-                          ? "border-[#0755E8] bg-blue-50/80 ring-1 ring-[#0755E8]/30 shadow-2xs"
-                          : "border-slate-200/90 bg-slate-50/50 hover:border-slate-300 hover:bg-white"
+                          ? "border-[#0755E8] bg-blue-50/80 ring-1 ring-[#0755E8]/25 shadow-2xs"
+                          : "border-slate-200/90 bg-slate-50/60 hover:border-slate-300 hover:bg-white"
                       }`}
                     >
                       <input
@@ -1555,124 +1581,140 @@ const EditExpertAvailability = () => {
                         className="w-3.5 h-3.5 text-[#0755E8] border-slate-300 focus:ring-[#0755E8] cursor-pointer shrink-0"
                       />
                       <div className="min-w-0">
-                        <span className={`text-xs sm:text-sm font-extrabold block leading-tight whitespace-nowrap ${
+                        <span className={`font-display text-xs sm:text-sm font-bold block leading-tight whitespace-nowrap ${
                           profile.availability.sessionDuration === 60 ? "text-[#0755E8]" : "text-slate-800"
                         }`}>
                           60 min
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium block leading-tight whitespace-nowrap">
+                        <span className="text-[10.5px] text-slate-500 block leading-tight whitespace-nowrap">
                           One Hour
                         </span>
                       </div>
                     </label>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-medium mt-1.5">
-                    Select exactly one duration. Candidates booking your sessions will only see this duration.
-                  </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">
-                    Default Google Meet link (auto-attach to new bookings)
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Default Google Meet link
                   </label>
-                  <input
-                    type="url"
-                    placeholder="https://meet.google.com/xxx-xxxx-xxx"
-                    className="w-full bg-slate-50/70 text-slate-900 border border-slate-300 focus:border-[#0755E8] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold shadow-2xs focus:ring-2 focus:ring-[#0755E8]/20 outline-none transition-all"
-                    value={(profile.availability.defaultMeetingLink || "") as string}
-                    onChange={(e) => setProfile(p => ({ ...p, availability: { ...p.availability, defaultMeetingLink: e.target.value } }))}
-                    onBlur={handleAutoSaveMeetLink}
-                    onKeyDown={handleKeyDownMeetLink}
-                  />
-                  <p className="text-xs text-slate-500 font-medium mt-1">
-                    Optional. If set, every new session booked by a candidate will automatically show this Meet link.
+                  <div className="relative">
+                    <Video className="w-4 h-4 text-emerald-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="url"
+                      placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                      className="w-full bg-slate-50/70 text-slate-900 border border-slate-200 focus:border-[#0755E8] focus:bg-white rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-[13px] font-medium shadow-2xs focus:ring-2 focus:ring-[#0755E8]/15 outline-none transition-all"
+                      value={(profile.availability.defaultMeetingLink || "") as string}
+                      onChange={(e) => setProfile(p => ({ ...p, availability: { ...p.availability, defaultMeetingLink: e.target.value } }))}
+                      onBlur={handleAutoSaveMeetLink}
+                      onKeyDown={handleKeyDownMeetLink}
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                    Auto-attached to new candidate bookings so rooms are ready on time.
                   </p>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">Default slot length (for schedule)</label>
-                  <CustomSelect
-                    value={String(profile.availability.sessionDuration)}
-                    options={[
-                      { value: "30", label: "30 Minutes (Half Hour)" },
-                      { value: "60", label: "60 Minutes (One Hour)" },
-                    ]}
-                    onChange={(val) => {
-                      const newDur = Number(val) === 60 ? 60 : 30;
-                      handleSelectDuration(newDur);
-                    }}
-                  />
-                  <p className="text-xs text-slate-500 font-medium mt-1">Synchronized with your offered duration. Used when generating new time slots.</p>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 tracking-wide mb-1.5">Max Sessions / Day</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="24"
-                    className="w-full bg-slate-50/70 text-slate-900 border border-slate-300 focus:border-[#0755E8] focus:bg-white rounded-xl px-3.5 py-2.5 text-sm font-semibold shadow-2xs focus:ring-2 focus:ring-[#0755E8]/20 outline-none transition-all"
-                    value={profile.availability.maxPerDay}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === "") {
-                        setProfile(p => ({ ...p, availability: { ...p.availability, maxPerDay: "" as any } }));
-                        return;
-                      }
-                      const num = parseInt(val, 10);
-                      if (!isNaN(num)) {
-                        const clamped = Math.max(1, Math.min(24, num));
-                        setProfile(p => ({ ...p, availability: { ...p.availability, maxPerDay: clamped } }));
-                      }
-                    }}
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Default slot length</label>
+                    <CustomSelect
+                      value={String(profile.availability.sessionDuration)}
+                      options={[
+                        { value: "30", label: "30 Minutes (Half Hour)" },
+                        { value: "60", label: "60 Minutes (One Hour)" },
+                      ]}
+                      onChange={(val) => {
+                        const newDur = Number(val) === 60 ? 60 : 30;
+                        handleSelectDuration(newDur);
+                      }}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Max sessions / day</label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="1"
+                        max="24"
+                        className="w-full bg-slate-50/70 text-slate-900 border border-slate-200 focus:border-[#0755E8] focus:bg-white rounded-xl pl-3.5 pr-20 py-2.5 font-display text-sm font-bold shadow-2xs focus:ring-2 focus:ring-[#0755E8]/15 outline-none transition-all"
+                        value={profile.availability.maxPerDay}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          if (val === "") {
+                            setProfile(p => ({ ...p, availability: { ...p.availability, maxPerDay: "" as any } }));
+                            return;
+                          }
+                          const num = parseInt(val, 10);
+                          if (!isNaN(num)) {
+                            const clamped = Math.max(1, Math.min(24, num));
+                            setProfile(p => ({ ...p, availability: { ...p.availability, maxPerDay: clamped } }));
+                          }
+                        }}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400 pointer-events-none">
+                        sessions/day
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Blocked Dates Card */}
-            <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] p-5 sm:p-6 space-y-4 text-left relative overflow-hidden">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-rose-400/30 to-transparent" />
-              <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 bg-rose-50 text-rose-600 rounded-xl border border-rose-200/80 flex items-center justify-center shadow-2xs">
-                    <CalendarIcon className="w-4.5 h-4.5 stroke-[2.2]" />
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4 sm:p-5 space-y-3.5 text-left relative overflow-hidden">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-rose-400/40 to-transparent pointer-events-none" />
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8.5 h-8.5 bg-rose-50 text-rose-600 rounded-xl border border-rose-200/80 flex items-center justify-center shrink-0">
+                    <CalendarIcon className="w-4 h-4 stroke-[2.2]" />
                   </div>
-                  <h3 className="font-black text-slate-900 text-sm sm:text-base">
+                  <h3 className="font-display font-bold text-slate-900 text-sm sm:text-base truncate">
                     Blocked Dates
                   </h3>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200">
-                  {profile.availability.breakDates.length} BLOCKED
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-full border border-rose-200 shrink-0">
+                  {profile.availability.breakDates.length} Blocked
                 </span>
               </div>
 
-              <div className="flex gap-2 mb-4">
+              <div className="flex gap-2">
                 <CustomDatePicker
                   value={selectedBlockDate}
                   onChange={(val) => setSelectedBlockDate(val)}
                   placeholder="dd-mm-yyyy"
                 />
                 <button
+                  type="button"
                   onClick={() => {
                     if (selectedBlockDate) {
                       addBreakDate(selectedBlockDate);
                       setSelectedBlockDate("");
                     }
                   }}
-                  className="bg-[#0755E8] hover:bg-[#0645C7] text-white p-2.5 rounded-xl transition-all shadow-[0_2px_8px_rgba(7,85,232,0.28)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
+                  aria-label="Add blocked date"
+                  className="bg-[#0755E8] hover:bg-[#0645C7] text-white px-3 rounded-xl transition-all shadow-sm flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
                 >
                   <Plus size={18} />
                 </button>
               </div>
 
-              <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-[260px] overflow-y-auto pr-0.5">
                 {profile.availability.breakDates.length === 0 && (
-                  <p className="text-xs font-medium text-slate-400 italic text-center py-4">No dates blocked.</p>
+                  <div className="py-3.5 px-3 rounded-xl bg-slate-50/70 border border-slate-100 text-center">
+                    <p className="text-xs font-medium text-slate-500">No blackout dates added.</p>
+                  </div>
                 )}
                 {profile.availability.breakDates.map((date, idx) => (
-                  <div key={idx} className="flex justify-between items-center bg-rose-50/70 border border-rose-200/80 px-3.5 py-2.5 rounded-xl text-xs text-rose-900 font-bold shadow-2xs">
-                    <span>{formatKolkataDateString(date.start)}</span>
-                    <button onClick={() => removeBreakDate(idx)} className="text-rose-500 hover:text-rose-700 font-bold cursor-pointer">
+                  <div key={idx} className="flex justify-between items-center gap-2 bg-rose-50/70 border border-rose-200/80 px-3 py-2 rounded-xl text-xs text-rose-900 font-semibold">
+                    <span className="truncate">{formatKolkataDateString(date.start)}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeBreakDate(idx)}
+                      className="p-1 text-rose-500 hover:text-rose-700 hover:bg-rose-100 rounded-lg cursor-pointer shrink-0 transition-colors"
+                      title="Remove blocked date"
+                    >
                       <X size={14} />
                     </button>
                   </div>
@@ -1683,138 +1725,157 @@ const EditExpertAvailability = () => {
           </div>
 
           {/* Right Column: Weekly Schedule */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white rounded-2xl border border-slate-300 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] overflow-hidden relative">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/30 to-transparent" />
-              <div className="p-5 sm:p-6 border-b border-slate-100 bg-white flex justify-between items-center flex-wrap gap-3">
-                <div>
-                  <h3 className="font-black text-slate-900 text-base sm:text-lg">Weekly Schedule</h3>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">Set your recurring availability for candidate bookings</p>
+          <div className="lg:col-span-2">
+            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden relative p-4 sm:p-5 space-y-4">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/40 to-transparent pointer-events-none" />
+              <div className="pb-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="min-w-0">
+                  <h3 className="font-display font-bold text-slate-900 text-base sm:text-lg tracking-tight">Weekly Schedule</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">Toggle days and add {durationMins}-minute recurring interview windows (IST)</p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={clearAllDays}
-                    className="text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 px-3.5 py-1.5 rounded-xl transition-all shadow-2xs cursor-pointer active:scale-95 flex items-center gap-1"
-                  >
-                    Clear All
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={clearAllDays}
+                  className="self-start sm:self-center text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 px-3 py-1.5 rounded-xl transition-all cursor-pointer active:scale-95 inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Clear All</span>
+                </button>
               </div>
 
-              <div className="divide-y divide-gray-100">
+              <div className="space-y-3">
                 {days.map((day) => {
                   const slots = profile.availability.weekly[day] || [];
                   const isAvailable = slots.length > 0;
+                  const dayMins = slots.length * durationMins;
 
                   return (
                     <div
                       key={day}
                       id={`day-row-${day}`}
-                      className={`p-4 sm:p-5 transition-all duration-300 rounded-xl mb-3 ${
+                      className={`p-3.5 sm:p-4 transition-all duration-200 rounded-xl ${
                         highlightedDay === day
-                          ? 'ring-2 ring-[#0755E8] bg-blue-50/80 shadow-md border border-[#0755E8]/30'
+                          ? 'ring-2 ring-[#0755E8] bg-blue-50/70 shadow-sm border border-[#0755E8]/30'
                           : isAvailable
-                          ? 'bg-white border border-slate-200/90 shadow-2xs hover:shadow-xs hover:border-slate-300'
-                          : 'bg-slate-50/40 border border-slate-100 opacity-70'
+                          ? 'bg-white border border-slate-200/90 shadow-2xs hover:border-blue-200/80'
+                          : 'bg-slate-50/50 border border-slate-100'
                       }`}
                     >
-                      <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-
-                        {/* Day Label & Toggle */}
-                        <div className="w-36 pt-1 shrink-0">
-                          <div className="flex items-center gap-3">
-                            <label className="relative inline-flex items-center cursor-pointer">
-                              <input
-                                type="checkbox"
-                                className="sr-only peer"
-                                checked={isAvailable}
-                                onChange={() => toggleDay(day)}
-                              />
-                              <div className="w-10 h-5.5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#0755E8]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-[#0755E8] shadow-2xs"></div>
-                            </label>
-                            <span className={`text-sm ${isAvailable ? 'font-black text-slate-900' : 'font-bold text-slate-400'}`}>
-                              {dayLabel[day]}
-                            </span>
-                          </div>
+                      {/* Clean Day Header Bar (Always 1 clean line on both 320px & desktop) */}
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input
+                              type="checkbox"
+                              className="sr-only peer"
+                              checked={isAvailable}
+                              onChange={() => toggleDay(day)}
+                            />
+                            <div className="w-10 h-5.5 bg-slate-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#0755E8]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-[#0755E8]"></div>
+                          </label>
+                          <span className={`font-display text-sm tracking-tight ${isAvailable ? 'font-bold text-slate-900' : 'font-semibold text-slate-400'}`}>
+                            {dayLabel[day]}
+                          </span>
                         </div>
 
-                        {/* Slots Area */}
-                        <div className="flex-1">
-                          {!isAvailable ? (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-[11px] font-bold text-slate-400">
-                              Unavailable
-                            </span>
-                          ) : (
-                            <div className="space-y-3">
-                              {slots.map((slot, idx) => (
-                                <div key={`${day}-${idx}`} className="flex flex-wrap items-center gap-2.5 sm:gap-3 animate-in fade-in slide-in-from-left-2 duration-300">
-                                  <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                                    {/* 1. Start Time Input with nearby AM/PM toggle */}
-                                    <TimeInputWithPeriod
-                                      value={slot.from}
-                                      onChange={(newTime, showToast) => updateSlotStartTimeForDay(day, idx, newTime, showToast)}
-                                      placeholder="09:00"
-                                    />
+                        <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border shrink-0 ${
+                          isAvailable
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-slate-100 text-slate-400 border-slate-200/80'
+                        }`}>
+                          {isAvailable ? `${slots.length} ${slots.length === 1 ? 'slot' : 'slots'} • ${dayMins}m` : 'Unavailable'}
+                        </span>
+                      </div>
 
-                                    <span className="text-slate-400 font-bold px-0.5 select-none">-</span>
-
-                                    {/* 2. End Time (Read-only / Fixed by the selected interval) */}
-                                    <div
-                                      className="flex items-center gap-1.5 bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-600 select-none shadow-2xs"
-                                      title={`Fixed end time (${Number(profile.availability.sessionDuration) === 60 ? "60" : "30"} mins interval)`}
-                                    >
-                                      <Clock size={14} className="text-slate-400 shrink-0" />
-                                      <span className="tracking-tight">{displayTime(slot.to)}</span>
-                                    </div>
-                                  </div>
-
-                                  {/* 3. Remove Slot */}
-                                  <button
-                                    type="button"
-                                    onClick={() => removeSlotForDay(day, idx)}
-                                    className="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors ml-auto sm:ml-0 cursor-pointer"
-                                    title="Remove Slot"
-                                  >
-                                    <X size={16} />
-                                  </button>
+                      {/* Slots Builder Area */}
+                      {isAvailable && (
+                        <div className="mt-3 pt-3 border-t border-slate-100 space-y-2.5">
+                          {slots.map((slot, idx) => (
+                            <div
+                              key={`${day}-${idx}`}
+                              className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 sm:px-3 sm:py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-in fade-in duration-200"
+                            >
+                              {/* Top Row on Mobile / Left Group on Desktop: Start Picker + Remove */}
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 hidden sm:inline">Start</span>
+                                  <TimeInputWithPeriod
+                                    value={slot.from}
+                                    onChange={(newTime, showToast) => updateSlotStartTimeForDay(day, idx, newTime, showToast)}
+                                    placeholder="09:00"
+                                  />
                                 </div>
-                              ))}
-
-                              <div className="flex items-center gap-3 pt-2.5 flex-wrap">
+                                {/* Mobile Remove Button aligned cleanly with Start Picker */}
                                 <button
                                   type="button"
-                                  onClick={() => addSlotForDay(day)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#0755E8] text-xs font-bold border border-blue-200/80 shadow-2xs transition-all active:scale-95 cursor-pointer"
+                                  onClick={() => removeSlotForDay(day, idx)}
+                                  className="sm:hidden p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                                  title="Remove Slot"
                                 >
-                                  <Plus size={13} className="stroke-[2.5]" /> Add Slot
+                                  <X size={15} />
                                 </button>
+                              </div>
 
-                                {slots.length > 0 && (
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => copyToAllDays(day)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 text-xs font-bold transition-colors cursor-pointer"
-                                      title="Copy this schedule to all other days"
-                                    >
-                                      <Copy size={13} /> Copy to all
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => clearDay(day)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50 text-xs font-bold transition-colors cursor-pointer"
-                                      title={`Clear all slots for ${dayLabel[day]}`}
-                                    >
-                                      <X size={13} /> Clear Day
-                                    </button>
-                                  </div>
-                                )}
+                              {/* End Time Pill + Desktop Remove */}
+                              <div className="flex items-center justify-between sm:justify-end gap-2">
+                                <div
+                                  className="flex items-center gap-1.5 bg-white border border-slate-200/90 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 select-none flex-1 sm:flex-none justify-center sm:justify-start"
+                                  title={`Fixed end time (${durationMins} mins interval)`}
+                                >
+                                  <ArrowRight size={13} className="text-[#0755E8] shrink-0" />
+                                  <span className="text-[11px] text-slate-400 font-medium">Ends</span>
+                                  <span className="font-display font-bold text-slate-800 tracking-tight">{displayTime(slot.to)}</span>
+                                  <span className="text-[10.5px] text-slate-400 font-normal">({durationMins}m)</span>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => removeSlotForDay(day, idx)}
+                                  className="hidden sm:inline-flex p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                                  title="Remove Slot"
+                                >
+                                  <X size={15} />
+                                </button>
                               </div>
                             </div>
-                          )}
-                        </div>
+                          ))}
 
-                      </div>
+                          {/* Day Footer Actions */}
+                          <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={() => addSlotForDay(day)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0755E8] text-xs font-semibold border border-blue-200/80 transition-all active:scale-95 cursor-pointer"
+                            >
+                              <Plus size={13} className="stroke-[2.5]" />
+                              <span>Add Slot</span>
+                            </button>
+
+                            {slots.length > 0 && (
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => copyToAllDays(day)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 bg-slate-100/80 hover:bg-slate-200/70 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                                  title="Copy this schedule to all other days"
+                                >
+                                  <Copy size={12.5} />
+                                  <span>Copy to all</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => clearDay(day)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-rose-600 hover:text-rose-700 bg-rose-50/70 hover:bg-rose-100/70 text-[11.5px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                                  title={`Clear all slots for ${dayLabel[day]}`}
+                                >
+                                  <X size={12.5} />
+                                  <span>Clear</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
