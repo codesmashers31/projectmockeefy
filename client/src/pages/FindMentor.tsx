@@ -1809,12 +1809,12 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                 </div>
               </div>
 
-              {/* Right Side: Larger Clean Vector Illustration (no wrapper box) */}
+              {/* Right Side: Compact Vector Illustration */}
               <div className="hidden sm:flex items-center justify-center shrink-0">
                 <img
                   src={onlineInterviewSvg}
                   alt="Online video interview"
-                  className="h-[145px] md:h-[168px] w-auto object-contain select-none"
+                  className="h-[92px] sm:h-[104px] md:h-[112px] w-auto object-contain select-none"
                 />
               </div>
             </div>
@@ -1871,24 +1871,8 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
             </div>
           </div>
 
-          {/* Mobile/Tablet Title Row (< xl) - sits above sticky search & filter bar */}
-          <div className="xl:hidden flex items-center justify-between gap-2 min-w-0 flex-wrap px-0.5 pt-0.5">
-            <h1 className="text-[15px] sm:text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
-              {selectedCategory !== "All"
-                ? `Available Experts — ${selectedCategory}`
-                : "Available Interview Experts"}
-            </h1>
-            <span className="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-[11px] sm:text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap shrink-0">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0755E8]"></span>
-              </span>
-              <span>{filteredMentors.length} Verified</span>
-            </span>
-          </div>
-
-          {/* Header Controls: Sticky Search + Filters + Sort on Mobile/Tablet (< xl), Standard Row on Desktop (xl+) */}
-          <div className="max-xl:sticky max-xl:top-[64px] max-xl:z-30 max-xl:bg-[#EEF2F6]/95 max-xl:backdrop-blur-md max-xl:py-2 max-xl:-mx-2.5 max-xl:px-2.5 sm:max-xl:-mx-6 sm:max-xl:px-6 max-xl:border-b max-xl:border-slate-200/80 space-y-2 xl:px-1 xl:pb-2.5 xl:border-b xl:border-slate-200/75">
+          {/* Header Controls: Sticky Search on Mobile (< lg) + Unified Attractive Title, Filters & Sort Bar */}
+          <div className="max-xl:sticky max-xl:top-[64px] max-xl:z-30 max-xl:bg-[#EEF2F6]/95 max-xl:backdrop-blur-md max-xl:py-2 max-xl:-mx-2.5 max-xl:px-2.5 sm:max-xl:-mx-6 sm:max-xl:px-6 space-y-2 xl:px-0">
             {/* Mobile / Tablet Sticky On-Page Expert Search Bar (< lg) */}
             <form
               onSubmit={(e) => {
@@ -1945,42 +1929,43 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
               </button>
             </form>
 
-            {/* Same Line Header Row: Desktop Title + Sticky Filters & Sort Control */}
-            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-4">
-              {/* LEFT: Title & Verified Count (Desktop xl+ only; mobile renders above sticky bar) */}
-              <div className="hidden xl:flex items-center justify-start gap-2 min-w-0 flex-wrap">
-                <h1 className="text-lg font-bold text-slate-900 m-0 tracking-tight whitespace-nowrap">
+            {/* Single Unified Header Bar: Title + Verified Pill (Left) & Filters/Sort (Right) */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 rounded-2xl bg-white border border-[#DCE2EE] px-3.5 py-2.5 sm:px-4 shadow-[0_6px_16px_-6px_rgba(18,18,36,0.08),0_2px_0_0_#E2E8F0]">
+              {/* LEFT: Icon + Title + Verified Count */}
+              <div className="flex items-center justify-start gap-2.5 min-w-0 flex-wrap">
+                <div className="w-8 h-8 rounded-xl bg-[#EEF3FF] border border-[#DCE6FF] text-[#275DF5] flex items-center justify-center shrink-0">
+                  <Users size={16} />
+                </div>
+                <h1 className="font-display text-[15px] sm:text-[17px] font-bold text-[#121224] m-0 tracking-[-0.02em] whitespace-nowrap">
                   {selectedCategory !== "All"
                     ? `Available Experts — ${selectedCategory}`
                     : "Available Interview Experts"}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0755E8] font-bold text-xs border border-blue-200/80 shadow-2xs whitespace-nowrap shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[11px] sm:text-xs border border-emerald-200/80 whitespace-nowrap shrink-0">
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#0755E8]"></span>
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                   </span>
                   <span>{filteredMentors.length} Verified</span>
                 </span>
               </div>
 
-              {/* Controls Row: On mobile, full width with Filters on Left and Relevance on Right */}
-              <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-                {/* Mobile Filter Button (< xl screens) - Assigned at Left */}
+              {/* RIGHT: Filters (< xl only) + Sort Dropdown */}
+              <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsMobileFilterOpen(true)}
-                  className="xl:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 text-slate-700 text-xs font-semibold hover:bg-slate-50 active:bg-slate-100 shadow-2xs cursor-pointer transition-all"
+                  className="xl:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F7F9FC] border border-[#DCE2EE] text-[#121224] text-xs font-semibold hover:bg-[#EEF3FF] cursor-pointer transition-all"
                 >
-                  <SlidersHorizontal size={13} className="text-slate-500" />
+                  <SlidersHorizontal size={13} className="text-[#275DF5]" />
                   <span>Filters</span>
                   {activeFilterCount > 0 && (
-                    <span className="min-w-4 h-4 px-1 rounded-full bg-[#0755E8] text-white text-[9.5px] font-bold flex items-center justify-center">
+                    <span className="min-w-4 h-4 px-1 rounded-full bg-[#275DF5] text-white text-[9.5px] font-bold flex items-center justify-center">
                       {activeFilterCount}
                     </span>
                   )}
                 </button>
 
-                {/* Compact Custom Sort Dropdown: Assigned at Right */}
                 <div className="flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
                   <span className="text-xs font-semibold text-slate-500 flex items-center gap-1 select-none whitespace-nowrap">
                     <ArrowUpDown size={11} className="text-slate-400" />

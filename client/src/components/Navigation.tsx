@@ -888,16 +888,6 @@ export default function Navigation({ showSkeletons = false }: NavigationProps = 
                 >
                   Register
                 </Link>
-
-                <div className="hidden lg:flex items-center pl-1">
-                  <Link
-                    to="/signup?role=expert"
-                    className="flex items-center gap-1 text-[13px] font-medium text-slate-600 hover:text-[#0755E8] transition-colors whitespace-nowrap"
-                  >
-                    <span>For Interview Experts</span>
-                    <ChevronDown size={13} className="text-slate-400" />
-                  </Link>
-                </div>
               </div>
             )}
 

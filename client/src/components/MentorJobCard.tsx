@@ -379,20 +379,15 @@ export const MentorJobCard = React.memo(({ mentor, isActive = false }: MentorJob
 MentorJobCard.displayName = "MentorJobCard";
 
 export const MentorCardSkeleton = () => (
-  <div className="relative bg-white border border-slate-300 rounded-2xl p-4 flex flex-col justify-between gap-3 h-full w-full overflow-hidden shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)]">
-    <div className="space-y-2.5">
+  <div className="relative bg-white border border-[#E7E9F0] rounded-2xl p-4 flex flex-col justify-between gap-3 h-full w-full overflow-hidden shadow-[0_2px_10px_-2px_rgba(18,18,36,0.06)]">
+    <div className="space-y-3">
       {/* 1. Header: Avatar + Name/Role + Bookmark */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Avatar Placeholder with double frame */}
-          <div className="relative shrink-0">
-            <div className="p-0.5 rounded-[15px] border-2 border-[#D3E4FF] bg-white">
-              <div className="w-[44px] h-[44px] rounded-[12px] bg-slate-200/80 animate-pulse" />
-            </div>
-          </div>
+          <div className="w-12 h-12 rounded-xl bg-slate-200/80 animate-pulse shrink-0" />
           <div className="flex-1 min-w-0 space-y-1.5">
             <div className="flex items-center gap-1.5">
-              <div className="h-4 w-32 bg-slate-200/80 rounded animate-pulse" />
+              <div className="h-4 w-32 max-w-full bg-slate-200/80 rounded animate-pulse" />
               <div className="w-4 h-4 rounded-full bg-slate-200 animate-pulse shrink-0" />
             </div>
             <div className="h-3 w-40 max-w-full bg-slate-100 rounded animate-pulse" />
@@ -402,34 +397,35 @@ export const MentorCardSkeleton = () => (
       </div>
 
       {/* 2. Metadata Row Skeletons */}
-      <div className="flex items-center gap-2 flex-wrap pt-0.5">
-        <div className="h-6 w-18 bg-slate-100 border border-slate-200/60 rounded-lg animate-pulse" />
-        <div className="h-6 w-16 bg-slate-100 border border-slate-200/60 rounded-lg animate-pulse" />
-        <div className="h-4 w-20 bg-slate-100 rounded animate-pulse" />
+      <div className="flex items-center gap-2 flex-wrap">
+        <div className="h-4 w-16 bg-slate-100 rounded animate-pulse" />
+        <div className="h-4 w-14 bg-slate-100 rounded animate-pulse" />
+        <div className="h-4 w-18 bg-slate-100 rounded animate-pulse" />
       </div>
 
       {/* 3. Skills Section Skeleton */}
-      <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-        <div className="h-5 w-20 bg-slate-100 rounded-md animate-pulse" />
-        <div className="h-5 w-24 bg-slate-100 rounded-md animate-pulse" />
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="h-5 w-20 bg-slate-100 rounded-full animate-pulse" />
+        <div className="h-5 w-24 bg-slate-100 rounded-full animate-pulse" />
       </div>
     </div>
 
     {/* 4. Bottom Area: Pricing + Action Buttons */}
     <div className="space-y-2.5 pt-3 relative z-10 border-t border-slate-100 mt-auto">
-      {/* Price */}
-      <div className="flex items-baseline gap-1.5">
-        <div className="h-5 w-16 bg-slate-200 rounded animate-pulse" />
-        <div className="h-3 w-14 bg-slate-100 rounded animate-pulse" />
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-baseline gap-1.5">
+          <div className="h-5 w-16 bg-slate-200 rounded animate-pulse" />
+          <div className="h-3 w-14 bg-slate-100 rounded animate-pulse" />
+        </div>
+        <div className="h-4 w-14 bg-slate-100 rounded-full animate-pulse" />
       </div>
 
-      {/* 2 Neutral Action Buttons */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="h-[36px] rounded-xl border border-slate-200/90 bg-white shadow-2xs flex items-center justify-center animate-pulse">
-          <div className="h-3 w-20 bg-slate-200/80 rounded" />
+        <div className="h-9 rounded-full border border-slate-200/90 bg-white shadow-2xs flex items-center justify-center animate-pulse">
+          <div className="h-3 w-16 max-w-full bg-slate-200/80 rounded" />
         </div>
-        <div className="h-[36px] rounded-xl bg-slate-200/90 border border-slate-200 shadow-2xs flex items-center justify-center animate-pulse">
-          <div className="h-3 w-20 bg-slate-100 rounded" />
+        <div className="h-9 rounded-full bg-slate-200/90 border border-slate-200 shadow-2xs flex items-center justify-center animate-pulse">
+          <div className="h-3 w-16 max-w-full bg-slate-100 rounded" />
         </div>
       </div>
     </div>

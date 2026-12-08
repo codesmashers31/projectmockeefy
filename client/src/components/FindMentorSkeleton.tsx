@@ -7,43 +7,43 @@ export function FindMentorSkeleton() {
       <div className="flex items-start gap-5 lg:gap-6 w-full">
         {/* CENTER COLUMN: Pure Neutral Wireframe Skeleton */}
         <div className="flex-1 min-w-0 space-y-3.5">
-          {/* 1. Hero Banner Wireframe Card (Clean White Surface & Slate Borders - 0 Colored Leaks) */}
-          <div className="relative rounded-2xl border border-slate-200/80 bg-white p-4 sm:py-5 sm:px-6 shadow-xs">
+          {/* 1. Hero Banner Wireframe Card (Clean White Surface & Slate Borders - 0 Overflow) */}
+          <div className="relative rounded-2xl border border-slate-200/80 bg-white p-4 sm:py-4 sm:px-5 shadow-xs overflow-hidden">
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
               {/* Left Content */}
-              <div className="space-y-2 max-w-xl">
+              <div className="space-y-2 flex-1 min-w-0 max-w-xl">
                 {/* Status Pill Placeholder */}
-                <div className="h-5 w-36 rounded-full bg-slate-100 border border-slate-200 animate-pulse" />
+                <div className="h-5 w-36 max-w-full rounded-full bg-slate-100 border border-slate-200 animate-pulse" />
 
                 {/* Headline Placeholder */}
-                <div className="h-6 sm:h-7 w-72 sm:w-96 rounded-lg bg-slate-200/90 animate-pulse" />
+                <div className="h-6 sm:h-7 w-full max-w-[340px] rounded-lg bg-slate-200/90 animate-pulse" />
 
                 {/* Subtitle Description Placeholders */}
                 <div className="space-y-1.5 pt-0.5">
-                  <div className="h-3.5 w-full max-w-lg rounded bg-slate-100 animate-pulse" />
-                  <div className="h-3.5 w-3/4 max-w-md rounded bg-slate-100 animate-pulse" />
+                  <div className="h-3.5 w-full max-w-md rounded bg-slate-100 animate-pulse" />
+                  <div className="h-3.5 w-3/4 max-w-sm rounded bg-slate-100 animate-pulse" />
                 </div>
 
                 {/* Action Buttons Placeholders */}
-                <div className="flex items-center gap-2 pt-1.5">
-                  <div className="h-8.5 w-32 rounded-xl bg-slate-200/90 border border-slate-200 animate-pulse" />
-                  <div className="h-8.5 w-28 rounded-xl bg-slate-100 border border-slate-200 animate-pulse" />
+                <div className="flex items-center gap-2 pt-1.5 flex-wrap">
+                  <div className="h-8.5 w-32 rounded-full bg-slate-200/90 border border-slate-200 animate-pulse" />
+                  <div className="h-8.5 w-28 rounded-full bg-slate-100 border border-slate-200 animate-pulse" />
                 </div>
               </div>
 
-              {/* Right Social Proof Metrics Card */}
-              <div className="relative shrink-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 sm:p-3.5 space-y-2.5 w-full md:w-auto md:min-w-[250px]">
+              {/* Right Illustration / Metrics Placeholder (bounded cleanly inside card) */}
+              <div className="relative shrink-0 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 space-y-2.5 w-full md:w-[216px]">
                 {/* Top Row: Avatars Cluster + Badge */}
                 <div className="flex items-center justify-between w-full gap-2">
-                  <div className="flex -space-x-2 sm:-space-x-2.5">
-                    {[1, 2, 3, 4, 5].map((i) => (
+                  <div className="flex -space-x-2">
+                    {[1, 2, 3, 4].map((i) => (
                       <div
                         key={i}
-                        className="h-8 w-8 sm:h-8.5 sm:w-8.5 rounded-full ring-2 ring-white bg-slate-200/90 animate-pulse shrink-0"
+                        className="h-7 w-7 rounded-full ring-2 ring-white bg-slate-200/90 animate-pulse shrink-0"
                       />
                     ))}
                   </div>
-                  <div className="h-5 w-10 rounded-full bg-slate-200 border border-slate-200 animate-pulse shrink-0" />
+                  <div className="h-5 w-9 rounded-full bg-slate-200 border border-slate-200 animate-pulse shrink-0" />
                 </div>
 
                 {/* Bottom Row: 3 Metrics */}
@@ -53,8 +53,8 @@ export function FindMentorSkeleton() {
                       key={i}
                       className="bg-white rounded-lg py-1.5 px-1 border border-slate-200/70 text-center space-y-1 animate-pulse"
                     >
-                      <div className="h-3.5 w-8 bg-slate-200/80 rounded mx-auto" />
-                      <div className="h-2 w-10 bg-slate-100 rounded mx-auto" />
+                      <div className="h-3 w-7 bg-slate-200/80 rounded mx-auto" />
+                      <div className="h-2 w-9 bg-slate-100 rounded mx-auto" />
                     </div>
                   ))}
                 </div>

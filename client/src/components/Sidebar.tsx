@@ -310,9 +310,10 @@ export default function Sidebar() {
   return (
     <aside
       aria-label="Sidebar Navigation"
-      className="sidebar-main-card relative w-full rounded-2xl border border-slate-300 bg-white p-3.5 space-y-3.5 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.08),0_1px_3px_rgba(15,23,42,0.06)] font-sans text-left"
+      className="w-full space-y-3.5 font-sans text-left"
     >
-      <div className="relative z-10 space-y-3.5">
+      {/* Card 1: Primary Navigation + User Row */}
+      <div className="sidebar-main-card relative w-full rounded-2xl border border-[#DCE2EE] bg-white p-3 space-y-2.5 shadow-[0_8px_20px_-8px_rgba(18,18,36,0.08),0_2px_0_0_#E2E8F0]">
         {/* Primary Navigation */}
         <div className="space-y-1">
         <div className="px-2.5 pb-1">
@@ -383,9 +384,46 @@ export default function Sidebar() {
             );
           })}
         </nav>
+        </div>
+
+        {/* Authenticated User Compact Section with Subtle Divider */}
+        {user && (
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8.5 h-8.5 min-w-[34px] min-h-[34px] rounded-lg bg-gradient-to-tr from-[#0755E8] to-[#0440B3] border border-[#93B8FF]/60 overflow-hidden flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-2xs">
+                {profileImg ? (
+                  <img
+                    src={getProfileImageUrl(profileImg)}
+                    alt={userName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="text-[12.5px] font-bold text-slate-800 truncate capitalize leading-tight">
+                  {formatDisplayName(userName)}
+                </p>
+                <p className="text-[10.5px] text-slate-400 truncate leading-tight mt-0.5">
+                  {userEmail || "Candidate"}
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => { logout(); navigate("/signin", { replace: true }); }}
+              title="Log out"
+              aria-label="Log out"
+              className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
+            >
+              <LogOut size={15} />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Upcoming Session Carousel or Practice Reminder Card */}
+      {/* Card 2 (Below Navigation Card, standalone): Upcoming Session Carousel or Practice Reminder Card */}
       {currentSession ? (
         <div
           onMouseEnter={() => setIsHovered(true)}
@@ -548,8 +586,8 @@ export default function Sidebar() {
             ))}
         </div>
       ) : (
-        <div className="relative overflow-hidden bg-white rounded-2xl p-3.5 border border-[#DCE2EE] shadow-[0_8px_18px_-8px_rgba(18,18,36,0.10),0_3px_0_0_#E2E8F0] space-y-2.5">
-          <div className="w-full h-28 flex items-center justify-center overflow-hidden">
+        <div className="relative overflow-hidden bg-white rounded-2xl p-3 border border-[#DCE2EE] shadow-[0_6px_16px_-6px_rgba(18,18,36,0.08),0_2px_0_0_#E2E8F0] space-y-2">
+          <div className="w-full h-20 flex items-center justify-center overflow-hidden">
             <img
               src={applyingJobsSvg}
               alt="Applying for jobs online"
@@ -557,13 +595,13 @@ export default function Sidebar() {
             />
           </div>
           <div className="flex items-center gap-1.5 text-[#275DF5]">
-            <Sparkles size={14} className="text-[#275DF5]" />
-            <p className="font-display text-[13.5px] font-bold text-[#121224]">
+            <Sparkles size={13} className="text-[#275DF5]" />
+            <p className="font-display text-[13px] font-bold text-[#121224]">
               Need Interview Practice?
             </p>
           </div>
-          <p className="text-[12px] font-normal text-[#474D6A] leading-relaxed">
-            Practice 1-on-1 mock interviews with engineers and managers from top tech companies.
+          <p className="text-[11.5px] font-normal text-[#474D6A] leading-snug">
+            1-on-1 mock interviews with engineers &amp; managers from top tech companies.
           </p>
           <button
             onClick={() => {
@@ -580,43 +618,6 @@ export default function Sidebar() {
           </button>
         </div>
       )}
-
-      {/* Authenticated User Compact Section with Subtle Divider */}
-      {user && (
-        <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-8.5 h-8.5 min-w-[34px] min-h-[34px] rounded-lg bg-gradient-to-tr from-[#0755E8] to-[#0440B3] border border-[#93B8FF]/60 overflow-hidden flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-2xs">
-              {profileImg ? (
-                <img
-                  src={getProfileImageUrl(profileImg)}
-                  alt={userName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span>{initials}</span>
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[12.5px] font-bold text-slate-800 truncate capitalize leading-tight">
-                {formatDisplayName(userName)}
-              </p>
-              <p className="text-[10.5px] text-slate-400 truncate leading-tight mt-0.5">
-                {userEmail || "Candidate"}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => { logout(); navigate("/signin", { replace: true }); }}
-            title="Log out"
-            aria-label="Log out"
-            className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300"
-          >
-            <LogOut size={15} />
-          </button>
-        </div>
-      )}
-      </div>
     </aside>
   );
 }
