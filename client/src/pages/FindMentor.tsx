@@ -18,6 +18,10 @@ import { toast } from "sonner";
 import { BookingModal } from "../components/BookingModal";
 import { getPendingBooking, clearPendingBooking, PendingBookingIntent } from "../lib/pendingBooking";
 import { mapExpertToProfile } from "../lib/bookSessionUtils";
+import onlineInterviewSvg from "../assets/illustrations/Online video interview.svg";
+import recruiterScreeningSvg from "../assets/illustrations/Recruiter screening candidates.svg";
+import holdingResumeSvg from "../assets/illustrations/Holding up a resume.svg";
+import gotHiredSvg from "../assets/illustrations/Got hired.svg";
 import {
   Search,
   Users,
@@ -128,12 +132,17 @@ function MentorCategoryScrollRow({
   const scrollLeftStart = useRef(0);
   const hasMoved = useRef(false);
 
-  const applyMobileSlidePhysics = () => {
+  const activeIdxRef = useRef(0);
+  const animRef = useRef<number | null>(null);
+
+  const syncScrollState = () => {
     const el = rowRef.current;
     if (!el) return;
     const { scrollLeft, scrollWidth, clientWidth } = el;
-    setCanScrollLeft(scrollLeft > 4);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 4);
+    const nextLeft = scrollLeft > 4;
+    const nextRight = scrollLeft + clientWidth < scrollWidth - 4;
+    setCanScrollLeft((prev) => (prev !== nextLeft ? nextLeft : prev));
+    setCanScrollRight((prev) => (prev !== nextRight ? nextRight : prev));
 
     const children = Array.from(el.children).slice(0, mentors.length) as HTMLElement[];
     if (children.length === 0) return;
@@ -143,11 +152,11 @@ function MentorCategoryScrollRow({
     let closestIdx = 0;
     let minDist = Infinity;
 
-    children.forEach((child, idx) => {
+    for (let idx = 0; idx < children.length; idx++) {
+      const child = children[idx];
       const childCenter = child.offsetLeft + child.offsetWidth / 2;
       const rawDist = childCenter - containerCenter;
       const absDist = Math.abs(rawDist);
-
       if (absDist < minDist) {
         minDist = absDist;
         closestIdx = idx;
@@ -170,9 +179,12 @@ function MentorCategoryScrollRow({
         if (child.style.opacity) child.style.opacity = "";
         if (child.style.zIndex) child.style.zIndex = "";
       }
-    });
+    }
 
-    setActiveIdx(closestIdx);
+    if (activeIdxRef.current !== closestIdx) {
+      activeIdxRef.current = closestIdx;
+      setActiveIdx(closestIdx);
+    }
   };
 
   const checkScroll = () => {
@@ -180,31 +192,77 @@ function MentorCategoryScrollRow({
       cancelAnimationFrame(rafRef.current);
     }
     rafRef.current = requestAnimationFrame(() => {
-      applyMobileSlidePhysics();
+      syncScrollState();
       rafRef.current = null;
     });
+  };
+
+  const animateScrollTo = (targetLeft: number, duration = 220) => {
+    const el = rowRef.current;
+    if (!el) return;
+    if (animRef.current !== null) {
+      cancelAnimationFrame(animRef.current);
+      animRef.current = null;
+    }
+
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const clampedTarget = Math.max(0, Math.min(maxScroll, targetLeft));
+    const startLeft = el.scrollLeft;
+    const diff = clampedTarget - startLeft;
+
+    if (Math.abs(diff) < 1) {
+      el.scrollLeft = clampedTarget;
+      syncScrollState();
+      return;
+    }
+
+    el.style.scrollBehavior = "auto";
+    el.style.scrollSnapType = "none";
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Fast ease-out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.scrollLeft = startLeft + diff * eased;
+
+      if (t < 1) {
+        animRef.current = requestAnimationFrame(step);
+      } else {
+        el.scrollLeft = clampedTarget;
+        el.style.scrollSnapType = "";
+        animRef.current = null;
+        syncScrollState();
+      }
+    };
+
+    animRef.current = requestAnimationFrame(step);
   };
 
   const scrollToCard = (idx: number) => {
     const el = rowRef.current;
     if (!el) return;
-    const child = el.children[idx] as HTMLElement | undefined;
+    const clampedIdx = Math.max(0, Math.min(mentors.length - 1, idx));
+    const child = el.children[clampedIdx] as HTMLElement | undefined;
     if (!child) return;
-    el.style.scrollBehavior = "smooth";
-    const targetLeft = child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2;
-    el.scrollTo({
-      left: Math.max(0, targetLeft),
-      behavior: "smooth",
-    });
+
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    const targetLeft = isMobile
+      ? child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2
+      : child.offsetLeft;
+
+    activeIdxRef.current = clampedIdx;
+    setActiveIdx(clampedIdx);
+    animateScrollTo(targetLeft, 220);
   };
 
   useEffect(() => {
     const el = rowRef.current;
     if (!el) return;
 
-    applyMobileSlidePhysics();
-    const t1 = setTimeout(applyMobileSlidePhysics, 60);
-    const t2 = setTimeout(applyMobileSlidePhysics, 350);
+    syncScrollState();
+    const t1 = setTimeout(syncScrollState, 60);
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== "undefined") {
@@ -217,8 +275,8 @@ function MentorCategoryScrollRow({
 
     return () => {
       clearTimeout(t1);
-      clearTimeout(t2);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (animRef.current !== null) cancelAnimationFrame(animRef.current);
       if (ro) ro.disconnect();
       el.removeEventListener("scroll", checkScroll);
       window.removeEventListener("resize", checkScroll);
@@ -229,27 +287,33 @@ function MentorCategoryScrollRow({
     const el = rowRef.current;
     if (!el) return;
 
-    if (typeof window !== "undefined" && window.innerWidth < 640) {
+    const children = Array.from(el.children).slice(0, mentors.length) as HTMLElement[];
+    if (children.length === 0) return;
+
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+    if (isMobile) {
       const nextIdx = dir === "left"
-        ? Math.max(0, activeIdx - 1)
-        : Math.min(mentors.length - 1, activeIdx + 1);
-      el.style.scrollBehavior = "smooth";
+        ? Math.max(0, activeIdxRef.current - 1)
+        : Math.min(mentors.length - 1, activeIdxRef.current + 1);
       scrollToCard(nextIdx);
-      setTimeout(checkScroll, 350);
       return;
     }
 
-    const firstCard = el.querySelector<HTMLElement>(":scope > div");
-    const cardWidth = firstCard ? firstCard.offsetWidth : 290;
-    const gap = 16;
-    const step = cardWidth + gap;
+    // Find the card currently aligned to the left edge on desktop
+    let currentLeftIdx = 0;
+    let minLeftDist = Infinity;
+    for (let i = 0; i < children.length; i++) {
+      const dist = Math.abs(children[i].offsetLeft - el.scrollLeft);
+      if (dist < minLeftDist) {
+        minLeftDist = dist;
+        currentLeftIdx = i;
+      }
+    }
 
-    el.scrollBy({
-      left: dir === "left" ? -step : step,
-      behavior: "smooth",
-    });
-
-    setTimeout(checkScroll, 350);
+    const nextIdx = dir === "left"
+      ? Math.max(0, currentLeftIdx - 1)
+      : Math.min(children.length - 1, currentLeftIdx + 1);
+    scrollToCard(nextIdx);
   };
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -351,7 +415,7 @@ function MentorCategoryScrollRow({
           onMouseUp={handleMouseUpOrLeave}
           onMouseLeave={handleMouseUpOrLeave}
           onClickCapture={handleClickCapture}
-          className="flex items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto py-2 pl-0.5 pr-1 sm:px-0.5 no-scrollbar select-none cursor-grab active:cursor-grabbing snap-x snap-mandatory scroll-smooth"
+          className="flex items-stretch gap-3 sm:gap-3.5 overflow-x-auto py-2 px-0 no-scrollbar select-none cursor-grab active:cursor-grabbing snap-x snap-mandatory"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none", perspective: "1000px" }}
         >
           {mentors.map((mentor, idx) => {
@@ -360,7 +424,7 @@ function MentorCategoryScrollRow({
               <div
                 key={mentor.id}
                 style={{ willChange: "transform, opacity" }}
-                className={`w-[94%] sm:w-[calc(50%-7px)] shrink-0 flex flex-col h-auto snap-start origin-center ${
+                className={`w-full sm:w-[calc(50%-7px)] shrink-0 flex flex-col h-auto snap-center sm:snap-start origin-center ${
                   isActive
                     ? "max-sm:[&>*]:shadow-[0_14px_30px_-8px_rgba(7,85,232,0.18)] max-sm:[&>*]:border-[#93B8FF]/80"
                     : ""
@@ -370,7 +434,6 @@ function MentorCategoryScrollRow({
               </div>
             );
           })}
-          <div className="shrink-0 w-1.5 sm:hidden" aria-hidden="true" />
         </div>
 
         {/* Mobile Interactive Slide Progress Dots */}
@@ -1694,38 +1757,44 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
       <div className="flex items-start gap-5 lg:gap-6 w-full">
         {/* CENTER COLUMN: All Experts Content */}
         <div className="flex-1 min-w-0 space-y-4">
-          {/* Sleek Compact Sapphire Hero Banner */}
-          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0B54E6] via-[#0844BF] to-[#042878] p-3.5 sm:px-5 sm:py-4 text-white shadow-[0_4px_20px_-4px_rgba(7,85,232,0.26)] border border-blue-400/20">
-            {/* Ambient luxury light glows */}
-            <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-blue-300/20 blur-3xl pointer-events-none" />
-            <div className="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+          {/* Mid-Size 3D Elevated Banner with Vector Illustration */}
+          <div className="relative rounded-2xl bg-white border border-[#DCE2EE] px-4 py-3.5 sm:px-6 sm:py-4 shadow-[0_12px_28px_-8px_rgba(18,18,36,0.12),0_4px_0_0_#E2E8F0] transition-all duration-200">
+            {/* Subtle 3D top specular highlight */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-6 top-0 h-[1px] bg-gradient-to-r from-transparent via-blue-400/40 to-transparent pointer-events-none"
+            />
 
-            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-4">
-              {/* Left Content */}
-              <div className="space-y-1.5 sm:space-y-2 max-w-lg">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 backdrop-blur-md border border-white/20 text-[10px] sm:text-[10.5px] font-semibold text-white shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="tracking-wider uppercase">
-                    {allMentors.length} Verified Experts Live
+            <div className="relative z-10 flex items-center justify-between gap-4 sm:gap-6">
+              {/* Left Side: Balanced Mid-Size Copy & Actions */}
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    {allMentors.length} Experts Live
+                  </span>
+                  <span className="text-[11px] font-semibold text-[#275DF5]">
+                    Built for Freshers • 100% Verified
                   </span>
                 </div>
 
-                <h2 className="font-display text-[18px] sm:text-[21px] md:text-[22px] font-extrabold text-white tracking-[-0.02em] leading-[1.22]">
-                  Practice with real interviewers. Walk in ready.
+                <h2 className="font-display text-[17px] sm:text-[20px] font-bold text-[#121224] tracking-[-0.02em] leading-[1.24]">
+                  Practice with real interviewers.{" "}
+                  <span className="text-[#275DF5]">Walk in ready.</span>
                 </h2>
 
-                <p className="text-[12.5px] sm:text-[13px] text-blue-100/95 leading-[1.45] font-normal max-w-md">
-                  One-on-one mock interviews with verified experts — honest feedback, real questions, and offer prep.
+                <p className="text-[12px] sm:text-[13px] text-[#474D6A] leading-[1.45] font-normal max-w-lg">
+                  1-on-1 mock interviews with verified HR &amp; tech pros — honest feedback, real questions, and fresher-friendly prep.
                 </p>
 
-                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 pt-0.5">
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
                   <button
                     type="button"
                     onClick={() => {
                       const el = document.getElementById("all-experts-categories");
                       el?.scrollIntoView({ behavior: "smooth" });
                     }}
-                    className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3.5 rounded-xl bg-white hover:bg-blue-50 text-[#0755E8] font-semibold text-[12.5px] shadow-sm hover:shadow transition-all active:scale-95 cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 h-8.5 px-4 rounded-full bg-[#275DF5] hover:bg-[#1D4ED8] text-white font-semibold text-[12px] shadow-[0_4px_12px_-2px_rgba(39,93,245,0.42),0_2px_0_0_#1A42B8] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer whitespace-nowrap"
                   >
                     <span>Browse experts</span>
                     <ArrowRight size={13} />
@@ -1733,73 +1802,71 @@ export default function FindMentor({ showSkeletons: propShowSkeletons }: FindMen
                   <button
                     type="button"
                     onClick={() => navigate("/help")}
-                    className="inline-flex items-center justify-center gap-1.5 h-8.5 px-3.5 rounded-xl bg-white/12 hover:bg-white/18 border border-white/25 text-white font-semibold text-[12.5px] transition-all active:scale-95 cursor-pointer backdrop-blur-xs whitespace-nowrap"
+                    className="inline-flex items-center justify-center h-8.5 px-3.5 rounded-full bg-white hover:bg-[#F7F9FC] border border-[#DCE2EE] text-[#121224] font-semibold text-[12px] shadow-[0_2px_0_0_#E2E8F0] active:translate-y-0.5 active:shadow-none transition-all cursor-pointer whitespace-nowrap"
                   >
-                    <span>How it works</span>
+                    How it works
                   </button>
                 </div>
               </div>
 
-              {/* Right Sleek Frosted Glass Social Proof Card */}
-              <div className="relative shrink-0 bg-white/[0.08] backdrop-blur-xl border border-white/20 rounded-2xl p-2.5 sm:p-3 space-y-2 w-full md:w-auto md:min-w-[244px] shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
-                {/* Top Glossy Highlight Line */}
-                <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none" />
+              {/* Right Side: Larger Clean Vector Illustration (no wrapper box) */}
+              <div className="hidden sm:flex items-center justify-center shrink-0">
+                <img
+                  src={onlineInterviewSvg}
+                  alt="Online video interview"
+                  className="h-[145px] md:h-[168px] w-auto object-contain select-none"
+                />
+              </div>
+            </div>
+          </div>
 
-                {/* Top Row: Overlapping Avatars + Count Badge */}
-                <div className="flex items-center justify-center md:justify-between w-full gap-2 relative z-10">
-                  <div className="flex items-center -space-x-2 shrink-0">
-                    {heroAvatars.map((m, idx) => (
-                      <div
-                        key={idx}
-                        title={m.name}
-                        className="relative inline-block h-7 w-7 sm:h-7.5 sm:w-7.5 rounded-full ring-2 ring-white/95 shadow-sm overflow-hidden bg-white/20 shrink-0 group/avatar cursor-pointer"
-                      >
-                        <img
-                          src={m.avatar}
-                          alt={m.name}
-                          className="w-full h-full object-cover object-top transition-transform duration-200 group-hover/avatar:scale-110"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).src = `https://ui-avatars.com/api/?name=${encodeURIComponent(m.name || "Mentor")}&background=0755E8&color=fff&bold=true`;
-                          }}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-bold text-white bg-white/15 backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/25 shadow-2xs leading-none shrink-0">
-                    +{Math.max(0, allMentors.length - heroAvatars.length)}
-                  </span>
-                </div>
+          {/* 3D Illustration Highlight Cards (no wrapper boxes around illustrations) */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="group flex items-center gap-3 rounded-2xl bg-white border border-[#DCE2EE] px-3.5 py-2.5 shadow-[0_8px_20px_-8px_rgba(18,18,36,0.10),0_3px_0_0_#E2E8F0] hover:-translate-y-0.5 hover:border-[#275DF5]/40 transition-all duration-200">
+              <img
+                src={recruiterScreeningSvg}
+                alt="Recruiter screening candidates"
+                className="w-16 h-14 object-contain select-none shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="font-display text-[13px] font-bold text-[#121224] leading-snug truncate group-hover:text-[#275DF5] transition-colors">
+                  1-on-1 Mock Rounds
+                </h3>
+                <p className="text-[11.5px] text-[#474D6A] leading-tight mt-0.5 truncate">
+                  Real HR &amp; tech screening
+                </p>
+              </div>
+            </div>
 
-                {/* Bottom Row: 3 Frosted Glass Metrics */}
-                <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/15 relative z-10">
-                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-1.5 px-1 border border-white/15 text-center transition-all">
-                    <div className="text-[12.5px] sm:text-[13px] font-bold text-white leading-tight">
-                      {allMentors.length}
-                    </div>
-                    <div className="text-[8.5px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
-                      Experts
-                    </div>
-                  </div>
+            <div className="group flex items-center gap-3 rounded-2xl bg-white border border-[#DCE2EE] px-3.5 py-2.5 shadow-[0_8px_20px_-8px_rgba(18,18,36,0.10),0_3px_0_0_#E2E8F0] hover:-translate-y-0.5 hover:border-[#275DF5]/40 transition-all duration-200">
+              <img
+                src={holdingResumeSvg}
+                alt="Holding up a resume"
+                className="w-16 h-14 object-contain select-none shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="font-display text-[13px] font-bold text-[#121224] leading-snug truncate group-hover:text-[#275DF5] transition-colors">
+                  Resume &amp; Feedback
+                </h3>
+                <p className="text-[11.5px] text-[#474D6A] leading-tight mt-0.5 truncate">
+                  Actionable tips for freshers
+                </p>
+              </div>
+            </div>
 
-                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-1.5 px-1 border border-white/15 text-center transition-all">
-                    <div className="text-[12.5px] sm:text-[13px] font-bold text-white leading-tight flex items-center justify-center gap-1">
-                      <ShieldCheck className="w-3 h-3 text-emerald-300 shrink-0 drop-shadow-xs" />
-                      <span>100%</span>
-                    </div>
-                    <div className="text-[8.5px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
-                      Verified
-                    </div>
-                  </div>
-
-                  <div className="bg-white/[0.07] hover:bg-white/[0.12] rounded-xl py-1.5 px-1 border border-white/15 text-center transition-all">
-                    <div className="text-[12.5px] sm:text-[13px] font-bold text-white leading-tight">
-                      {categories.filter((c) => c !== "All" && (categoryCounts[c] || 0) > 0).length || 19}
-                    </div>
-                    <div className="text-[8.5px] font-bold text-blue-100/90 uppercase tracking-wider mt-0.5">
-                      Tracks
-                    </div>
-                  </div>
-                </div>
+            <div className="group flex items-center gap-3 rounded-2xl bg-white border border-[#DCE2EE] px-3.5 py-2.5 shadow-[0_8px_20px_-8px_rgba(18,18,36,0.10),0_3px_0_0_#E2E8F0] hover:-translate-y-0.5 hover:border-[#275DF5]/40 transition-all duration-200">
+              <img
+                src={gotHiredSvg}
+                alt="Got hired"
+                className="w-16 h-14 object-contain select-none shrink-0"
+              />
+              <div className="min-w-0">
+                <h3 className="font-display text-[13px] font-bold text-[#121224] leading-snug truncate group-hover:text-[#275DF5] transition-colors">
+                  Walk In Offer-Ready
+                </h3>
+                <p className="text-[11.5px] text-[#474D6A] leading-tight mt-0.5 truncate">
+                  Build confidence &amp; get hired
+                </p>
               </div>
             </div>
           </div>

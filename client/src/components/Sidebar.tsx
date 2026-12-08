@@ -22,6 +22,7 @@ import { formatDisplayName } from "../lib/utils";
 import { useUserProfile } from "../hooks/useUserProfile";
 import { useQuery } from "@tanstack/react-query";
 import { useDataSync } from "../context/SocketContext";
+import applyingJobsSvg from "../assets/illustrations/Applying for jobs online.svg";
 
 export default function Sidebar() {
   const { user, logout } = useAuth();
@@ -547,15 +548,21 @@ export default function Sidebar() {
             ))}
         </div>
       ) : (
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#F0F5FF] via-white to-[#EAF2FF] rounded-2xl p-3.5 border border-[#BFDBFE] shadow-2xs space-y-2.5">
-          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#0755E8]/50 to-transparent" />
-          <div className="flex items-center gap-1.5 text-[#0755E8]">
-            <Sparkles size={14} className="text-[#0755E8]" />
+        <div className="relative overflow-hidden bg-white rounded-2xl p-3.5 border border-[#DCE2EE] shadow-[0_8px_18px_-8px_rgba(18,18,36,0.10),0_3px_0_0_#E2E8F0] space-y-2.5">
+          <div className="w-full h-28 flex items-center justify-center overflow-hidden">
+            <img
+              src={applyingJobsSvg}
+              alt="Applying for jobs online"
+              className="w-full h-full object-contain select-none"
+            />
+          </div>
+          <div className="flex items-center gap-1.5 text-[#275DF5]">
+            <Sparkles size={14} className="text-[#275DF5]" />
             <p className="font-display text-[13.5px] font-bold text-[#121224]">
               Need Interview Practice?
             </p>
           </div>
-          <p className="text-[12px] font-normal text-slate-500 leading-relaxed">
+          <p className="text-[12px] font-normal text-[#474D6A] leading-relaxed">
             Practice 1-on-1 mock interviews with engineers and managers from top tech companies.
           </p>
           <button

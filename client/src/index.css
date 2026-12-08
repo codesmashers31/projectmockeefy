@@ -1,11 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap');
 
 @import 'tailwindcss';
 
 @theme {
-    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-display: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-logo: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-logo: "Satoshi", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
     /* STANDARDIZED BRAND TOKENS */
     --color-primary: #0755E8;
@@ -73,11 +73,10 @@
 
     body {
         font-family: var(--font-sans);
-        @apply bg-[#F5F8FF] text-slate-900 antialiased;
+        @apply bg-[#F5F8FF] text-[#121224] antialiased;
         font-weight: 400;
         font-size: 14px;
         line-height: 1.5;
-        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
@@ -105,12 +104,18 @@
     }
 
     h1,
-    h2,
+    h2 {
+        font-family: var(--font-display);
+        letter-spacing: -0.025em;
+        line-height: 1.24;
+        font-weight: 700;
+    }
+
     h3,
     h4 {
         font-family: var(--font-display);
-        letter-spacing: -0.02em;
-        line-height: 1.28;
+        letter-spacing: -0.015em;
+        line-height: 1.3;
         font-weight: 700;
     }
 
@@ -118,7 +123,7 @@
     h6 {
         font-family: var(--font-sans);
         letter-spacing: -0.01em;
-        line-height: 1.35;
+        line-height: 1.38;
         font-weight: 600;
     }
 

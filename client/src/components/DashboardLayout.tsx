@@ -109,7 +109,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </header>
 
         {/* Main Layout Container */}
-        <main className="flex-1 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 pb-20 lg:pb-16 relative z-10">
+        <main className="flex-1 w-full max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 pt-3.5 sm:pt-5 pb-24 lg:pb-16 relative z-10">
         <div className="flex items-start gap-5 lg:gap-6 w-full">
           {/* Left Sidebar - Desktop (Sticky Command Center) */}
           {showLeftSidebar && (
@@ -130,65 +130,68 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
       </main>
 
-      {/* Mobile Bottom Quick-Access Bar (visible on < lg screens) */}
+      {/* Mobile Floating Bottom Navigation Dock (Compact White Pill, visible on < lg screens) */}
       {showLeftSidebar && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 shadow-lg flex items-center justify-around">
+        <nav
+          aria-label="Mobile Navigation"
+          className="lg:hidden fixed bottom-4 inset-x-6 max-w-[330px] mx-auto z-40 rounded-full bg-white/95 backdrop-blur-xl border border-[#E7E9F0] px-2 py-1 shadow-[0_10px_28px_-6px_rgba(18,18,36,0.16),0_2px_8px_rgba(18,18,36,0.06)] flex items-center justify-around"
+        >
           <button
             onClick={() => navigate("/")}
-            className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+            className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full text-[9.5px] font-semibold leading-none transition-all duration-200 active:scale-95 cursor-pointer ${
               isExpertsActive
-                ? "text-[#0755E8]"
-                : "text-slate-500 hover:text-slate-800"
+                ? "text-[#275DF5] bg-[#EEF3FF]"
+                : "text-[#474D6A] hover:text-[#121224]"
             }`}
             title="Interview Experts"
             aria-label="Interview Experts"
           >
-            <Users size={18} />
+            <Users size={20} strokeWidth={isExpertsActive ? 2.3 : 1.9} />
             <span>Experts</span>
           </button>
 
           <button
             onClick={() => navigate("/saved-experts")}
-            className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+            className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full text-[9.5px] font-semibold leading-none transition-all duration-200 active:scale-95 cursor-pointer ${
               isSavedActive
-                ? "text-[#0755E8]"
-                : "text-slate-500 hover:text-slate-800"
+                ? "text-[#275DF5] bg-[#EEF3FF]"
+                : "text-[#474D6A] hover:text-[#121224]"
             }`}
             title="Saved Experts"
             aria-label="Saved Experts"
           >
-            <Bookmark size={18} />
+            <Bookmark size={20} strokeWidth={isSavedActive ? 2.3 : 1.9} />
             <span>Saved</span>
           </button>
 
           <button
             onClick={() => navigate("/my-sessions")}
-            className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+            className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full text-[9.5px] font-semibold leading-none transition-all duration-200 active:scale-95 cursor-pointer ${
               isSessionsActive
-                ? "text-[#0755E8]"
-                : "text-slate-500 hover:text-slate-800"
+                ? "text-[#275DF5] bg-[#EEF3FF]"
+                : "text-[#474D6A] hover:text-[#121224]"
             }`}
             title="My Sessions"
             aria-label="My Sessions"
           >
-            <Calendar size={18} />
+            <Calendar size={20} strokeWidth={isSessionsActive ? 2.3 : 1.9} />
             <span>Sessions</span>
           </button>
 
           <button
             onClick={handleProfileClick}
-            className={`flex flex-col items-center gap-1 py-1 px-2.5 rounded-lg text-[10px] font-bold transition-colors cursor-pointer ${
+            className={`relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-1.5 rounded-full text-[9.5px] font-semibold leading-none transition-all duration-200 active:scale-95 cursor-pointer ${
               isProfileActive
-                ? "text-[#0755E8]"
-                : "text-slate-500 hover:text-slate-800"
+                ? "text-[#275DF5] bg-[#EEF3FF]"
+                : "text-[#474D6A] hover:text-[#121224]"
             }`}
             title="Profile & Resumes"
             aria-label="Profile & Resumes"
           >
-            <User size={18} />
+            <User size={20} strokeWidth={isProfileActive ? 2.3 : 1.9} />
             <span>Profile</span>
           </button>
-        </div>
+        </nav>
       )}
 
       {/* Mobile Drawer (When "Menu" is clicked) */}
@@ -252,7 +255,7 @@ const BackToTopButton = () => {
     <button
       type="button"
       onClick={scrollToTop}
-      className={`fixed bottom-[70px] lg:bottom-6 right-3.5 lg:right-5 z-40 p-2.5 lg:p-3 rounded-full bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white shadow-lg shadow-[#0755E8]/30 hover:shadow-xl hover:shadow-[#0755E8]/45 border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#93B8FF] focus:ring-offset-2 active:scale-95 transition-all duration-200 cursor-pointer group ${
+      className={`fixed bottom-[88px] lg:bottom-6 right-3.5 lg:right-5 z-40 p-2.5 lg:p-3 rounded-full bg-[#0755E8] hover:bg-[#0645C7] active:bg-[#073AA3] text-white shadow-lg shadow-[#0755E8]/30 hover:shadow-xl hover:shadow-[#0755E8]/45 border border-white/20 focus:outline-none focus:ring-2 focus:ring-[#93B8FF] focus:ring-offset-2 active:scale-95 transition-all duration-200 cursor-pointer group ${
         isVisible
           ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
           : "opacity-0 translate-y-4 scale-75 pointer-events-none"
